@@ -141,23 +141,24 @@
     </footer>
 
     <script>
-        if (
-            localStorage.getItem("usuarioLogado") !== "true" ||
-            localStorage.getItem("tipoUsuario") !== "admin"
-        ) {
-            alert("Acesso restrito! Faça login como administrador.");
-            window.location.replace("loginAdmin.html");
-        }
+        (() => {
+            "use strict";
+            // Modo demonstrativo: esta validação no navegador não protege rotas nem dados.
+            const autenticado = localStorage.getItem("usuarioLogado") === "true" &&
+                localStorage.getItem("tipoUsuario") === "admin";
 
-        function sairAdmin() {
-            localStorage.removeItem("usuarioLogado");
-            localStorage.removeItem("usuarioAtual");
-            localStorage.removeItem("usuarioNome");
-            localStorage.removeItem("clienteLogado");
-            localStorage.removeItem("tipoUsuario");
+            if (!autenticado) {
+                alert("Acesso restrito! Entre como administrador.");
+                window.location.replace("loginAdmin.html");
+                return;
+            }
 
-            window.location.href = "loginAdmin.html";
-        }
+            window.sairAdmin = function () {
+                ["usuarioLogado", "usuarioAtual", "usuarioNome", "clienteLogado", "tipoUsuario"]
+                    .forEach((chave) => localStorage.removeItem(chave));
+                window.location.replace("loginAdmin.html");
+            };
+        })();
     </script>
 
 </body>
