@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="Keywords" content="Loja geek, figures, Shadow Realm Store">
+    <meta name="author" content="Shadow Realm">
+    <title>Shadow Realm Store - Inicio</title>
+    <link rel="stylesheet" href="site.css">
+    <script src="site.js"></script>
+    <script src="admin.js" defer></script>
+    <script src="conta.js" defer></script>
+    <script src="shopee.js" defer></script>
+    <script src="vitrini.js" defer></script>
+    <script src="estoque.js" defer></script>
+    <link rel="stylesheet" href="melhorias.css">
+    <script src="modais-globais.js"></script>
+    <script src="favoritos.js" defer></script>
+    <script src="extras-loja.js" defer></script>
+    <link rel="stylesheet" href="ajustes-seguros.css">
+<script src="loja-turbo.js" defer></script>
+<script src="intregacao-segura.js" defer></script>
+<script src="novas-funcoes-sr.js" defer></script>
+<script src="EXTRA.MARKETPLACE.JS" defer></script>
+<script src="shadow-realm-requisitos-sr.js" defer></script>
+<script src="relatorio-sistema-sr.js"></script>
+
+    <style>
+        .modalRastreio[open] {
+            position: fixed !important;
+            top: 50% !important;
+            left: 50% !important;
+            transform: translate(-50%, -50%) !important;
+            margin: 0 !important;
+            background-color: #1a1a1a;
+            color: #ffffff;
+            border: 2px solid #b82929;
+            border-radius: 15px;
+            padding: 25px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modalRastreio::backdrop {
+            background-color: rgba(0, 0, 0, 0.75);
+        }
+
+        .acoes-modal-cancelar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn-rastrear {
+            background-color: #b82929;
+            color: #ffffff;
+            border: 1px solid #c62828;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 200px;
+            height: 50px;
+            margin: 0;
+        }
+
+        .btn-rastrear:hover {
+            background-color: #151515;
+            scale: 110%;
+            transition: 0.3s;
+            box-shadow: 0 10px 25px #c62828;
+        }
+
+        .btn-cancelar-pedido {
+            background-color: transparent;
+            color: #ff4d4d;
+            border: 1px solid #ff4d4d;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 200px;
+            height: 50px;
+            margin: 0;
+        }
+
+        .btn-cancelar-pedido:hover {
+            background-color: #ff4d4d;
+            color: #ffffff;
+            scale: 110%;
+            transition: 0.3s;
+            box-shadow: 0 10px 25px #c62828;
+        }
+    </style>
+</head>
+
+<body>
+    <header id="topo">
+        <a href="index.html"><img src="imagens/logo.png" class="logo" alt="Logo Shadow Realm Store"></a>
+        <h1>- Shadow Realm Store -</h1>
+        <div class="nav">
+            <nav>
+                <a href="index.html" class="link"><img src="imagens/Casinha-removebg-preview.png" alt="Início"></a>
+                <a href="produtos.html" class="link"><img src="imagens/produto.png" alt="Produtos"></a>
+                <a href="contato.html" class="link"><img src="imagens/contato.png" alt="Contato"></a>
+                <a href="carrinho.html" class="link"><img src="imagens/carrinho-removebg-preview.png" alt="Carrinho"></a>
+                <button type="button" class="botaoUsuario" onclick="abreModalCliente()"><img
+                        src="imagens/Usuario.png" alt="Usuário"></button>
+            </nav>
+        </div>
+    </header>
+
+    <div class="modalCliente" id="modalCliente">
+        <div class="modalCliente-conteudo">
+            <h2>- Menu do usuário -</h2>
+            <nav class="nav-usuario">
+                <a href="cadastro.html">Cadastro</a>
+                <a href="cliente.html">Login</a>
+                <a href="cadastrocartao.html">Cadastrar cartão</a>
+                <a href="pedidos.html">Meus Pedidos</a>
+            </nav>
+            <button type="button" onclick="fechaModalCliente()" class="botaoFecharCliente">Fechar</button>
+        </div>
+    </div>
+
+    <div class="pesquisa">
+        <h2>Pesquise produtos aqui.</h2>
+        <input type="text" name="txtpesquisa" id="barraPesquisa" placeholder="Ex.: Bleach">
+        <button type="button" id="enviarPesquisa">Pesquisar</button>
+    </div>
+    <section class="destaques">
+        <h2> - Destaques - </h2>
+
+        <div>
+            <img src="imagens/Levi.png" alt="Levi Ackerman">
+            <button type="button" class="btn-compra-rapida" data-nome="Levi Ackerman" data-preco="250.00" data-imagem="imagens/Levi.png"
+                title="Adicionar Levi Ackerman ao carrinho" aria-label="Adicionar Levi Ackerman ao carrinho">🛒</button>
+            <p>Levi Ackerman</p>
+            <h3><strong>R$ 250,00</strong></h3>
+            <button type="button" id="card1">Ver mais</button>
+        </div>
+        <dialog id="modal-card1" class="modalProduto">
+            <div class="modalProduto-conteudo">
+                <img src="imagens/Levi.png" alt="Levi Ackerman">
+                <div class="modalProduto-texto">
+                    <h2>- Levi Ackerman</h2>
+                    <p>Escala 1/6 em resina de alto padrão da Tropa de Exploração.</p>
+                </div>
+            </div>
+
+            <div class="modalProduto-comentarios"></div>
+
+            <footer class="modal-footer">
+                <button type="button" id="fechar-card1" class="btn-fechar">Fechar</button>
+                <button type="button" class="btn-carrinho" data-nome="Levi Ackerman" data-preco="250.00"
+                    data-imagem="imagens/Levi.png">+ Carrinho</button>
+                <button type="button" class="btn-comprar-agora" data-nome="Levi Ackerman" data-preco="250.00"
+                    data-imagem="imagens/Levi.png">Comprar Agora</button>
+            </footer>
+        </dialog>
+
+        <div>
+            <img src="imagens/Maomao.png" alt="Maomao">
+            <button type="button" class="btn-compra-rapida" data-nome="Maomao" data-preco="300.00" data-imagem="imagens/Maomao.png"
+                title="Adicionar Maomao ao carrinho" aria-label="Adicionar Maomao ao carrinho">🛒</button>
+            <p>Maomao</p>
+            <h3><strong>R$ 300,00</strong></h3>
+            <button type="button" id="card2">Ver mais</button>
+        </div>
+        <dialog id="modal-card2" class="modalProduto">
+            <div class="modalProduto-conteudo">
+                <img src="imagens/Maomao.png" alt="Maomao">
+                <div class="modalProduto-texto">
+                    <h2>- Maomao</h2>
+                    <p>Escala 1/6 em resina de alto padrão com acessórios de boticária.</p>
+                </div>
+            </div>
+
+            <div class="modalProduto-comentarios"></div>
+
+            <footer class="modal-footer">
+                <button type="button" id="fechar-card2" class="btn-fechar">Fechar</button>
+                <button type="button" class="btn-carrinho" data-nome="Maomao" data-preco="300.00"
+                    data-imagem="imagens/Maomao.png">+ Carrinho</button>
+                <button type="button" class="btn-comprar-agora" data-nome="Maomao" data-preco="300.00"
+                    data-imagem="imagens/Maomao.png">Comprar Agora</button>
+            </footer>
+        </dialog>
+
+        <div>
+            <img src="imagens/Canva - download.png" alt="Satoru Gojo">
+            <button type="button" class="btn-compra-rapida" data-nome="Satoru Gojo" data-preco="350.00" data-imagem="imagens/Canva - download.png"
+                title="Adicionar Satoru Gojo ao carrinho" aria-label="Adicionar Satoru Gojo ao carrinho">🛒</button>
+            <p>Satoru Gojo</p>
+            <h3><strong>R$ 350,00</strong></h3>
+            <button type="button" id="card3">Ver mais</button>
+        </div>
+        <dialog id="modal-card3" class="modalProduto">
+            <div class="modalProduto-conteudo">
+                <img src="imagens/Canva - download.png" alt="Satoru Gojo">
+                <div class="modalProduto-texto">
+                    <h2>- Satoru Gojo</h2>
+                    <p>Escala 1/6 em resina de alto padrão com efeito de Energia Amaldiçoada.</p>
+                </div>
+            </div>
+
+            <div class="modalProduto-comentarios"></div>
+
+            <footer class="modal-footer">
+                <button type="button" id="fechar-card3" class="btn-fechar">Fechar</button>
+                <button type="button" class="btn-carrinho" data-nome="Satoru Gojo" data-preco="350.00"
+                    data-imagem="imagens/Canva - download.png">+ Carrinho</button>
+                <button type="button" class="btn-comprar-agora" data-nome="Satoru Gojo" data-preco="350.00"
+                    data-imagem="imagens/Canva - download.png">Comprar Agora</button>
+            </footer>
+        </dialog>
+
+        <div>
+            <img src="imagens/Canva - download (1).png" alt="Greninja">
+            <button type="button" class="btn-compra-rapida" data-nome="Greninja" data-preco="400.00" data-imagem="imagens/Canva - download (1).png"
+                title="Adicionar Greninja ao carrinho" aria-label="Adicionar Greninja ao carrinho">🛒</button>
+            <p>Greninja</p>
+            <h3><strong>R$ 400,00</strong></h3>
+            <button type="button" id="card4">Ver mais</button>
+        </div>
+        <dialog id="modal-card4" class="modalProduto">
+            <div class="modalProduto-conteudo">
+                <img src="imagens/Canva - download (1).png" alt="Greninja">
+                <div class="modalProduto-texto">
+                    <h2>- Greninja</h2>
+                    <p>Escala 1/6 em resina de alto padrão com Water Shurikens em destaque.</p>
+                </div>
+            </div>
+
+            <div class="modalProduto-comentarios"></div>
+
+            <footer class="modal-footer">
+                <button type="button" id="fechar-card4" class="btn-fechar">Fechar</button>
+                <button type="button" class="btn-carrinho" data-nome="Greninja" data-preco="400.00"
+                    data-imagem="imagens/Canva - download (1).png">+ Carrinho</button>
+                <button type="button" class="btn-comprar-agora" data-nome="Greninja" data-preco="400.00"
+                    data-imagem="imagens/Canva - download (1).png">Comprar Agora</button>
+            </footer>
+        </dialog>
+
+        <div>
+            <img src="imagens/Snorlax.png" alt="Snorlax">
+            <button type="button" class="btn-compra-rapida" data-nome="Snorlax" data-preco="450.00" data-imagem="imagens/Snorlax.png"
+                title="Adicionar Snorlax ao carrinho" aria-label="Adicionar Snorlax ao carrinho">🛒</button>
+            <p>Snorlax</p>
+            <h3><strong>R$ 450,00</strong></h3>
+            <button type="button" id="card5">Ver mais</button>
+        </div>
+        <dialog id="modal-card5" class="modalProduto">
+            <div class="modalProduto-conteudo">
+                <img src="imagens/Snorlax.png" alt="Snorlax">
+                <div class="modalProduto-texto">
+                    <h2>- Snorlax</h2>
+                    <p>Escala 1/6 em resina maciça de alto padrão com Poké Flauta e Berries.</p>
+                </div>
+            </div>
+
+            <div class="modalProduto-comentarios"></div>
+
+            <footer class="modal-footer">
+                <button type="button" id="fechar-card5" class="btn-fechar">Fechar</button>
+                <button type="button" class="btn-carrinho" data-nome="Snorlax" data-preco="450.00"
+                    data-imagem="imagens/Snorlax.png">+ Carrinho</button>
+                <button type="button" class="btn-comprar-agora" data-nome="Snorlax" data-preco="450.00"
+                    data-imagem="imagens/Snorlax.png">Comprar Agora</button>
+            </footer>
+        </dialog>
+    </section>
+
+    <footer>
+        <p>&copy; Copyright. Shadow Realm 2026. Todos os direitos reservados.</p>
+        <a href="#topo">Voltar ao topo</a>
+    </footer>
+
+    <dialog id="modalAvisoLogin" class="modal-acesso-login" aria-labelledby="tituloAcessoNecessario" aria-describedby="descricaoAcessoNecessario">
+        <h2 id="tituloAcessoNecessario">Acesso Necessário</h2>
+        <p id="descricaoAcessoNecessario">Você precisa estar logado ou cadastrado em sua conta para adicionar produtos ao carrinho.</p>
+        <div class="acoes-acesso-modal">
+            <button type="button" id="fecharAvisoLogin" class="btn-acesso-modal btn-acesso-cancelar">Cancelar</button>
+            <button type="button" class="btn-acesso-modal btn-acesso-entrar" onclick="window.location.href='cliente.html'">Login</button>
+            <button type="button" class="btn-acesso-modal btn-acesso-cadastrar" onclick="window.location.href='cadastro.html'">Cadastrar</button>
+        </div>
+    </dialog>
+
+    <dialog id="modalAvisoCarrinho" class="modalRastreio">
+        <h2 id="tituloAvisoCarrinho" style="text-align: center; margin-bottom: 15px;">- Produto Adicionado -</h2>
+        <p id="textoAvisoCarrinho" style="color: #ddd; font-size: 15px; line-height: 1.5; text-align: center;"></p>
+        <div class="acoes-modal-cancelar">
+            <button type="button" id="fecharAvisoCarrinho" class="btn-cancelar-pedido">Continuar</button>
+            <button type="button" id="btnIrCarrinho" class="btn-rastrear" onclick="window.location.href='carrinho.html'">Ver Carrinho</button>
+        </div>
+    </dialog>
+
+    <script>
+        for (let i = 1; i <= 5; i++) {
+            const btnVerMais = document.getElementById(`card${i}`);
+            const modal = document.getElementById(`modal-card${i}`);
+            const btnFechar = document.getElementById(`fechar-card${i}`);
+
+            if (btnVerMais && modal && btnFechar) {
+                btnVerMais.addEventListener('click', () => modal.showModal());
+                btnFechar.addEventListener('click', () => modal.close());
+
+                modal.addEventListener('click', (e) => {
+                    const rect = modal.getBoundingClientRect();
+                    const clicouFora =
+                        e.clientX < rect.left ||
+                        e.clientX > rect.right ||
+                        e.clientY < rect.top ||
+                        e.clientY > rect.bottom;
+
+                    if (clicouFora) modal.close();
+                });
+            }
+        }
+
+        const modalAvisoLogin = document.getElementById('modalAvisoLogin');
+        const btnFecharAviso = document.getElementById('fecharAvisoLogin');
+
+        if (btnFecharAviso && modalAvisoLogin) {
+            btnFecharAviso.addEventListener('click', () => modalAvisoLogin.close());
+            modalAvisoLogin.addEventListener('click', (e) => {
+                const rect = modalAvisoLogin.getBoundingClientRect();
+                const clicouFora =
+                    e.clientX < rect.left ||
+                    e.clientX > rect.right ||
+                    e.clientY < rect.top ||
+                    e.clientY > rect.bottom;
+                if (clicouFora) modalAvisoLogin.close();
+            });
+        }
+
+        const modalAvisoCarrinho = document.getElementById('modalAvisoCarrinho');
+        const tituloAvisoCarrinho = document.getElementById('tituloAvisoCarrinho');
+        const textoAvisoCarrinho = document.getElementById('textoAvisoCarrinho');
+        const btnFecharAvisoCarrinho = document.getElementById('fecharAvisoCarrinho');
+        const btnIrCarrinho = document.getElementById('btnIrCarrinho');
+
+        function abrirModalAviso(titulo, mensagemHTML, mostrarBotaoCarrinho = true) {
+            if (!modalAvisoCarrinho) return;
+            tituloAvisoCarrinho.textContent = titulo;
+            textoAvisoCarrinho.innerHTML = mensagemHTML;
+            btnFecharAvisoCarrinho.textContent = mostrarBotaoCarrinho ? 'Continuar' : 'Fechar';
+            btnIrCarrinho.style.display = mostrarBotaoCarrinho ? 'inline-block' : 'none';
+            modalAvisoCarrinho.showModal();
+        }
+
+        if (btnFecharAvisoCarrinho && modalAvisoCarrinho) {
+            btnFecharAvisoCarrinho.addEventListener('click', () => modalAvisoCarrinho.close());
+
+            modalAvisoCarrinho.addEventListener('click', (e) => {
+                const rect = modalAvisoCarrinho.getBoundingClientRect();
+                const clicouFora =
+                    e.clientX < rect.left ||
+                    e.clientX > rect.right ||
+                    e.clientY < rect.top ||
+                    e.clientY > rect.bottom;
+
+                if (clicouFora) modalAvisoCarrinho.close();
+            });
+        }
+
+        function processarCompra(botao, irParaPagamento = false) {
+            const estaLogado = localStorage.getItem('usuarioLogado') === 'true';
+            const modalAtual = botao.closest('dialog');
+
+            if (!estaLogado) {
+                if (modalAtual) modalAtual.close();
+                if (modalAvisoLogin) modalAvisoLogin.showModal();
+                return;
+            }
+
+            const nome = botao.getAttribute('data-nome');
+            const preco = parseFloat(botao.getAttribute('data-preco'));
+            const imagem = botao.getAttribute('data-imagem');
+
+            let carrinho = JSON.parse(localStorage.getItem('carrinhoShadowRealm')) || [];
+            const produtoExistente = carrinho.find(item => item.nome === nome);
+
+            if (typeof obterEstoque === 'function') {
+                const disponivel = obterEstoque(nome);
+                const qtdNoCarrinho = produtoExistente ? produtoExistente.quantidade : 0;
+
+                if (disponivel <= 0) {
+                    if (modalAtual) modalAtual.close();
+                    abrirModalAviso('- Produto Esgotado -', `Desculpe, <strong>${nome}</strong> está esgotado no momento!`, false);
+                    return;
+                }
+                if (qtdNoCarrinho + 1 > disponivel) {
+                    if (modalAtual) modalAtual.close();
+                    abrirModalAviso('- Estoque Insuficiente -', `Você já tem <strong>${qtdNoCarrinho}</strong> no carrinho e só restam <strong>${disponivel}</strong> unidade(s) disponíveis.`, true);
+                    return;
+                }
+            }
+
+            if (produtoExistente) {
+                produtoExistente.quantidade += 1;
+            } else {
+                carrinho.push({ nome, preco, imagem, quantidade: 1 });
+            }
+
+            localStorage.setItem('carrinhoShadowRealm', JSON.stringify(carrinho));
+            if (typeof atualizarBadgeCarrinho === 'function') atualizarBadgeCarrinho();
+
+            if (irParaPagamento) {
+                window.location.href = 'carrinho.html#tela-pagamento';
+            } else if (modalAtual) {
+                modalAtual.close();
+                abrirModalAviso('- Produto Adicionado -', `O produto <strong>${nome}</strong> foi adicionado ao seu carrinho!`, true);
+            } else {
+                const iconeAnterior = botao.innerHTML;
+                botao.innerHTML = '✔';
+                botao.style.backgroundColor = '#28a745';
+                botao.style.borderColor = '#28a745';
+
+                setTimeout(() => {
+                    botao.innerHTML = iconeAnterior;
+                    botao.style.backgroundColor = '';
+                    botao.style.borderColor = '';
+                }, 1500);
+            }
+        }
+
+        document.querySelectorAll('.btn-carrinho').forEach(btn => {
+            btn.addEventListener('click', function () {
+                processarCompra(this, false);
+            });
+        });
+
+        document.querySelectorAll('.btn-compra-rapida').forEach(btn => {
+            btn.addEventListener('click', function () {
+                processarCompra(this, false);
+            });
+        });
+
+        document.querySelectorAll('.btn-comprar-agora').forEach(btn => {
+            btn.addEventListener('click', function () {
+                processarCompra(this, true);
+            });
+        });
+
+        async function conectarMeuJSON() {
+            let produtosJSON = [];
+            try {
+                const resposta = await fetch('produtos.json');
+                if (resposta.ok) {
+                    produtosJSON = await resposta.json();
+                }
+            } catch (erro) {
+                if (Array.isArray(window.PRODUTOS_PADRAO_SR)) {
+                    produtosJSON = window.PRODUTOS_PADRAO_SR;
+                }
+            }
+
+            if (!Array.isArray(produtosJSON) || produtosJSON.length === 0) return;
+
+            const modais = document.querySelectorAll('.modalProduto');
+            modais.forEach(modal => {
+                const titulo = modal.querySelector('h2').innerText.replace('-', '').trim();
+                const dados = produtosJSON.find(p => p.nome.toLowerCase() === titulo.toLowerCase());
+
+                if (dados && dados.descricao) {
+                    const paragrafo = modal.querySelector('.modalProduto-conteudo p');
+                    if (paragrafo) {
+                        paragrafo.innerText = dados.descricao;
+                    }
+                }
+            });
+        }
+
+        conectarMeuJSON();
+
+        const btnPesquisaIndex = document.getElementById('enviarPesquisa');
+        const inputPesquisaIndex = document.getElementById('barraPesquisa');
+
+        function irParaProdutos() {
+            const termo = inputPesquisaIndex.value.trim();
+
+            if (termo !== '') {
+                window.location.href = `produtos.html?busca=${encodeURIComponent(termo)}`;
+            } else {
+                window.location.href = 'produtos.html';
+            }
+        }
+
+        if (btnPesquisaIndex && inputPesquisaIndex) {
+            btnPesquisaIndex.addEventListener('click', irParaProdutos);
+
+            inputPesquisaIndex.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    irParaProdutos();
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

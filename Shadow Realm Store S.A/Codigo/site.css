@@ -1,0 +1,2450 @@
+@charset "UTF-8";
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #151515;
+  color: #ffffff;
+  text-align: center;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+header {
+  background: linear-gradient(90deg, #4a0404 0%, #C62828 35%, #ff2a2a 50%, #C62828 65%, #4a0404 100%);
+  border-bottom: 2px solid #7c1515;
+  border-top: 0;
+  margin-top: 0;
+  height: 100px;
+  width: auto;
+}
+
+h1 {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  float: left;
+  width: 450px;
+  text-align: center;
+  margin-top: 20px;
+  font-size: 40px;
+  color: #ffffff;
+  cursor: default;
+}
+
+footer {
+  margin: 20px;
+  border-top: 1px solid #C62828;
+  padding: 20px;
+}
+
+footer a {
+  color: #ffffff;
+  font-size: 20px;
+}
+
+footer a:hover {
+  color: #C62828;
+  transition: 0.3s;
+}
+
+.destaques {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  /* Centraliza os cards automaticamente */
+  gap: 20px;
+  /* Substitui os margins manuais entre cards */
+
+  margin: 50px auto;
+  /* Centraliza a caixa preta na tela */
+  width: 90%;
+  /* Se adapta a qualquer monitor */
+  max-width: 1500px;
+  /* Limite máximo igual ao que você usava */
+  min-height: 450px;
+  /* Altura mínima caso sobre só 1 card no filtro */
+  padding: 40px 20px 60px 20px;
+  /* Espaço interno para os cards não encostarem na borda */
+
+  background-color: #000000;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+}
+
+.destaques>h2 {
+  font-size: 30px;
+  width: 100%;
+  /* Faz o título ocupar a linha inteira no topo */
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.destaques>div {
+  width: 250px;
+  height: 350px;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  background-color: #2b2b2b;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 10px;
+  box-sizing: border-box;
+}
+
+.destaques>div>img {
+  width: 175px;
+  height: 175px;
+  object-fit: cover;
+  /* Evita que a imagem fique esticada/distorcida */
+  border: 1px solid #C62828;
+  border-radius: 20px;
+}
+
+.destaques>div>button {
+  width: 200px;
+  height: 50px;
+  border-radius: 20px;
+  background-color: #C62828;
+  border: 1px solid #C62828;
+  color: #ffffff;
+  font-size: 20px;
+  cursor: pointer;
+  transition: 0.3s;
+  /* Colocado aqui para suavizar tanto a entrada quanto a saída do hover */
+}
+
+.destaques>div>button:hover {
+  background-color: #151515;
+  border: 1px solid #C62828;
+  scale: 110%;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+.pesquisa {
+  margin: 20px;
+}
+
+.pesquisa h2 {
+  margin: 20px;
+}
+
+.pesquisa input {
+  width: 750px;
+  height: 50px;
+  background-color: #151515;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  color: #ffffff;
+  padding-left: 20px;
+}
+
+.pesquisa button {
+  width: 150px;
+  height: 50px;
+  background-color: #C62828;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.pesquisa button:hover {
+  scale: 110%;
+  transition: 0.3s;
+  background-color: #151515;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+.pesquisa a {
+  text-decoration: none;
+  color: #ffffff;
+  font-size: 20px;
+}
+
+.logo {
+  float: left;
+  width: 100px;
+  height: 100px;
+  margin-left: 20px;
+}
+
+.logo:hover {
+  scale: 110%;
+  transition: 0.2s;
+}
+
+.nav {
+  float: right;
+  height: 100px;
+  display: flex;
+  align-items: center;
+  margin-right: 15px;
+}
+
+.nav nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.link,
+.botaoUsuario {
+  width: 78px;
+  height: 78px;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.link:hover,
+.botaoUsuario:hover {
+  transform: scale(1.06);
+}
+
+.link img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+
+/* Ajuste fino para compensar a margem transparente interna de cada PNG */
+.link img[src*="Casinha"],
+.link img[src*="contato"] {
+  transform: scale(1.24);
+}
+
+.link img[src*="produto"],
+.link img[src*="carrinho"] {
+  transform: scale(0.96);
+}
+
+.botaoUsuario img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.modalCliente {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999;
+}
+
+.modalCliente-conteudo {
+  background-color: #262626;
+  color: #ffffff;
+  width: 90%;
+  max-width: 450px;
+  height: auto;
+  /* Ajusta a altura conforme os itens */
+  max-height: 85vh;
+  /* Limita à altura da tela se houver muitos itens */
+  padding: 25px 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  border: 1px solid #C62828;
+  display: flex;
+  flex-direction: column;
+  /* Organiza título, lista e botão em coluna */
+  overflow: hidden;
+}
+
+.modalCliente-conteudo h2 {
+  font-size: 32px;
+  border-bottom: 1px solid #C62828;
+  padding-bottom: 12px;
+  margin: 0;
+  flex-shrink: 0;
+  /* Impede o título de encolher */
+}
+
+.aberto {
+  display: flex;
+}
+
+.nav-usuario {
+  width: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  margin: 20px 0;
+  overflow-y: auto;
+  /* Rola apenas os links se a tela for muito baixa */
+  scrollbar-width: none;
+}
+
+.nav-usuario::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-usuario a {
+  width: 100%;
+  max-width: 280px;
+  height: 55px;
+  color: #ffffff;
+  text-decoration: none;
+  background-color: #C62828;
+  border-radius: 20px;
+  border: 1px solid #C62828;
+  margin: 0;
+  padding: 10px 15px;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.nav-usuario a:hover {
+  transform: scale(1.03);
+  background-color: #111111;
+  border-color: #ffca28;
+  box-shadow: 0 0 18px rgba(198, 40, 40, 0.55);
+}
+
+.botaoFecharCliente {
+  width: 100%;
+  max-width: 280px;
+  height: 50px;
+  border-radius: 20px;
+  background-color: #151515;
+  border: 1px solid #C62828;
+  color: #ffffff;
+  margin: auto auto 0 auto;
+  /* Empurra e fixa o botão sempre na parte inferior */
+  font-size: 22px;
+  cursor: pointer;
+  flex-shrink: 0;
+  /* Mantém o botão fixo sem ser esmagado */
+}
+
+.botaoFecharCliente:hover {
+  scale: 105%;
+  transition: 0.3s;
+  background-color: #C62828;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+.mensagem {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 99999;
+
+  width: 100%;
+  height: 100%;
+  padding: 35px 30px;
+
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  color: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.75), 0 10px 30px rgba(0, 0, 0, 0.9);
+
+  font-size: 18px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.mensagem-conteudo {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 99999;
+  width: 500px;
+  height: 200px;
+  background-color: #1e1e1e;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  padding: 20px;
+}
+
+.btn-fechaMensagem {
+  width: 350px;
+  height: 50px;
+  color: #ffffff;
+  border: 1px solid #C62828;
+  background-color: #C62828;
+  border-radius: 20px;
+  cursor: pointer;
+  margin: 30px;
+  font-size: 30px;
+}
+
+.btn-fechaMensagem:hover {
+  background-color: #000000;
+  scale: 110%;
+  transition: 0.3s;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+.escondida {
+  display: none;
+}
+
+
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+/* Seletor Universal (*): Aplica regras básicas a TODOS os elementos da página */
+* {
+  padding: 0;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* Código de Estilização principal do Login e Cadastro */
+
+.formLogin {
+  width: 1470px;
+  height: 350px;
+  background-color: #000000;
+  border-radius: 20px;
+  border: #C62828;
+  border: 2px solid #C62828;
+  margin-top: 50px;
+  font-size: 30px;
+}
+
+.colunas {
+  float: left;
+  width: 500px;
+  height: 275px;
+  background-color: #262626;
+  border: 1px solid #C62828;
+  margin: 20px;
+  border-radius: 20px;
+}
+
+.colunasBotao {
+  height: 275px;
+  width: 300px;
+  background-color: #262626;
+  float: left;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  margin: 20px;
+  padding: 20px;
+}
+
+.login {
+  border: none;
+  margin: 20px;
+}
+
+.login input {
+  width: 400px;
+  height: 50px;
+  border-radius: 20px;
+  background-color: #151515;
+  border: 1px solid #C62828;
+  text-align: center;
+  color: #ffffff;
+  margin: 20px;
+}
+
+.login input:hover {
+  scale: 110%;
+  transition: 0.3s;
+  border: 1px solid #ffffff;
+}
+
+.cadastrar-se {
+  margin: 20px;
+}
+
+/* Botões do formulário */
+.login button {
+  width: 200px;
+  height: 50px;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  background-color: #C62828;
+  color: #ffffff;
+  cursor: pointer;
+  margin: 30px;
+  float: left;
+  font-size: 20px;
+}
+
+.login button:hover,
+.cadastro button:hover {
+  scale: 110%;
+  transition: 0.3s;
+  background-color: #151515;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+.login button:first-of-type,
+.cadastro button:first-of-type {
+  margin-right: 4%;
+}
+
+.modal {
+  display: none !important;
+  position: fixed !important;
+  z-index: 99999 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background-color: rgba(0, 0, 0, 0.6) !important;
+  backdrop-filter: blur(4px);
+}
+
+/* Classe ativada via JavaScript para abrir o modal */
+.modal.aberto {
+  display: flex !important;
+  justify-content: center;
+  align-items: center;
+}
+
+/* A caixinha branca centralizada que contém o conteúdo da modal */
+.modal-conteudo {
+  background-color: #000000;
+  border: 1px solid #C62828;
+  color: #ffffff;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  width: 90%;
+  max-width: 450px;
+  text-align: left;
+  font-family: Arial, sans-serif;
+}
+
+/* Título dentro do modal */
+.modal-conteudo h2 {
+  margin-top: 0;
+  color: #ffffff;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 10px;
+}
+
+/* Lista de dados mostrada dentro do modal */
+.modal-conteudo ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 20px 0;
+}
+
+/* Itens individuais da lista no modal */
+.modal-conteudo li {
+  margin-bottom: 12px;
+  font-size: 15px;
+  color: #ffffff;
+}
+
+/* Container flexbox para alinhar os botões do modal lado a lado */
+.modal-botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+/* Estilo padrão para todos os botões no modal */
+.modal-botoes button {
+  padding: 10px 20px;
+  border: 1px solid #C62828;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+/* Estilo do botão "Corrigir" (Primeiro botão do grupo) */
+.modal-botoes button:first-child {
+  background-color: #C62828;
+  color: #ffffff;
+}
+
+/* Efeito de hover para o botão "Corrigir" */
+.modal-botoes button:first-child:hover {
+  background-color: #151515;
+  scale: 110%;
+  transition: 0.3s;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+/* Estilo do botão "Confirmar Envio" (Último botão do grupo) */
+.modal-botoes button:last-child {
+  background-color: #b52121;
+  color: white;
+}
+
+
+/* Efeito de hover para o botão "Confirmar Envio" */
+.modal-botoes button:last-child:hover {
+  background-color: #151515;
+  scale: 110%;
+  transition: 0.3s;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+#modalDadosLogin {
+  display: none;
+}
+
+/* Quando o JavaScript adiciona a classe "aberto", ele aparece */
+#modalDadosLogin.aberto {
+  display: block;
+}
+
+#modalDadosCadastro {
+  display: none;
+}
+
+/* Quando o JavaScript adiciona a classe "aberto", ele aparece */
+#modalDadosCadastro.aberto {
+  display: block;
+}
+
+.linkcadastro {
+  color: red;
+  text-decoration: underline;
+}
+
+.linklogin {
+  color: red;
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   3. CONTAINER PRINCIPAL DO CARRINHO (BORDA GROSSA VERMELHA)
+   ========================================================================== */
+.cart-content {
+  background-color: #000000;
+  border: 1px solid #C62828;
+  border-radius: 25px;
+  width: 1000px;
+  margin: 40px auto;
+  padding: 30px;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 30px;
+}
+
+/* Lista de Produtos */
+.products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  justify-content: center;
+}
+
+.product-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #262626;
+  padding: 12px 20px;
+  border-radius: 12px;
+  border: 1px solid #C62828;
+  width: 550px;
+  text-align: left;
+}
+
+.product-thumb img {
+  width: 75px;
+  height: 75px;
+  object-fit: cover;
+  border-radius: 4px;
+  background-color: #fff;
+  border-radius: 20px;
+  border: 1px solid #C62828;
+}
+
+.product-name {
+  flex: 1;
+  margin-left: 20px;
+  font-size: 1.2rem;
+  color: #ffffff;
+  font-weight: normal;
+}
+
+/* Controles de Quantidade Inline */
+.quantity-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.quantity-controls button {
+  background: none;
+  border: 1px solid #C62828;
+  color: #C62828;
+  font-size: 1.3rem;
+  font-weight: bold;
+  cursor: pointer;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  font-size: 30px;
+}
+
+.quantity-controls button:hover {
+  background-color: #5a0d0d;
+  color: #ffffff;
+  scale: 110%;
+}
+
+.qty-value {
+  font-size: 30px;
+  font-weight: bold;
+  color: #ffffff;
+  min-width: 20px;
+  text-align: center;
+}
+
+/* ==========================================================================
+   4. LATERAL DE RESUMO (TOTAL E CUPOM)
+   ========================================================================== */
+.checkout-summary {
+  background-color: #1e1e1e;
+  border: 1px solid #C62828;
+  border-radius: 15px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  /* O resumo acompanha os descontos extras; a rolagem fica no modal pai. */
+  max-height: none;
+  overflow: visible;
+}
+
+.checkout-summary h2 {
+  font-size: 1.4rem;
+  text-align: center;
+  color: #ffffff;
+  margin-bottom: 15px;
+  border-bottom: 2px solid #5a0d0d;
+  padding-bottom: 8px;
+}
+
+.price-breakdown {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.price-item {
+  font-size: 1rem;
+  color: #ffffff;
+  text-align: center;
+}
+
+.summary-divider {
+  border: 0;
+  border-top: 2px solid #ffffff;
+  margin: 10px auto;
+  width: 80%;
+}
+
+.total-final {
+  font-size: 1.1rem;
+  text-align: center;
+  color: #ffffff;
+  margin-bottom: 15px;
+}
+
+.total-final span {
+  text-decoration: underline;
+  font-weight: bold;
+}
+
+/* Campo de Cupom */
+.coupon-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.coupon-field label {
+  font-size: 1.1rem;
+  color: #ffffff;
+}
+
+.coupon-field input {
+  background-color: #262626;
+  border: 2px solid #5a0d0d;
+  padding: 8px 12px;
+  border-radius: 20px;
+  color: #888888;
+  font-size: 0.9rem;
+  width: 160px;
+  text-align: center;
+  outline: none;
+  transition: 0.3;
+}
+
+/* Botão Vermelho Redondo (Pílula) */
+.btn-buy {
+  width: 250px;
+  height: 50px;
+  background-color: #C62828;
+  border-radius: 20px;
+  border: 1px solid #C62828;
+  color: #ffffff;
+  padding: 10px;
+  text-decoration: none;
+}
+
+.btn-buy:hover {
+  transition: 0.3s;
+  scale: 110%;
+  background-color: #000000;
+  box-shadow: 0 10px 25px #C62822;
+}
+
+/* 3. Modal de Confirmação do Cartão (cadastrocartao.html) */
+dialog.menor[open] {
+  width: 92%;
+  max-width: 650px;
+  min-height: 360px;
+  padding: 35px 40px;
+  font-size: 20px;
+  gap: 20px;
+}
+
+dialog.menor>div:last-child {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  margin: 0;
+}
+
+.btnCartão {
+  flex: 1;
+  max-width: 240px;
+  height: 52px;
+  margin: 0;
+  border-radius: 25px;
+  border: 1px solid #C62828;
+  background-color: #C62828;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btnCartão:hover {
+  transition: 0.3s;
+  background-color: #000000;
+  box-shadow: 0 10px 25px #C62828;
+  scale: 105%;
+}
+
+/* ==========================================================================
+   5. TELA 2: MODAL DE PAGAMENTO E FRETE
+   ========================================================================== */
+.payment-screen-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  min-height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 12px 0;
+  background-color: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  z-index: 999;
+
+  /* Estado inicial fechado */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* Ativação via hash (#tela-pagamento) */
+.payment-screen-container:target {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-container {
+  background-color: #262626;
+  border: 1px solid #C62828;
+  border-radius: 25px;
+  width: 90%;
+  max-width: 850px;
+  padding: 25px 40px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  position: relative;
+  height: auto;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+
+/* Título Centralizado do Modal */
+.modal-header {
+  text-align: center;
+  margin-bottom: 25px;
+  border-radius: 20px;
+}
+
+.modal-header h2 {
+  font-size: 2rem;
+  color: #ffffff;
+  font-weight: bold;
+  padding: 25px;
+}
+
+.btn-close-modal {
+  position: absolute;
+  top: 15px;
+  right: 20px;
+  font-size: 30px;
+  background-color: #5a0d0d;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  width: 50px;
+  height: 50px;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.btn-close-modal:hover {
+  color: #fff;
+}
+
+/* Grid de duas colunas com divisor */
+.modal-content {
+  display: grid;
+  grid-template-columns: 1fr 2px 1fr;
+  gap: 35px;
+  align-items: start;
+}
+
+/* Linha divisória vertical vermelha */
+.vertical-divider {
+  background-color: #5a0d0d;
+  width: 2px;
+  height: 100%;
+  min-height: 220px;
+}
+
+/* Coluna Esquerda: Formas de Pagamento */
+.payment-column {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: center;
+}
+
+.modal-total-value {
+  font-size: 1.1rem;
+  color: #ffffff;
+  text-align: center;
+}
+
+.payment-methods {
+  border: none;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.payment-methods legend {
+  font-size: 1.1rem;
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 10px;
+  text-decoration: underline;
+}
+
+/* Botões Customizados de Seleção de Pagamento */
+.method-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #1e1e1e;
+  border: 2px solid #5a0d0d;
+  padding: 10px;
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: center;
+  position: relative;
+  width: 350px;
+}
+
+/* Ocultando o input radio padrão */
+.method-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+}
+
+.method-option span {
+  color: #ffffff;
+  font-size: 1.05rem;
+}
+
+.method-option .multiline {
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+/* Efeito visual quando o radio estiver selecionado */
+.method-option:has(input:checked) {
+  background-color: #3a1010;
+  border-color: #cc2222;
+}
+
+/* Coluna Direita: Endereço */
+.address-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.address-column h3 {
+  font-size: 1.5rem;
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.form-group {
+  display: grid;
+  grid-template-columns: 70px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.form-group label {
+  font-size: 1.1rem;
+  color: #ffffff;
+  text-align: right;
+  font-weight: bold;
+}
+
+.form-group input {
+  background-color: #1e1e1e;
+  border: 2px solid #5a0d0d;
+  padding: 8px 15px;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 0.95rem;
+  width: 100%;
+}
+
+.form-group input::placeholder {
+  color: #444444;
+}
+
+/* Botão Confirmar Pagamento Pílula */
+.btn-confirm-payment {
+  background-color: #cc2222;
+  color: #ffffff;
+  border: none;
+  padding: 12px;
+  border-radius: 25px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 15px;
+  width: 100%;
+  align-self: center;
+  transition: background-color 0.2s;
+}
+
+.btn-confirm-payment:hover {
+  background-color: #aa1111;
+}
+
+/* Responsive para telas mobile */
+@media (max-width: 768px) {
+
+  .cart-content,
+  .modal-content {
+    grid-template-columns: 1fr;
+  }
+
+  .vertical-divider {
+    display: none;
+  }
+}
+
+.contato-container {
+  width: 95%;
+  max-width: 1425px;
+  height: auto;
+  background-color: #000000;
+  border-radius: 20px;
+  border: 2px solid #C62828;
+  margin: 50px auto;
+  padding-bottom: 40px;
+  font-size: 30px;
+}
+
+.contato-form label {
+  font-size: 20px;
+  margin: 20px;
+}
+
+.contato-form input,
+select,
+option {
+  width: 450px;
+  height: 40px;
+  margin: 20px;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  background-color: #151515;
+  padding: 5px;
+  color: #ffffff;
+  text-align: center;
+}
+
+.contato-form input:hover,
+select:hover,
+option:hover {
+  scale: 105%;
+  transition: 0.3s;
+  border: 1px solid #ffffff;
+}
+
+.contato-form textarea {
+  width: 450px;
+  height: 80px;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  background-color: #151515;
+  padding: 10px;
+  color: #ffffff;
+  margin: 20px;
+}
+
+.contato-form textarea:hover {
+  scale: 105%;
+  transition: 0.3s;
+  border: 1px solid #ffffff;
+}
+
+.contato-form button {
+  width: 200px;
+  height: 50px;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  background-color: #C62828;
+  color: #ffffff;
+  cursor: pointer;
+  margin: 30px;
+  float: left;
+  font-size: 20px;
+}
+
+.contato-form button:hover {
+  scale: 110%;
+  transition: 0.3s;
+  box-shadow: 0 10px 25px #C62828;
+  background-color: #151515;
+}
+
+.faq-container {
+  margin-top: 35px;
+  padding: 20px 25px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  /* Força os 5 itens na mesma linha */
+  gap: 14px;
+  align-items: stretch;
+  clear: both;
+}
+
+.faq-container h2 {
+  grid-column: 1 / -1;
+  font-size: 26px;
+  margin-bottom: 10px;
+  color: #ffffff;
+}
+
+.faq-item {
+  width: 100%;
+  min-width: 0;
+  /* Impede que o conteúdo estoure a coluna */
+  height: auto;
+  float: none;
+  margin: 0;
+  padding: 18px 14px;
+  background: linear-gradient(145deg, #1f1f1f, #141414);
+  border: 1px solid #C62828;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-align: left;
+  transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+}
+
+.faq-item h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(198, 40, 40, 0.5);
+  padding-bottom: 8px;
+  margin: 0 0 10px 0;
+  line-height: 1.3;
+}
+
+.faq-item p {
+  font-size: 15px;
+  color: #e6e6e6;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.faq-item:hover {
+  transform: translateY(-6px);
+  border-color: #ffca28;
+  box-shadow: 0 10px 25px rgba(198, 40, 40, 0.45);
+  cursor: default;
+}
+
+.empty-cart-msg {
+  color: #ffffff;
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+/* Estilo base comum para qualquer <dialog> aberto */
+dialog[open] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+
+  background-color: #1e1e1e;
+  color: #ffffff;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+  box-sizing: border-box;
+}
+
+dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+}
+
+/* 1. Modal de Descrição do Produto e Carrinho */
+.modalProduto[open] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 16px;
+  width: 1700px;
+  max-width: 98vw;
+  height: auto;
+  min-height: 85vh;
+  max-height: 96vh;
+  text-align: left;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-size: 25px;
+  padding: 28px;
+  scrollbar-width: thin;
+  scrollbar-color: #C62828 #151515;
+}
+
+/* Barra de rolagem estilizada no tema escuro */
+.modalProduto::-webkit-scrollbar {
+  width: 8px;
+}
+
+.modalProduto::-webkit-scrollbar-track {
+  background: #151515;
+  border-radius: 10px;
+}
+
+.modalProduto::-webkit-scrollbar-thumb {
+  background: #C62828;
+  border-radius: 10px;
+}
+
+.modalProduto-conteudo {
+  width: 100%;
+  flex-shrink: 0;
+  /* IMPEDE que a caixa da foto e descrição seja esmagada! */
+  border-radius: 20px;
+  background-color: #262626;
+  border: 1px solid #C62828;
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.modalProduto-conteudo img {
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  flex-shrink: 0;
+  margin: 0;
+  /* Remove o float: left antigo */
+}
+
+.modalProduto-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.modalProduto h2 {
+  font-size: 42px;
+  color: #ffffff;
+  margin: 0;
+}
+
+.modalProduto-conteudo p {
+  font-size: 20px;
+  line-height: 1.5;
+  color: #e0e0e0;
+  margin: 0;
+}
+
+.modalProduto-comentarios {
+  width: 100%;
+  flex-shrink: 0;
+  /* Garante que os comentários também não sejam cortados */
+  height: auto;
+  border-radius: 20px;
+  background-color: #262626;
+  border: 1px solid #C62828;
+  padding: 20px;
+}
+
+/* Grid uniforme para TODOS os cards de comentários terem a exata mesma altura */
+.lista-novos-comentarios {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
+  gap: 16px !important;
+  align-items: stretch !important;
+}
+
+.comentarios,
+.lista-novos-comentarios .comentarios {
+  width: 100% !important;
+  min-height: 240px !important;
+  height: 100% !important;
+  background-color: #000000 !important;
+  border: 1px solid #C62828 !important;
+  border-radius: 20px !important;
+  padding: 20px !important;
+  margin: 0 !important;
+  float: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+
+.comentarios h2,
+.lista-novos-comentarios .comentarios h2 {
+  font-size: 22px !important;
+  line-height: 1.2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 6px !important;
+  margin: 0 !important;
+}
+
+.comentarios p,
+.lista-novos-comentarios .comentarios p {
+  font-size: 16px !important;
+  line-height: 1.45 !important;
+  margin: 0 !important;
+  flex: 1 !important;
+}
+
+/* Rodapé fixado abaixo da caixa de comentários, sem sobrepor nada */
+dialog .modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 15px;
+  margin: 8px 0 0 0;
+  padding: 16px 0 4px 0;
+  border-top: 1px solid #C62828;
+  width: 100%;
+  clear: both;
+}
+
+dialog .modal-footer button {
+  margin: 0;
+  flex: 0 1 230px;
+  white-space: nowrap;
+  padding: 12px 20px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 20px;
+}
+
+dialog .btn-carrinho {
+  background-color: #C62828;
+  border: 1px solid #C62828;
+  color: #ffffff;
+}
+
+dialog .btn-fechar {
+  background-color: #151515;
+  color: #ffffff;
+  border: 1px solid #C62828;
+}
+
+.btn-carrinho:hover {
+  scale: 110%;
+  transition: 0.3s;
+  box-shadow: 0 10px 25px #C62828;
+  background-color: #000000;
+}
+
+.btn-fechar:hover {
+  scale: 110%;
+  transition: 0.3s;
+  box-shadow: 0 10px 25px #C62828;
+  background-color: #000000;
+  color: #ffffff;
+}
+
+.coupon-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.coupon-field button {
+  width: 125px;
+  height: 40px;
+  background-color: #C62828;
+  border-radius: 20px;
+  border: 1px solid #C62828;
+  color: #ffffff;
+  margin: px;
+}
+
+.coupon-field button:hover {
+  transition: 0.3s;
+  scale: 110%;
+  background-color: #000000;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+/* Botão de Remover Produto */
+.btn-remove {
+  background: none;
+  border: 2px solid #5a0d0d;
+  color: #C62828;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  margin-left: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.btn-remove:hover {
+  background-color: #C62828;
+  border-color: #C62828;
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+
+/* bagulho dos cartões salvos / cadastrados lá no cadastrocartao.html */
+
+.cartoes-salvos-container {
+  width: 95%;
+  max-width: 1000px;
+  margin: 40px auto;
+  padding: 25px;
+  background-color: #000000;
+  border: 2px solid #C62828;
+  border-radius: 20px;
+}
+
+.cartoes-salvos-container h2 {
+  margin-bottom: 20px;
+  font-size: 26px;
+}
+
+.lista-cartoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.card-cartao-salvo {
+  background-color: #262626;
+  border: 1px solid #C62828;
+  border-radius: 15px;
+  padding: 20px;
+  width: 380px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.badge-cartao {
+  background-color: #C62828;
+  color: #ffffff;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: bold;
+  align-self: center;
+}
+
+.numero-mascarado {
+  font-size: 22px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin: 5px 0;
+}
+
+.acoes-cartao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.btn-remover-cartao,
+.btn-secundario-cartao {
+  width: 150px;
+  height: 45px;
+  border-radius: 20px;
+  border: 1px solid #C62828;
+  background-color: #C62828;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  transition: 0.3s;
+}
+
+.btn-secundario-cartao {
+  background-color: #151515;
+}
+
+.btn-remover-cartao:hover,
+.btn-secundario-cartao:hover {
+  background-color: #151515;
+  border: 1px solid #C62828;
+  scale: 110%;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+/* Ajusta o espaçamento dos links no modal do usuário para caberem 4 opções sem apertar */
+.nav-usuario {
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.nav-usuario a {
+  float: none;
+  margin: 0;
+  height: 55px;
+  padding: 10px;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.botaoFecharCliente {
+  margin-top: 25px;
+}
+
+/* Garante espaço à direita no campo de senha para o texto não bater no ícone do olho */
+.login input[type="password"],
+.login input[name="txtsenha"] {
+  padding-right: 45px;
+}
+
+
+/* ==========================================================================
+   ESTILO MARKETPLACE / SHOPEE VIBE (ADITIVO)
+   ========================================================================== */
+
+/* 1. Faixa utilitária única, discreta e sem contador de urgência */
+.shopee-topbar {
+  background: #1b0909;
+  color: #ffffff;
+  font-size: 12px;
+  min-height: 38px;
+  padding: 5px 18px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: nowrap;
+  border-bottom: 1px solid rgba(198, 40, 40, .55);
+}
+.shopee-topbar > span { margin: 0; }
+
+/* 2. Banner Principal e Cupons na Home */
+.shopee-vitrine-extras {
+  width: 90%;
+  max-width: 1500px;
+  margin: 30px auto 0 auto;
+}
+
+.shopee-hero-banner {
+  background: linear-gradient(135deg, #b71c1c 0%, #1a1a1a 65%, #000000 100%);
+  border: 2px solid #ff3d00;
+  border-radius: 20px;
+  padding: 30px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  box-shadow: 0 10px 30px rgba(198, 40, 40, 0.35);
+}
+
+.hero-texto {
+  flex: 1;
+  min-width: 280px;
+  text-align: left;
+}
+
+.tag-destaque {
+  background-color: #ffca28;
+  color: #000000;
+  font-weight: bold;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.hero-texto h2 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+
+.destaque-amarelo {
+  color: #ffca28;
+  text-shadow: 0 2px 10px rgba(255, 202, 40, 0.4);
+}
+
+.hero-texto p {
+  color: #e0e0e0;
+  font-size: 16px;
+  margin-bottom: 20px;
+}
+
+.btn-hero-shopee {
+  display: inline-block;
+  background-color: #ff3d00;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: bold;
+  padding: 12px 26px;
+  border-radius: 25px;
+  transition: 0.3s;
+  box-shadow: 0 5px 15px rgba(255, 61, 0, 0.4);
+}
+
+.btn-hero-shopee:hover {
+  transform: scale(1.05);
+  background-color: #ffca28;
+  color: #000000;
+}
+
+/* Tickets de Cupom */
+.hero-cupons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 310px;
+  max-width: 100%;
+  margin: 0;
+}
+
+.cupom-ticket {
+  width: 100%;
+  margin: 0;
+  background-color: #151515;
+  border: 1px dashed #ffca28;
+  border-radius: 12px;
+  padding: 10px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.cupom-ticket>div {
+  margin: 0;
+  text-align: left;
+}
+
+.cupom-ticket strong {
+  display: block;
+  color: #ffca28;
+  font-size: 18px;
+}
+
+.cupom-ticket small {
+  color: #bbbbbb;
+  font-size: 12px;
+}
+
+.cupom-ticket button {
+  margin: 0;
+  min-width: 125px;
+  text-align: center;
+  background-color: #C62828;
+  color: #ffffff;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.cupom-ticket button:hover {
+  background-color: #ff3d00;
+  transform: scale(1.05);
+}
+
+/* 3. Barra de Categorias Rápidas */
+.shopee-categorias {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.cat-item {
+  background-color: #1e1e1e;
+  border: 1px solid #C62828;
+  border-radius: 16px;
+  padding: 12px 20px;
+  color: #ffffff;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: bold;
+  font-size: 15px;
+  transition: 0.25s;
+}
+
+.cat-item:hover {
+  background-color: #C62828;
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(198, 40, 40, 0.4);
+}
+
+/* 4. Selos nos Cards de Produto */
+.card-shopee-style {
+  position: relative;
+  height: auto !important;
+  min-height: 390px;
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.card-shopee-style:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px rgba(198, 40, 40, 0.45);
+  border-color: #ffca28 !important;
+}
+
+.shopee-badge-off {
+  position: absolute;
+  top: 0;
+  right: 14px;
+  background-color: #ffca28;
+  color: #b71c1c;
+  font-weight: 900;
+  font-size: 13px;
+  line-height: 1.1;
+  padding: 6px 8px;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+
+.shopee-card-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0;
+}
+
+.tag-frete {
+  background-color: rgba(0, 200, 83, 0.15);
+  color: #00e676;
+  border: 1px solid #00e676;
+  font-size: 11px;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.rating-vendidos {
+  font-size: 12px;
+  color: #cccccc;
+}
+
+/* 5. Bolinha de Quantidade no Carrinho do Header */
+.shopee-cart-badge {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  background-color: #ffca28;
+  color: #000000;
+  font-weight: bold;
+  font-size: 16px;
+  min-width: 20px;
+  width: auto;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 999px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #000000;
+  line-height: 1;
+  z-index: 2;
+}
+
+/* 6. Notificação Toast */
+#shopee-toast {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  background-color: #1e1e1e;
+  color: #ffffff;
+  border: 2px solid #ffca28;
+  padding: 14px 22px;
+  border-radius: 14px;
+  font-weight: bold;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+  transition: 0.3s;
+  z-index: 999999;
+}
+
+#shopee-toast.visivel {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Define o card como referência de posição */
+.destaques>div {
+  position: relative;
+}
+
+/* Botão de compra rápida no mesmo padrão visual do site */
+.destaques>div>button.btn-compra-rapida {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  width: 45px;
+  height: 45px;
+  padding: 0;
+  border-radius: 20px;
+  background-color: #C62828;
+  border: 1px solid #C62828;
+  color: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.3s;
+  z-index: 2;
+}
+
+.destaques>div>button.btn-compra-rapida:hover {
+  background-color: #151515;
+  border: 1px solid #C62828;
+  scale: 110%;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+/* Botão "Comprar Agora" dentro do modal no mesmo padrão */
+dialog .btn-comprar-agora {
+  background-color: #C62828;
+  border: 1px solid #C62828;
+  color: #ffffff;
+  border-radius: 20px;
+  transition: 0.3s;
+}
+
+dialog .btn-comprar-agora:hover {
+  background-color: #000000;
+  border: 1px solid #C62828;
+  scale: 110%;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+/* Tooltip customizado nos ícones do cabeçalho */
+.nav .link::after,
+.nav .botaoUsuario::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: -36px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  background-color: #151515;
+  color: #ffffff;
+  border: 1px solid #C62828;
+  padding: 5px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: bold;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 9999;
+}
+
+.nav .link:hover::after,
+.nav .botaoUsuario:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   PAINEL ADMINISTRATIVO EM DUAS COLUNAS (CLASSES EXCLUSIVAS)
+   Paleta e configurações base: #000000, #151515, #262626, #C62828, #ffffff
+   ========================================================================== */
+
+.PainelAdmin {
+  width: 94%;
+  max-width: 1500px;
+  height: auto;
+  min-height: 550px;
+  margin: 50px auto;
+  padding: 35px 30px;
+  background-color: #000000;
+  border: 2px solid #C62828;
+  border-radius: 20px;
+
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 30px;
+  align-items: start;
+}
+
+/* ==========================================================================
+   COLUNA ESQUERDA: CONTROLES DO ADMINISTRADOR
+   ========================================================================== */
+
+.PainelControles {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+
+.PainelControles > h2 {
+  grid-column: 1 / -1;
+  font-size: 30px;
+  color: #ffffff;
+  text-align: center;
+  border-bottom: 1px solid #C62828;
+  padding-bottom: 12px;
+  margin-bottom: 5px;
+}
+
+.adminOpcao {
+  width: 100%;
+  height: auto;
+  min-height: 245px;
+  float: none;
+  background-color: #262626;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  padding: 22px 18px;
+  font-size: 16px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  text-align: center;
+  transition: 0.3s;
+}
+
+.adminOpcao:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px #C62828;
+}
+
+.adminOpcao h3 {
+  font-size: 20px;
+  color: #ffffff;
+  margin-bottom: 10px;
+}
+
+.adminOpcao p {
+  font-size: 15px;
+  color: #ffffff;
+  line-height: 1.45;
+  margin-bottom: 18px;
+}
+
+.adminOpcao button {
+  width: 100%;
+  max-width: 190px;
+  height: 48px;
+  background-color: #C62828;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  color: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.adminOpcao button:hover {
+  background-color: #151515;
+  border: 1px solid #C62828;
+  scale: 110%;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+/* ==========================================================================
+   COLUNA DIREITA: GERENCIAMENTO CRUD DE ADMINISTRADORES
+   ========================================================================== */
+
+.PainelAdminCadastrados {
+  width: 100%;
+  min-height: 550px;
+  background-color: #151515;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  padding: 25px;
+  text-align: left;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.adminCrudTopo {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  border-bottom: 1px solid #C62828;
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+}
+
+.adminCrudTopo h2 {
+  font-size: 26px;
+  color: #ffffff;
+  margin: 0;
+}
+
+.adminCrudBusca {
+  width: 240px;
+  height: 42px;
+  margin: 0;
+  background-color: #262626;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  color: #ffffff;
+  padding: 0 16px;
+  font-size: 14px;
+  outline: none;
+  transition: 0.3s;
+}
+
+.adminCrudBusca:hover,
+.adminCrudBusca:focus {
+  border: 1px solid #ffffff;
+}
+
+.adminCrudLista {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-height: 450px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.adminCrudCard {
+  width: 100%;
+  margin: 0;
+  background-color: #262626;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  padding: 18px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  transition: 0.3s;
+}
+
+.adminCrudCard:hover {
+  box-shadow: 0 10px 25px rgba(198, 40, 40, 0.45);
+}
+
+.adminCrudInfo {
+  margin: 0;
+  text-align: left;
+}
+
+.adminCrudBadge {
+  display: inline-block;
+  background-color: #C62828;
+  color: #ffffff;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.adminCrudInfo h3 {
+  font-size: 20px;
+  color: #ffffff;
+  margin-bottom: 4px;
+}
+
+.adminCrudInfo p {
+  font-size: 15px;
+  color: #ffffff;
+  margin: 2px 0;
+}
+
+.adminCrudAcoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.btnAdminEditar,
+.btnAdminRemover {
+  width: 110px;
+  height: 42px;
+  margin: 0;
+  border-radius: 20px;
+  border: 1px solid #C62828;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btnAdminEditar {
+  background-color: #151515;
+}
+
+.btnAdminRemover {
+  background-color: #C62828;
+}
+
+.btnAdminEditar:hover,
+.btnAdminRemover:hover {
+  background-color: #151515;
+  border: 1px solid #C62828;
+  scale: 110%;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+.adminCrudVazio {
+  color: #ffffff;
+  text-align: center;
+  font-size: 18px;
+  margin-top: 30px;
+}
+
+/* ==========================================================================
+   MODAL EXCLUSIVO DE EDIÇÃO DO ADMINISTRADOR
+   ========================================================================== */
+
+.modalAdminEdicao {
+  display: none;
+  position: fixed;
+  z-index: 99999;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+}
+
+.modalAdminEdicao.aberto {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modalAdminEdicaoConteudo {
+  background-color: #000000;
+  border: 1px solid #C62828;
+  color: #ffffff;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+  width: 90%;
+  max-width: 460px;
+  text-align: left;
+}
+
+.modalAdminEdicaoConteudo h2 {
+  font-size: 26px;
+  color: #ffffff;
+  border-bottom: 1px solid #C62828;
+  padding-bottom: 12px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.campoAdminEdicao {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 15px;
+}
+
+.campoAdminEdicao label {
+  font-size: 16px;
+  color: #ffffff;
+  font-weight: bold;
+  margin: 0;
+}
+
+.campoAdminEdicao input {
+  width: 100%;
+  height: 45px;
+  margin: 0;
+  border-radius: 20px;
+  background-color: #151515;
+  border: 1px solid #C62828;
+  color: #ffffff;
+  padding: 0 16px;
+  font-size: 15px;
+  outline: none;
+  transition: 0.3s;
+}
+
+.campoAdminEdicao input:hover,
+.campoAdminEdicao input:focus {
+  border: 1px solid #ffffff;
+}
+
+.botoesAdminEdicao {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.botoesAdminEdicao button {
+  width: 160px;
+  height: 45px;
+  margin: 0;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  font-size: 16px;
+  font-weight: bold;
+  color: #ffffff;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.botoesAdminEdicao button:first-child {
+  background-color: #151515;
+}
+
+.botoesAdminEdicao button:last-child {
+  background-color: #C62828;
+}
+
+.botoesAdminEdicao button:hover {
+  background-color: #151515;
+  scale: 110%;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+.adminCrudRodape {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid #C62828;
+  display: flex;
+  justify-content: center;
+}
+
+.btnAdminCadastrarNovo {
+  width: 100%;
+  max-width: 320px;
+  height: 48px;
+  margin: 0;
+  background-color: #C62828;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btnAdminCadastrarNovo:hover {
+  background-color: #151515;
+  border: 1px solid #C62828;
+  scale: 105%;
+  box-shadow: 0 10px 25px #C62828;
+}
+
+/* ==========================================================================
+   RESPONSIVIDADE
+   ========================================================================== */
+
+@media (max-width: 1100px) {
+  .PainelAdmin {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 650px) {
+  .PainelControles {
+    grid-template-columns: 1fr;
+  }
+
+  .adminCrudCard {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .adminCrudBusca {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   SCROLLBAR GLOBAL ESTILIZADA (PADRÃO VERMELHO SHADOW REALM)
+   ========================================================================== */
+
+/* Suporte para Firefox e navegadores modernos */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #C62828 #0e0e0e;
+}
+
+/* Suporte para Chrome, Edge, Opera e Safari */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0e0e0e;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #C62828;
+  border-radius: 10px;
+  border: 2px solid #0e0e0e;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #ff2a2a;
+}
+
+/* Remove as setas superior e inferior (igual à segunda imagem) */
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-corner {
+  background: #0e0e0e;
+}
