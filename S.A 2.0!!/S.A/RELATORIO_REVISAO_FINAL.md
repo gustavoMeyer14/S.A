@@ -1,9 +1,5 @@
 # Shadow Realm Store — relatório da revisão final
 
-## Escopo
-
-Revisão do projeto front-end contido em `Codigo/`, preservando HTML, CSS, JavaScript, JSON e imagens. Não foi introduzido back-end, banco de dados ou servidor de aplicação.
-
 ## Correções e melhorias aplicadas
 
 ### Carrinho, checkout e preços

@@ -1,14 +1,5 @@
 # Shadow Realm Store — guia para abrir e apresentar
 
-## Como executar
-
-1. Extraia o arquivo ZIP.
-2. Abra a pasta `S.A/Codigo` no Visual Studio Code.
-3. Abra `index.html` usando a extensão **Live Server** (botão **Go Live** ou clique com o botão direito em `index.html` → **Open with Live Server**).
-4. A loja será aberta no navegador. Use os menus do próprio site para navegar.
-
-O Live Server serve apenas os arquivos estáticos do projeto. **Não foi adicionado back-end**, servidor de aplicação, banco de dados ou API própria. A abertura por duplo clique (`file://`) pode impedir a leitura dos arquivos JSON pelo navegador; por isso, use o Live Server ou outro servidor estático local.
-
 ## Roteiro sugerido para a apresentação
 
 1. **Início:** mostre a vitrine, a pesquisa e os destaques.
