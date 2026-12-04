@@ -1,12 +1,16 @@
+<!-- Declaração do tipo de documento HTML5 -->
 <!DOCTYPE html>
 <html lang="pt-br">
 
 <head>
+    <!-- Configurações básicas de codificação, responsividade e SEO -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="keywords" content="Loja geek, figures, Shadow Realm Store">
     <meta name="author" content="Shadow Realm">
     <title>Shadow Realm Store - Carrinho</title>
+
+    <!-- Folhas de estilo e scripts principais da loja -->
     <link rel="stylesheet" href="site.css">
     <script src="site.js" defer></script>
     <script src="admin.js" defer></script>
@@ -23,7 +27,9 @@
     <script src="shadow-realm-requisitos-sr.js" defer></script>
 
 
+    <!-- Estilos internos específicos para a página do carrinho -->
     <style>
+        /* Variáveis CSS de cores do carrinho */
         :root {
             --sr-cart-bg: #151515;
             --sr-cart-panel: #000000;
@@ -32,10 +38,12 @@
             --sr-cart-text: #ffffff;
         }
 
+        /* Altura mínima da área principal do carrinho */
         .cart-content {
             min-height: 55vh;
         }
 
+        /* Container dos botões de ação do cupom */
         .coupon-acoes-sr {
             display: flex;
             gap: 8px;
@@ -44,11 +52,13 @@
             margin-top: 6px;
         }
 
+        /* Ajuste de largura e espaçamento do botão de cancelar cupom */
         .coupon-acoes-sr #btn-cancelar {
             width: auto;
             padding: 0 12px;
         }
 
+        /* Estilização da mensagem de feedback do cupom */
         #coupon-message {
             display: block;
             text-align: center;
@@ -59,6 +69,7 @@
 </head>
 
 <body>
+    <!-- Cabeçalho principal com logo, título e barra de navegação -->
     <header id="topo">
         <a href="index.html"><img src="imagens/logo.png" class="logo" alt="Logo Shadow Realm Store"></a>
         <h1>- Shadow Realm Store -</h1>
@@ -68,12 +79,14 @@
                 <a href="produtos.html" class="link"><img src="imagens/produto.png" alt="Produtos"></a>
                 <a href="contato.html" class="link"><img src="imagens/contato.png" alt="Contato"></a>
                 <a href="carrinho.html" class="link"><img src="imagens/carrinho-removebg-preview.png" alt="Carrinho"></a>
+                <!-- Botão que aciona o modal do menu do usuário -->
                 <button type="button" class="botaoUsuario" onclick="abreModalCliente()" aria-label="Menu do usuário"><img
                         src="imagens/Usuario.png" alt="Menu do Usuário"></button>
             </nav>
         </div>
     </header>
 
+    <!-- Modal com opções da conta do usuário -->
     <div class="modalCliente" id="modalCliente">
         <div class="modalCliente-conteudo">
             <h2>- Menu do usuário -</h2>
@@ -87,21 +100,26 @@
         </div>
     </div>
 
+    <!-- Conteúdo principal da página do carrinho -->
     <main class="cart-content">
 
+        <!-- Lista de produtos adicionados ao carrinho (preenchida dinamicamente via JS) -->
         <section class="products-list" id="products-list">
             <p class="empty-cart-msg" style="color: #ffffff; text-align: center;">Seu carrinho está vazio. <a href="produtos.html" style="color:#ffca28; text-decoration:underline;">Ir para a vitrine</a></p>
         </section>
 
+        <!-- Resumo do pedido, valores, cupom de desconto e botão de compra -->
         <aside class="checkout-summary">
             <h2>Total:</h2>
 
+            <!-- Detalhamento de valores -->
             <div class="price-breakdown">
                 <p class="price-item">R$ 0,00</p>
                 <hr class="summary-divider">
                 <p class="total-final">Valor Total: <span>R$ 0,00</span></p>
             </div>
 
+            <!-- Campo para inserção e gerenciamento de cupom de desconto -->
             <div class="coupon-field" style="flex-wrap: wrap; justify-content: center;">
                 <label for="coupon-input">Cupom:</label>
                 <input type="text" id="coupon-input" placeholder="Ex: Shadow26">
@@ -110,19 +128,25 @@
                     <button type="button" id="btn-cancelar">Cancelar Cupom</button>
                 </div>
             </div>
+            <!-- Área para exibir mensagens de erro ou sucesso do cupom -->
             <small id="coupon-message"></small>
 
+            <!-- Link âncora que abre o modal da tela de pagamento -->
+            <a href="#tela-pagamento" class="btn-buy">Comprar</a>
             <a href="produtos.html" class="btn-buy">Explorar produtos</a>
         </aside>
 
+        <!-- Atalho para cadastro de cartão -->
         <p class="cadastrar-se">Não tem Cartão Cadastrado? <a class="linklogin" href="cadastrocartao.html">Cadastrar
                 Cartão</a></p>
 
     </main>
 
+    <!-- Modal de finalização de compra (Forma de Pagamento e Endereço) -->
     <div class="payment-screen-container" id="tela-pagamento">
         <div class="modal-container">
 
+            <!-- Cabeçalho do modal com botão de fechar -->
             <header class="modal-header">
                 <h2>Forma de Pagamento e Frete</h2>
                 <a href="#" class="btn-close-modal" aria-label="Voltar para o carrinho">&times;</a>
@@ -130,6 +154,8 @@
 
             <div class="modal-content">
 
+                <!-- Coluna de seleção da forma de pagamento -->
+                <section class="payment-column
                 <section class="payment-column">
                     <p class="modal-total-value">Valor Total: R$ 0,00</p>
 
