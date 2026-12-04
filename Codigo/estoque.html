@@ -2,9 +2,12 @@
 <html lang="pt-br">
 
 <head>
+    <!-- Configurações básicas de codificação, responsividade e título da página -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shadow Realm Store - Gerenciar Produtos e Estoque</title>
+
+    <!-- Folhas de estilo e scripts globais/específicos do sistema -->
     <link rel="stylesheet" href="site.css">
     <script src="site.js" defer></script>
     <script src="admin.js" defer></script>
@@ -17,7 +20,10 @@
     <link rel="stylesheet" href="ajustes-seguros.css">
 <script src="intregacao-segura.js" defer></script>
 <script src="EXTRA.MARKETPLACE.JS" defer></script>
+
+    <!-- Estilos específicos do painel de gerenciamento de produtos e estoque -->
     <style>
+        /* Container principal do painel de estoque */
         .painel-estoque {
             width: 94%;
             max-width: 1280px;
@@ -30,11 +36,13 @@
             text-align: left;
         }
 
+        /* Reset interno de margens e box-sizing dentro do painel */
         .painel-estoque * {
             margin: 0;
             box-sizing: border-box;
         }
 
+        /* Cabeçalho superior do painel com título e botões de ação */
         .topo-estoque {
             display: flex;
             justify-content: space-between;
@@ -58,6 +66,7 @@
             flex-wrap: wrap;
         }
 
+        /* Caixa do formulário de cadastro/edição de produtos */
         .form-produto-box {
             background-color: #1b1b1b;
             border: 1px solid #C62828;
@@ -74,6 +83,7 @@
             border-bottom: 1px solid rgba(198, 40, 40, 0.45);
         }
 
+        /* Grade de 2 colunas para os campos do formulário */
         .grid-form-produto {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -87,6 +97,7 @@
             width: 100%;
         }
 
+        /* Campo que ocupa toda a largura da grade */
         .campo-prod.full {
             grid-column: 1 / -1;
         }
@@ -97,6 +108,7 @@
             color: #f0f0f0;
         }
 
+        /* Estilo padrão dos inputs de texto, número e área de texto */
         .campo-prod input[type="text"],
         .campo-prod input[type="number"],
         .campo-prod textarea {
@@ -111,6 +123,7 @@
             transition: border-color 0.25s, box-shadow 0.25s;
         }
 
+        /* Destaque visual quando o campo está em foco */
         .campo-prod input[type="text"]:focus,
         .campo-prod input[type="number"]:focus,
         .campo-prod textarea:focus {
@@ -125,6 +138,7 @@
             line-height: 1.45;
         }
 
+        /* Área de upload de imagem local com pré-visualização */
         .upload-wrapper {
             display: flex;
             align-items: center;
@@ -142,6 +156,7 @@
             cursor: pointer;
         }
 
+        /* Estilização do botão nativo de seleção de arquivo */
         .upload-wrapper input[type="file"]::file-selector-button {
             background-color: #C62828;
             color: #ffffff;
@@ -175,6 +190,7 @@
             background: #000;
         }
 
+        /* Linha do checkbox de destaque na página inicial */
         .checkbox-destaque-linha {
             display: flex;
             align-items: center;
@@ -199,6 +215,7 @@
             color: #e0e0e0;
         }
 
+        /* Botões de envio e cancelamento do formulário */
         .acoes-form-prod {
             display: flex;
             gap: 14px;
@@ -244,6 +261,7 @@
             box-shadow: 0 8px 20px rgba(198, 40, 40, 0.55);
         }
 
+        /* Título e container responsivo da tabela de produtos */
         .secao-tabela-titulo {
             font-size: 22px;
             color: #ffffff;
@@ -303,6 +321,7 @@
             white-space: nowrap;
         }
 
+        /* Limita a descrição a 2 linhas com reticências */
         .desc-curta {
             max-width: 260px;
             font-size: 13px;
@@ -314,6 +333,7 @@
             overflow: hidden;
         }
 
+        /* Etiquetas de status do estoque (Disponível, Baixo, Esgotado) */
         .status-tag {
             display: inline-block;
             padding: 5px 11px;
@@ -341,6 +361,7 @@
             border: 1px solid #ff4d4d;
         }
 
+        /* Controles de incremento (+) e decremento (-) de quantidade */
         .controles-qtd {
             display: flex;
             align-items: center;
@@ -368,6 +389,7 @@
             transform: scale(1.1);
         }
 
+        /* Botões de editar e excluir em cada linha da tabela */
         .acoes-linha-prod {
             display: flex;
             gap: 8px;
@@ -409,6 +431,7 @@
             transform: scale(1.08);
         }
 
+        /* Adaptação responsiva para telas menores (tablets e celulares) */
         @media (max-width: 768px) {
             .painel-estoque {
                 padding: 20px 16px;
@@ -433,6 +456,7 @@
             const usuarioLogado = localStorage.getItem("usuarioLogado") === "true";
             const tipoUsuario = localStorage.getItem("tipoUsuario");
 
+            // Se não estiver logado como admin, exibe alerta (se disponível) e redireciona para o login
             if (!usuarioLogado || tipoUsuario !== "admin") {
                 const redirecionar = () => window.location.replace("cliente.html");
                 const exibirBloqueio = () => {
@@ -454,6 +478,7 @@
                     }
                 };
 
+                // Garante que o DOM esteja pronto antes de exibir o modal de bloqueio
                 if (document.readyState === "loading") {
                     document.addEventListener("DOMContentLoaded", exibirBloqueio, { once: true });
                 } else {
@@ -465,6 +490,7 @@
 </head>
 
 <body>
+    <!-- Cabeçalho principal com logo, título e barra de navegação -->
     <header id="topo">
         <a href="index.html"><img src="imagens/logo.png" class="logo" alt="Logo Shadow Realm Store"></a>
         <h1>- Shadow Realm Store -</h1>
@@ -481,6 +507,7 @@
         </div>
     </header>
 
+    <!-- Modal lateral/popup do menu do usuário -->
     <div class="modalCliente" id="modalCliente">
         <div class="modalCliente-conteudo">
             <h2>- Menu do usuário -</h2>
@@ -494,7 +521,9 @@
         </div>
     </div>
 
+    <!-- Conteúdo principal: painel de controle de produtos e estoque -->
     <main class="painel-estoque">
+        <!-- Barra superior com título, retorno ao painel admin e botão de reset -->
         <div class="topo-estoque">
             <h2>📦 Controle de Produtos e Estoque</h2>
             <div class="topo-acoes">
@@ -503,10 +532,12 @@
             </div>
         </div>
 
+        <!-- Seção do formulário para adicionar ou editar produtos -->
         <section class="form-produto-box" id="boxFormProduto">
             <h3 id="tituloFormProduto">➕ Adicionar Novo Produto</h3>
 
             <form id="formGerenciarProduto">
+                <!-- Campo oculto usado para armazenar o ID do produto em modo de edição -->
                 <input type="hidden" id="prod-id">
 
                 <div class="grid-form-produto">
@@ -523,6 +554,7 @@
                     <div class="campo-prod">
                         <label for="prod-categoria">Anime / Categoria</label>
                         <input type="text" id="prod-categoria" list="listaCategoriasSR" placeholder="Ex: Bleach" value="Bleach">
+                        <!-- Sugestões pré-definidas de categorias -->
                         <datalist id="listaCategoriasSR">
                             <option value="Bleach">
                             <option value="Attack on Titan">
@@ -532,6 +564,7 @@
                         </datalist>
                     </div>
 
+                    <!-- Campo de estoque inicial (ocultado durante a edição de um produto existente) -->
                     <div class="campo-prod" id="grupo-estoque-inicial">
                         <label for="prod-estoque">Estoque Inicial</label>
                         <input type="number" id="prod-estoque" min="0" value="5">
@@ -565,6 +598,7 @@
                     </div>
                 </div>
 
+                <!-- Botões de ação do formulário -->
                 <div class="acoes-form-prod">
                     <button type="submit" class="btn-sr-vermelho" id="btnSalvarProduto">Adicionar Produto</button>
                     <button type="button" class="btn-sr-escuro" id="btnCancelarEdicao" style="display: none;">Cancelar Edição</button>
@@ -572,6 +606,7 @@
             </form>
         </section>
 
+        <!-- Tabela de listagem dos produtos cadastrados -->
         <h3 class="secao-tabela-titulo">📋 Produtos Cadastrados</h3>
         <div class="tabela-estoque-wrapper">
             <table class="tabela-estoque">
@@ -586,21 +621,26 @@
                         <th>Ações</th>
                     </tr>
                 </thead>
+                <!-- Preenchido dinamicamente via JavaScript -->
                 <tbody id="corpoTabelaEstoque"></tbody>
             </table>
         </div>
     </main>
 
+    <!-- Rodapé da página -->
     <footer>
         <p>&copy; Copyright. Shadow Realm 2026. Todos os direitos reservados.</p>
         <a href="#topo">Voltar ao topo</a>
     </footer>
 
     <script>
+        // Chaves utilizadas no localStorage para persistência de dados da loja
         const CHAVE_ESTOQUE_SR = 'estoqueShadowRealm';
         const CHAVE_CATALOGO_SR = 'produtosCatalogoEdicoesShadowRealm';
         const CHAVE_CUSTOM_SR = 'produtosCustomShadowRealm';
         const CHAVE_OCULTOS_SR = 'produtosOcultosShadowRealm';
+
+        // Referências aos elementos do formulário de cadastro/edição
         const formProd = document.getElementById('formGerenciarProduto');
         const inputId = document.getElementById('prod-id');
         const inputNome = document.getElementById('prod-nome');
@@ -617,10 +657,12 @@
         const btnSalvar = document.getElementById('btnSalvarProduto');
         const btnCancelarEdicao = document.getElementById('btnCancelarEdicao');
 
+        // Atualiza a pré-visualização da imagem conforme o usuário digita a URL/caminho
         inputImagemUrl.addEventListener('input', () => {
             previewImg.src = inputImagemUrl.value.trim() || 'imagens/produto.png';
         });
 
+        // Lê a imagem enviada pelo computador como DataURL (Base64) e atualiza o campo e o preview
         inputImagemArquivo.addEventListener('change', (e) => {
             const arquivo = e.target.files[0];
             if (!arquivo) return;
@@ -632,6 +674,7 @@
             leitor.readAsDataURL(arquivo);
         });
 
+        // Restaura o formulário para o estado padrão de "Adicionar Novo Produto"
         function resetarFormularioProduto() {
             formProd.reset();
             inputId.value = '';
@@ -644,8 +687,10 @@
             btnCancelarEdicao.style.display = 'none';
         }
 
+        // Cancela o modo de edição ao clicar no botão correspondente
         btnCancelarEdicao.addEventListener('click', resetarFormularioProduto);
 
+        // Carrega os produtos e renderiza todas as linhas da tabela de estoque
         async function renderizarTabelaEstoque() {
             await window.promessaEstoqueSR;
             const produtos = await carregarProdutosSR();
@@ -688,6 +733,7 @@
             });
         }
 
+        // Delegação de eventos para os botões de aumentar (+) e diminuir (-) estoque na tabela
         const corpoTabelaEstoque = document.getElementById('corpoTabelaEstoque');
         if (corpoTabelaEstoque && corpoTabelaEstoque.dataset.ajusteDelegado !== 'true') {
             corpoTabelaEstoque.dataset.ajusteDelegado = 'true';
@@ -707,6 +753,7 @@
             });
         }
 
+        // Preenche o formulário com os dados de um produto selecionado para edição
         window.prepararEdicaoProduto = async function (id) {
             const produtos = await carregarProdutosSR();
             const prod = produtos.find(p => String(p.id) === String(id));
@@ -721,6 +768,7 @@
             inputDescricao.value = prod.descricao;
             inputDestaque.checked = Boolean(prod.destaque);
 
+            // Oculta o campo de estoque inicial durante a edição e ajusta os textos da interface
             grupoEstoque.style.display = 'none';
             tituloForm.textContent = `✏️ Editando Produto: ${prod.nome}`;
             btnSalvar.textContent = 'Salvar Alterações';
@@ -729,6 +777,7 @@
             document.getElementById('boxFormProduto').scrollIntoView({ behavior: 'smooth' });
         };
 
+        // Solicita confirmação e remove um produto do catálogo
         window.excluirProdutoAdmin = function (id, nome) {
             const executar = async () => {
                 await removerProdutoSR(id);
@@ -748,6 +797,7 @@
             }
         };
 
+        // Trata o envio do formulário para criar um novo produto ou atualizar um existente
         formProd.addEventListener('submit', async (e) => {
             e.preventDefault();
 
@@ -763,6 +813,7 @@
 
             try {
                 if (inputId.value) {
+                    // Atualiza produto existente
                     await atualizarProdutoSR(inputId.value, dados);
                     if (window.srModal && typeof window.srModal.alerta === 'function') {
                         window.srModal.alerta('Produto atualizado com sucesso! O novo preço já está disponível no catálogo da loja.', '- Produto Atualizado -');
@@ -770,6 +821,7 @@
                         alert('Produto atualizado com sucesso! O novo preço já está disponível no catálogo da loja.');
                     }
                 } else {
+                    // Cadastra novo produto
                     await adicionarProdutoSR(dados);
                     if (window.srModal && typeof window.srModal.alerta === 'function') {
                         window.srModal.alerta('Novo produto adicionado com sucesso!', '- Produto Cadastrado -');
@@ -790,6 +842,7 @@
             }
         });
 
+        // Restaura o estoque e o catálogo padrão removendo customizações do localStorage
         document.getElementById('btnResetarEstoque').addEventListener('click', () => {
             const executarReset = () => {
                 localStorage.removeItem(CHAVE_ESTOQUE_SR);
@@ -810,6 +863,7 @@
             }
         });
 
+        // Renderiza a tabela assim que o DOM terminar de carregar
         document.addEventListener('DOMContentLoaded', renderizarTabelaEstoque);
     </script>
 </body>

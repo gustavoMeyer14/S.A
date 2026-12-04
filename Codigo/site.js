@@ -3,7 +3,9 @@
 // BASE GLOBAL TURBINADA - SHADOW REALM STORE (site.js)
 // =========================================================
 
+// Objeto central de configurações globais da loja (chaves do localStorage, cupons, regras de frete, descontos e dados de fallback)
 const CONFIG_SITE_SR = {
+    // Nomes padronizados das chaves utilizadas para persistência no localStorage
     chaves: {
         usuarioLogado: 'usuarioLogado',
         usuarioAtual: 'usuarioAtual',
@@ -24,15 +26,18 @@ const CONFIG_SITE_SR = {
         reclamacoes: 'reclamacoesShadowRealm',
         cuponsUsados: 'cuponsUsadosShadowRealm'
     },
+    // Regras dos cupons promocionais disponíveis (percentual de desconto e restrições)
     cupons: {
         'SHADOW26': { desconto: 0.15, apenasPrimeiraCompra: true },
         'GEEK15': { desconto: 0.15, apenasPrimeiraCompra: false },
         'SHADOW50': { desconto: 0.50, apenasPrimeiraCompra: false, exclusivoVip: true }
     },
+    // Regras de frete e desconto por volume de itens no carrinho
     limiteFreteGratis: 700,
     valorFretePadrao: 25,
     minItensDescontoVolume: 15,
     descontoVolumePercentual: 0.10,
+    // Administrador padrão de fallback caso não haja admins carregados externamente
     adminFallback: [
         {
             id: '1',
@@ -44,6 +49,7 @@ const CONFIG_SITE_SR = {
             tipo: 'admin'
         }
     ],
+    // Catálogo de produtos de fallback usado caso o fetch de produtos.json falhe (ex: abertura local sem servidor)
     catalogoFallback: [
         {
             id: '1',
@@ -163,12 +169,15 @@ const CONFIG_SITE_SR = {
 window.__SR_CHECKOUT_PRINCIPAL__ = true;
 
 // Identidade da conta usada para validar benefícios individuais (simulação front-end).
+// Retorna e-mail normalizado e CPF (apenas dígitos) do cliente logado
 function srIdentidadeAtualCupom() {
     const email = String(localStorage.getItem('usuarioAtual') || '').trim().toLowerCase();
     let cpf = '';
     try { cpf = String(JSON.parse(localStorage.getItem('clienteLogado') || '{}')?.cpf || '').replace(/\D/g, ''); } catch {}
     return { email, cpf };
 }
+
+// Verifica se um determinado cupom já foi utilizado pela conta atual (por e-mail ou CPF)
 function srCupomJaUtilizadoPelaConta(codigo) {
     const identidade = srIdentidadeAtualCupom();
     const codigoNormalizado = String(codigo || '').trim().toUpperCase();
@@ -176,6 +185,7 @@ function srCupomJaUtilizadoPelaConta(codigo) {
     let pedidos = [];
     try { registros = JSON.parse(localStorage.getItem('cuponsUsadosShadowRealm') || '[]'); } catch {}
     try { pedidos = JSON.parse(localStorage.getItem('pedidosShadowRealm') || '[]'); } catch {}
+    // Checa na lista dedicada de cupons usados
     const registroUsado = Array.isArray(registros) && registros.some((r) => {
         const mesmoEmail = identidade.email && String(r.email || '').trim().toLowerCase() === identidade.email;
         const mesmoCpf = identidade.cpf && String(r.cpf || '').replace(/\D/g, '') === identidade.cpf;
@@ -190,6 +200,8 @@ function srCupomJaUtilizadoPelaConta(codigo) {
     });
     return Boolean(registroUsado || pedidoComCupom);
 }
+
+// Verifica globalmente se o usuário logado possui status VIP ativo vinculado ao seu e-mail
 window.srUsuarioVipAtual = function () {
     if (localStorage.getItem('usuarioLogado') !== 'true') // Se nenhuma regra de invalidação foi encontrada, o CPF passa na validação matemática.
 return false;
@@ -198,6 +210,7 @@ return false;
     return Boolean(atual && vip && atual === vip && localStorage.getItem('vipShadowRealm') === 'true');
 };
 
+// Lê e faz parse seguro de uma chave JSON do localStorage, retornando fallback em caso de erro ou ausência
 function lerJsonSeguroSR(chave, fallback = null) {
     try {
         const bruto = localStorage.getItem(chave);
@@ -208,6 +221,7 @@ function lerJsonSeguroSR(chave, fallback = null) {
     }
 }
 
+// Formata um valor numérico para o padrão monetário brasileiro (ex: 1.250,00)
 function formatarBRLSiteSR(valor) {
     return (Number(valor) || 0).toLocaleString('pt-BR', {
         minimumFractionDigits: 2,
@@ -215,6 +229,7 @@ function formatarBRLSiteSR(valor) {
     });
 }
 
+// Escapa caracteres especiais HTML para prevenir injeção de código (XSS) ao renderizar strings no DOM
 function escaparTextoSiteSR(texto) {
     return String(texto ?? '')
         .replace(/&/g, '&amp;')
@@ -228,6 +243,7 @@ function escaparTextoSiteSR(texto) {
 // HISTÓRICO DE PESQUISAS, NOTIFICAÇÕES E RECLAMAÇÕES
 // =========================================================
 
+// Registra uma pesquisa ou filtro aplicado pelo usuário no localStorage (mantém os últimos 100 registros)
 window.registrarPesquisaSR = function (termo, filtros = {}) {
     const limpo = String(termo || '').trim();
     const usuarioEmail = (localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || 'visitante').trim().toLowerCase();
@@ -248,6 +264,7 @@ return;
     localStorage.setItem(CONFIG_SITE_SR.chaves.historicoPesquisas, JSON.stringify(arr.slice(-100)));
 };
 
+// Retorna o histórico de pesquisas do usuário atual (ou visitante), ordenado por mais recentes ou antigas
 window.obterHistoricoPesquisasSR = function (ordem = 'recentes') {
     const usuarioEmail = (localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || '').trim().toLowerCase();
     const lista = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.historicoPesquisas, []);
@@ -261,6 +278,7 @@ window.obterHistoricoPesquisasSR = function (ordem = 'recentes') {
         : (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
 };
 
+// Retorna o histórico de pedidos filtrados pelo e-mail do usuário atual, ordenados cronologicamente
 window.obterHistoricoPedidosSR = function (ordem = 'recentes') {
     const usuarioEmail = (localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || '').trim().toLowerCase();
     const pedidos = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.pedidos, []);
@@ -277,6 +295,7 @@ window.obterHistoricoPedidosSR = function (ordem = 'recentes') {
         : b._ordemTs - a._ordemTs);
 };
 
+// Adiciona uma nova notificação no início da lista do localStorage (mantém até 50 notificações)
 window.adicionarNotificacaoSR = function (titulo, mensagem, tipo = 'promo') {
     const usuarioEmail = (localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || 'geral').trim().toLowerCase();
     const lista = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.notificacoes, []);
@@ -293,6 +312,7 @@ window.adicionarNotificacaoSR = function (titulo, mensagem, tipo = 'promo') {
     localStorage.setItem(CONFIG_SITE_SR.chaves.notificacoes, JSON.stringify(arr.slice(0, 50)));
 };
 
+// Encaminha o registro de reclamações para o módulo seguro srCriarReclamacao
 window.registrarReclamacaoSR = function (dados = {}) {
     if (typeof window.srCriarReclamacao !== 'function') {
         throw new Error('O módulo seguro de reclamações ainda não foi carregado. Atualize a página e tente novamente.');
@@ -305,10 +325,12 @@ window.registrarReclamacaoSR = function (dados = {}) {
 // CATÁLOGO DE PRODUTOS
 // =========================================================
 
+// Normaliza nomes/chaves de produtos removendo acentos, espaços extras e convertendo para minúsculas
 function normalizarChaveProdutoSR(valor) {
     return String(valor || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
+// Converte valores de preço (string formatada em BRL ou número) para número com 2 casas decimais
 function converterPrecoProdutoSR(valor) {
     if (typeof valor === 'number') return Number.isFinite(valor) && valor >= 0 ? Number(valor.toFixed(2)) : NaN;
     const bruto = String(valor ?? '').trim().replace(/R\$|\s/g, '');
@@ -320,11 +342,13 @@ function converterPrecoProdutoSR(valor) {
     return Number.isFinite(numero) && numero >= 0 ? Number(numero.toFixed(2)) : NaN;
 }
 
+// Lê uma lista do catálogo do localStorage garantindo que o retorno seja sempre um Array
 function lerListaCatalogoSR(chave) {
     const valor = lerJsonSeguroSR(chave, []);
     return Array.isArray(valor) ? valor : [];
 }
 
+// Salva uma lista ou objeto do catálogo/estoque no localStorage com tratamento de erro
 function salvarListaCatalogoSR(chave, valor) {
     try {
         // Esta função também persiste o mapa de estoque, além das listas do catálogo.
@@ -336,10 +360,12 @@ function salvarListaCatalogoSR(chave, valor) {
     }
 }
 
+// Dispara um evento customizado informando que o catálogo sofreu alterações
 function notificarCatalogoAtualizadoSR() {
     window.dispatchEvent(new CustomEvent('sr:catalogo-atualizado'));
 }
 
+// Carrega o catálogo completo mesclando: produtos.json (ou fallback) + produtos customizados + edições do admin - ocultos
 async function carregarProdutosSR() {
     let baseProdutos = CONFIG_SITE_SR.catalogoFallback.slice();
 
@@ -360,6 +386,7 @@ async function carregarProdutosSR() {
     const estoque = estoqueSalvo && typeof estoqueSalvo === 'object' ? estoqueSalvo : {};
     const produtos = [];
 
+    // Função auxiliar que insere ou sobrescreve um produto na lista final mantendo integridade dos campos
     function mesclarProduto(item, origem = 'base') {
         if (!item || !item.nome) return;
         const nome = String(item.nome).trim();
@@ -394,13 +421,16 @@ async function carregarProdutosSR() {
     // Edições do administrador sempre são aplicadas por último e prevalecem sobre produtos.json.
     edicoes.forEach((item) => mesclarProduto(item, 'edicao'));
 
+    // Remove produtos que foram ocultados/excluídos pelo administrador
     return produtos.filter((produto) =>
         !ocultos.has(String(produto.id)) && !ocultos.has(normalizarChaveProdutoSR(produto.nome))
     );
 }
 
+// Expõe o carregador de produtos globalmente
 window.carregarProdutosSR = carregarProdutosSR;
 
+// Atualiza os dados de um produto existente no catálogo (nome, preço, categoria, descrição, imagem, destaque)
 window.atualizarProdutoSR = async function (id, dados = {}) {
     const produtos = await carregarProdutosSR();
     const atual = produtos.find((produto) => String(produto.id) === String(id));
@@ -429,6 +459,7 @@ window.atualizarProdutoSR = async function (id, dados = {}) {
         estoque: atual.estoque
     };
 
+    // Salva a alteração na lista de edições do catálogo
     const edicoes = lerListaCatalogoSR(CONFIG_SITE_SR.chaves.catalogoEdicoes);
     const edicaoIndex = edicoes.findIndex((item) =>
         String(item.id) === String(id) || normalizarChaveProdutoSR(item.nome) === normalizarChaveProdutoSR(atual.nome)
@@ -449,6 +480,7 @@ window.atualizarProdutoSR = async function (id, dados = {}) {
         }
     }
 
+    // Se o nome do produto mudou, migra a chave correspondente no mapa de estoque
     if (normalizarChaveProdutoSR(atual.nome) !== normalizarChaveProdutoSR(nomeNovo)) {
         const mapaEstoque = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.estoque, {}) || {};
         if (Object.prototype.hasOwnProperty.call(mapaEstoque, atual.nome)) {
@@ -462,6 +494,7 @@ window.atualizarProdutoSR = async function (id, dados = {}) {
     return produtoAtualizado;
 };
 
+// Cadastra um novo produto personalizado no catálogo e inicializa seu estoque
 window.adicionarProdutoSR = async function (dados = {}) {
     const nome = String(dados.nome || '').trim();
     const preco = converterPrecoProdutoSR(dados.preco);
@@ -498,6 +531,7 @@ window.adicionarProdutoSR = async function (dados = {}) {
     return produto;
 };
 
+// Remove um produto das listas customizadas/edições e o marca como oculto para não reaparecer do JSON base
 window.removerProdutoSR = async function (id) {
     const produtos = await carregarProdutosSR();
     const alvo = produtos.find((produto) => String(produto.id) === String(id));
@@ -519,10 +553,12 @@ window.removerProdutoSR = async function (id) {
     return true;
 };
 
+// Formata valores de preço especificamente para os cards da página inicial
 function formatarPrecoHomeSR(valor) {
     return (Number(valor) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+// Sincroniza os preços e imagens exibidos nos cards de destaque e modais da página inicial com o catálogo atualizado
 window.atualizarPrecosDestaquesSR = async function () {
     const secao = document.querySelector('.destaques');
     if (!secao) return false;
@@ -543,10 +579,12 @@ window.atualizarPrecosDestaquesSR = async function () {
             if (strong) strong.textContent = precoTexto;
             else h3.textContent = precoTexto;
         }
+        // Atualiza atributos data-preco e data-imagem nos botões do card
         card.querySelectorAll('[data-nome]').forEach((botao) => {
             botao.dataset.preco = String(produto.preco);
             if (produto.imagem) botao.dataset.imagem = produto.imagem;
         });
+        // Atualiza também os botões dentro do modal correspondente ao card
         const idCard = card.querySelector('button[id^="card"]')?.id;
         const modal = idCard ? document.getElementById(`modal-${idCard}`) : null;
         modal?.querySelectorAll('[data-nome]').forEach((botao) => {
@@ -558,6 +596,7 @@ window.atualizarPrecosDestaquesSR = async function () {
     return true;
 };
 
+// Atualiza os itens do carrinho com os preços e imagens mais recentes do catálogo (respeitando descontos de combo)
 window.srSincronizarCarrinhoComCatalogoSR = async function () {
     const catalogo = await carregarProdutosSR();
     const porNome = new Map(catalogo.map((produto) => [normalizarChaveProdutoSR(produto.nome), produto]));
@@ -600,6 +639,7 @@ window.addEventListener('storage', (evento) => {
     }
 });
 
+// Ao carregar a página inicial, atualiza os preços dos produtos em destaque
 document.addEventListener('DOMContentLoaded', () => {
     const pagina = window.location.pathname.toLowerCase();
     if (pagina.endsWith('/index.html') || pagina === '/' || pagina.endsWith('/')) {
@@ -647,6 +687,7 @@ if (btnElement) btnElement.textContent = '👁️';
     }
 }
 
+// Exibe um modal de alerta padronizado usando window.srModal (aguardando o carregamento do DOM se necessário)
 function exibirAvisoSite(mensagem, titulo = '- Shadow Realm Store -', aoFechar = null, isHTML = false) {
     if (window.srModal && typeof window.srModal.alerta === 'function') {
         window.srModal.alerta(mensagem, titulo, isHTML, aoFechar);
@@ -668,6 +709,7 @@ function exibirAvisoSite(mensagem, titulo = '- Shadow Realm Store -', aoFechar =
     }
 }
 
+// Exibe um modal de confirmação padronizado usando window.srModal
 function exibirConfirmacaoSite(mensagem, aoConfirmar, titulo = '- Confirmação -', isHTML = false) {
     if (window.srModal && typeof window.srModal.confirmar === 'function') {
         window.srModal.confirmar(mensagem, aoConfirmar, titulo, isHTML);
@@ -742,6 +784,7 @@ function salvarCartoesUsuario(lista) {
 localStorage.setItem(chave, JSON.stringify(Array.isArray(lista) ? lista : []));
 }
 
+// Inicialização global do DOM: controle de acesso à página de login, menu do usuário, máscara de CPF e tooltips
 window.addEventListener('DOMContentLoaded', () => {
     // Descobre o nome do arquivo atual para aplicar regras específicas da página.
 const paginaAtual = window.location.pathname.split('/').pop().toLowerCase();
@@ -761,6 +804,7 @@ const modalConteudo = document.querySelector('.modalCliente-conteudo');
     // Localiza a área de links que será adaptada conforme o estado de login.
 const navUsuario = document.querySelector('.nav-usuario');
 
+    // Adapta o menu do usuário quando logado (saudação com primeiro nome, oculta login/cadastro e adiciona botão Sair)
     if (navUsuario && estaLogado) {
         // Recupera o nome salvo ou utiliza Cliente como texto alternativo.
 const nomeSalvo = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioNome) || 'Cliente';
@@ -825,6 +869,7 @@ e.target.value = v;
         });
     }
 
+    // Fecha o modal do cliente ao clicar no fundo escuro (backdrop)
     const modalCliente = document.getElementById('modalCliente');
     if (modalCliente) {
         // Observa cliques no fundo do menu para permitir o fechamento sem botão.
@@ -1010,6 +1055,7 @@ abreModalLogin();
     return false;
 }
 
+// Injeta atalhos administrativos (Gerenciar Estoque e Cadastrar Novo Admin) no menu caso o usuário logado seja admin
 document.addEventListener('DOMContentLoaded', () => {
     // Busca o menu da conta para adicionar atalhos específicos do administrador.
 const navUsuario = document.querySelector('#modalCliente .nav-usuario');
@@ -1339,6 +1385,7 @@ localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioNome, novoUsuario.nome);
 // CARRINHO, CUPONS, FRETE, RETIRADA NA LOJA E CHECKOUT
 // =========================================================
 
+// Valida o formato do CEP (8 dígitos) e simula elegibilidade para retirada na loja e prazo de entrega
 function validarCepERaioLojaSR(cepBruto) {
     const digitos = String(cepBruto || '').replace(/\D/g, '');
     if (digitos.length !== 8) {
@@ -1356,6 +1403,7 @@ function validarCepERaioLojaSR(cepBruto) {
     };
 }
 
+// Inicialização da lógica da página de carrinho e fluxo de checkout
 document.addEventListener('DOMContentLoaded', () => {
     const productsList = document.getElementById('products-list');
     const priceBreakdown = document.querySelector('.price-breakdown');
@@ -1368,15 +1416,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const couponMessage = document.getElementById('coupon-message');
     const btncancelar = document.getElementById('btn-cancelar');
 
+    // Estado local do carrinho/checkout
     let descontoCupomPerc = 0;
     let cupomAtivo = '';
     let retiradaNaLojaAtiva = false;
 
+    // Lê os itens atuais do carrinho no localStorage
     function obterCarrinho() {
         const dados = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.carrinho, []);
         return Array.isArray(dados) ? dados : [];
     }
 
+    // Verifica se o cliente já realizou alguma compra anterior ou já usou o cupom de primeira compra (SHADOW26)
     function clienteJaFezCompra() {
         const emailAtual = (localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || '').trim().toLowerCase();
         const clienteObj = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.clienteLogado, {});
@@ -1399,6 +1450,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return temPedidoAnterior || usouShadow26;
     }
 
+    // Injeta dinamicamente o campo de CEP e a opção de retirada na loja no formulário de endereço do checkout
     function injetarControlesEntregaNoCheckout() {
         if (!addressForm || document.getElementById('grupo-cep-retirada-sr')) return;
 
@@ -1428,6 +1480,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const checkRetirada = document.getElementById('check-retirada-loja-sr');
         const statusCep = document.getElementById('status-cep-sr');
 
+        // Aplica máscara no CEP e valida elegibilidade de retirada a cada digitação
         if (inputCep) {
             inputCep.addEventListener('input', (e) => {
                 let v = e.target.value.replace(/\D/g, '').slice(0, 8);
@@ -1463,6 +1516,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        // Alterna obrigatoriedade dos campos de endereço quando o cliente opta por retirada na loja
         if (checkRetirada) {
             const camposEndereco = ['input-rua', 'input-cidade', 'input-estado']
                 .map((id) => document.getElementById(id)).filter(Boolean);
@@ -1479,6 +1533,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     injetarControlesEntregaNoCheckout();
 
+    // Valida se há itens no carrinho e se o usuário está logado ao clicar no botão "Comprar"
     if (btnBuy) {
         btnBuy.onclick = (e) => {
             const carrinho = obterCarrinho();
@@ -1497,6 +1552,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    // Validação e aplicação de cupom promocional
     if (btnCoupon && couponInput) {
         btnCoupon.onclick = () => {
             const codigoDigitado = couponInput.value.trim().toUpperCase();
@@ -1537,6 +1593,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    // Cancelamento do cupom atualmente aplicado
     if (btncancelar) {
         btncancelar.onclick = () => {
             if (descontoCupomPerc === 0 && cupomAtivo === '') {
@@ -1551,6 +1608,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    // Exibe feedback visual abaixo do campo de cupom
     function exibirMensagemCupom(texto, cor) {
         if (couponMessage) {
             couponMessage.textContent = texto;
@@ -1558,6 +1616,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Calcula todos os valores financeiros do carrinho: subtotal, desconto por volume, cupom, vale-presente, Shadow Points, Shadow Coins, frete e total final
     function calcularTotaisCarrinho(itens) {
         const totalUnidades = itens.reduce((acc, item) => acc + Math.max(0, Number(item.quantidade) || 0), 0);
         const subtotalBruto = itens.reduce((acc, item) => {
@@ -1618,6 +1677,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    // Consulta o estoque disponível de um produto pelo módulo de estoque ou diretamente no localStorage
     function obterEstoqueCarrinho(nomeProduto) {
         if (typeof window.obterEstoque === 'function') {
             return window.obterEstoque(nomeProduto);
@@ -1629,6 +1689,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return 0;
     }
 
+    // Renderiza a lista de produtos do carrinho, ajusta o botão principal e atualiza o resumo financeiro
     function renderizarCarrinho() {
         const carrinho = obterCarrinho();
         const botaoComprar = document.querySelector('.btn-buy');
@@ -1689,6 +1750,7 @@ document.addEventListener('DOMContentLoaded', () => {
         window.dispatchEvent(new CustomEvent('sr:carrinho-atualizado'));
     }
 
+    // Incrementa ou decrementa a quantidade de um item no carrinho respeitando o estoque disponível
     if (typeof window.alterarQuantidade !== 'function') {
         window.alterarQuantidade = function (index, delta) {
             const carrinho = obterCarrinho();
@@ -1714,6 +1776,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    // Remove completamente um item do carrinho pelo seu índice
     if (typeof window.removerProduto !== 'function') {
         window.removerProduto = function (index) {
             const carrinho = obterCarrinho();
@@ -1724,6 +1787,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    // Atualiza o detalhamento de preços, descontos, frete grátis e valor total no resumo lateral e no modal de pagamento
     function atualizarResumo(itens) {
         if (!priceBreakdown) return;
 
@@ -1802,6 +1866,7 @@ document.addEventListener('DOMContentLoaded', () => {
             modalTotalValue.textContent = `Valor Total: R$ ${formatarBRLSiteSR(totalFinal)}`;
         }
 
+        // Atualiza a mensagem dinâmica de progresso para Frete Grátis
         const avisoFrete = document.getElementById('aviso-frete-gratis');
         if (avisoFrete) {
             if (subtotal === 0) {
@@ -1832,6 +1897,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
 
+    // Cria e exibe um modal demonstrativo de pagamento via Pix (com QR Code fictício e botão de copiar chave)
     function abrirModalPixDemonstrativo(total, aoConfirmar) {
         let dlg = document.getElementById('sr-pix-demo-dialog');
         if (!dlg) {
@@ -1871,6 +1937,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!dlg.open) dlg.showModal();
     }
 
+    // Processamento da confirmação do pedido (submit do formulário de endereço/pagamento)
     if (addressForm) {
         addressForm.onsubmit = async (e) => {
             e.preventDefault();
@@ -1880,6 +1947,7 @@ document.addEventListener('DOMContentLoaded', () => {
             addressForm.dataset.srProcessandoCheckout = 'true';
 
             try {
+                // Sincroniza preços do carrinho com o catálogo antes de fechar o pedido
                 if (typeof window.srSincronizarCarrinhoComCatalogoSR === 'function') {
                     await window.srSincronizarCarrinhoComCatalogoSR();
                 }
@@ -1893,6 +1961,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
+            // Verifica autenticação do usuário
             const estaLogado = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioLogado) === 'true';
             const usuarioAtual = (localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || '').trim().toLowerCase();
             if (!estaLogado || !usuarioAtual) {
@@ -1902,6 +1971,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
+            // Valida CEP e endereço (obrigatório quando não for retirada na loja)
             const rua = document.getElementById('input-rua')?.value.trim() || '';
             const cidade = document.getElementById('input-cidade')?.value.trim() || '';
             const estado = document.getElementById('input-estado')?.value.trim().toUpperCase() || '';
@@ -1917,6 +1987,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
+            // Identifica o método de pagamento selecionado e valida cartão cadastrado quando aplicável
             const metodoRadio = document.querySelector('input[name="payment-group"]:checked');
             const metodo = metodoRadio ? metodoRadio.value : 'pix';
             const cartoesSalvos = lerCartoesUsuario();
@@ -1934,6 +2005,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 descricaoPagamento = `${labelTipo} (${cartaoEscolhido.numeroMascarado})`;
             }
 
+            // Se for Pix, exibe primeiro o modal demonstrativo antes de concluir o pedido
             const calculoFinal = calcularTotaisCarrinho(carrinho);
             if (metodo === 'pix' && window.__SR_PIX_CONFIRMADO__ !== true) {
                 abrirModalPixDemonstrativo(calculoFinal.totalFinal, () => {
@@ -1949,6 +2021,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 descontoValePresente, valePresenteCodigo, descontoShadowPoints
             } = calculoFinal;
 
+            // Dá baixa no estoque dos produtos comprados
             if (typeof window.darBaixaNoEstoque === 'function') {
                 const resultadoEstoque = window.darBaixaNoEstoque(carrinho);
                 if (!resultadoEstoque.sucesso) {
@@ -1957,6 +2030,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
+            // Monta e registra o novo pedido na lista de pedidos do localStorage
             const clienteObj = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.clienteLogado, {});
             const cpfAtual = String(clienteObj?.cpf || '').replace(/\D/g, '');
             const pedidosSalvos = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.pedidos, []);
@@ -1988,6 +2062,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 itens: carrinho
             });
 
+            // Anexa informações de embalagem/mensagem de presente ao pedido, caso o modo presente esteja ativo
             const pedidoRecemCriado = pedidos[pedidos.length - 1];
             try {
                 const presente = JSON.parse(localStorage.getItem('sr_nf_modo_presente') || 'null');
@@ -1997,6 +2072,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } catch {}
 
+            // Abate o saldo utilizado do vale-presente, se aplicável
             if (valePresenteCodigo) {
                 try {
                     const cards = JSON.parse(localStorage.getItem('sr_ext_gift_cards') || '[]');
@@ -2011,6 +2087,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     localStorage.removeItem('sr_ext_gift_aplicado');
                 } catch {}
             }
+            // Abate ou consome o voucher de Shadow Points utilizado
             if (descontoShadowPoints > 0) {
                 const pontosRestantes = Math.max(0, Number(localStorage.getItem('sr_nf_cupom_resgate_valor')) || 30) - descontoShadowPoints;
                 if (pontosRestantes < 0.005) {
@@ -2022,6 +2099,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
+            // Registra o cupom como utilizado pela conta atual
             if (cupomAtivo) {
                 const usados = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.cuponsUsados, []);
                 const listaUsados = Array.isArray(usados) ? usados : [];
@@ -2031,6 +2109,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
 
+            // Debita as Shadow Coins utilizadas, salva os pedidos e limpa o carrinho
             if (coinsUtilizadas > 0) {
                 const saldoAtual = Math.max(0, Math.floor(Number(localStorage.getItem('sr_mkt_shadow_coins')) || 0));
                 localStorage.setItem('sr_mkt_shadow_coins', String(Math.max(0, saldoAtual - coinsUtilizadas)));
@@ -2039,6 +2118,7 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.setItem(CONFIG_SITE_SR.chaves.pedidos, JSON.stringify(pedidos));
             localStorage.removeItem(CONFIG_SITE_SR.chaves.carrinho);
 
+            // Gera notificação de confirmação do pedido
             window.adicionarNotificacaoSR(
                 `Pedido #${proximoNumero} confirmado`,
                 `Seu pedido no valor de R$ ${formatarBRLSiteSR(totalFinal)} foi registrado com sucesso.`,
@@ -2059,6 +2139,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
     }
 
+    // Renderização inicial do carrinho (e re-renderização após o estoque carregar, se houver promessa pendente)
     renderizarCarrinho();
     if (window.promessaEstoqueSR) {
         window.promessaEstoqueSR.then(() => renderizarCarrinho());
@@ -2069,6 +2150,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // CADASTRO E GERENCIAMENTO DE CARTÕES
 // =========================================================
 
+// Referências aos elementos do formulário e modal de confirmação de cartão
 const inputNumero = document.getElementById('numero');
 const inputTitular = document.getElementById('titular');
 const inputValidade = document.getElementById('validade');
@@ -2085,6 +2167,7 @@ const resValidade = document.getElementById('resValidade');
 const resCvv = document.getElementById('resCvv');
 const resEndereco = document.getElementById('resEndereco');
 
+// Máscara para número do cartão em blocos de 4 dígitos (0000 0000 0000 0000)
 if (inputNumero) {
     inputNumero.addEventListener('input', (e) => {
         const valor = e.target.value.replace(/\D/g, '').substring(0, 16);
@@ -2092,12 +2175,14 @@ if (inputNumero) {
     });
 }
 
+// Converte automaticamente o nome do titular para letras maiúsculas
 if (inputTitular) {
     inputTitular.addEventListener('input', (e) => {
         e.target.value = e.target.value.toUpperCase();
     });
 }
 
+// Máscara para validade do cartão no formato MM/AA
 if (inputValidade) {
     inputValidade.addEventListener('input', (e) => {
         const valor = e.target.value.replace(/\D/g, '').substring(0, 4);
@@ -2109,6 +2194,7 @@ if (inputValidade) {
     });
 }
 
+// Restringe o CVV a no máximo 3 dígitos numéricos
 if (inputCvv) {
     inputCvv.addEventListener('input', (e) => {
         e.target.value = e.target.value.replace(/\D/g, '').substring(0, 3);
@@ -2202,6 +2288,7 @@ window.definirCartaoPrincipal = function (index) {
     }
 };
 
+// Valida o formulário de cadastro de cartão e abre o modal de revisão antes de salvar
 if (form) {
     form.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -2250,6 +2337,7 @@ if (form) {
             return;
         }
 
+        // Preenche o modal de confirmação com dados mascarados
         const numeroParaConfirmacao = inputNumero.value.replace(/\D/g, '');
         resNumero.textContent = `**** **** **** ${numeroParaConfirmacao.slice(-4)}`;
         resTitular.textContent = inputTitular.value;
@@ -2261,12 +2349,14 @@ if (form) {
     });
 }
 
+// Fecha o modal de revisão de cartão para permitir correção dos dados
 if (btnCorrigir) {
     btnCorrigir.addEventListener('click', () => {
         if (modal) modal.close();
     });
 }
 
+// Confirma e salva o cartão mascarado no localStorage do usuário
 if (btnConfirmar) {
     btnConfirmar.addEventListener('click', () => {
         const cartoes = lerCartoesUsuario();
@@ -2292,4 +2382,5 @@ if (btnConfirmar) {
     });
 }
 
+// Renderiza imediatamente os cartões salvos caso a página atual contenha o container correspondente
 renderizarCartoesSalvos();
