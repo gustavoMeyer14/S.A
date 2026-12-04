@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="Keywords" content="Loja geek, figures, Shadow Realm Store">
     <meta name="author" content="Shadow Realm">
     <title>Shadow Realm Store - Contato</title>
+    
     <link rel="stylesheet" href="site.css">
     <link rel="stylesheet" href="melhorias.css">
+    
     <script src="modais-globais.js"></script>
     <script src="site.js" defer></script>
     <script src="admin.js" defer></script>
@@ -21,7 +22,9 @@
 </head>
 
 <body>
+   
     <header id="topo">
+       
         <a href="index.html"><img src="imagens/logo.png" class="logo" alt="Logo Shadow Realm Store"></a>
         <h1>- Shadow Realm Store -</h1>
         <div class="nav">
@@ -30,12 +33,14 @@
                 <a href="produtos.html" class="link"><img src="imagens/produto.png" alt="Produtos"></a>
                 <a href="contato.html" class="link"><img src="imagens/contato.png" alt="Contato"></a>
                 <a href="carrinho.html" class="link"><img src="imagens/carrinho-removebg-preview.png" alt="Carrinho"></a>
+                <!-- Botón que dispara la apertura del modal del menú de usuario -->
                 <button type="button" class="botaoUsuario" onclick="abreModalCliente()" aria-label="Menu do usuário"><img
                         src="imagens/Usuario.png" alt="Usuário"></button>
             </nav>
         </div>
     </header>
 
+    <!-- Ventana modal con opciones de la cuenta del cliente -->
     <div class="modalCliente" id="modalCliente">
         <div class="modalCliente-conteudo">
             <h2>- Menu do usuário -</h2>
@@ -45,10 +50,12 @@
                 <a href="cadastrocartao.html">Cadastrar cartão</a>
                 <a href="pedidos.html">Meus Pedidos</a>
             </nav>
+            <!-- Botón para cerrar el modal de usuario -->
             <button type="button" onclick="fechaModalCliente()" class="botaoFecharCliente">Fechar</button>
         </div>
     </div>
 
+    <!-- Título y subtítulo introductorio de la sección de contacto -->
     <h2 style="font-size: 35px; margin: 20px;">Entre em Contato</h2>
 
     <p style="font-size: 20px;">
@@ -56,6 +63,7 @@
         Entre em contato conosco!
     </p>
 
+    <!-- Modal de confirmación que se muestra tras enviar el formulario correctamente -->
     <div class="mensagem escondida" id="resultado" role="dialog" aria-modal="true" aria-labelledby="tituloMensagemContato">
         <div class="mensagem-conteudo">
             <h2 id="tituloMensagemContato">Mensagem enviada com sucesso!</h2>
@@ -64,11 +72,15 @@
         </div>
     </div>
 
+    <!-- Contenido principal de la página -->
     <main class="contato-container">
 
+        <!-- Sección del formulario de contacto -->
         <section class="contato-section">
 
+            <!-- Formulario que ejecuta la función enviarContato(event) al enviarse -->
             <form action="#" method="post" class="contato-form" id="contato" onsubmit="enviarContato(event)">
+                <!-- Primera columna/bloque de campos: Nombre y Correo electrónico -->
                 <div class="colunas">
                     <label for="nome">Nome completo:</label>
                     <input type="text" id="nome" name="nome" placeholder="Digite seu nome" required>
@@ -77,6 +89,7 @@
                     <input type="email" id="email" name="email" placeholder="Digite seu e-mail" required>
                 </div>
 
+                <!-- Segunda columna/bloque de campos: Asunto y Mensaje -->
                 <div class="colunas">
                     <label for="assunto">Assunto:</label>
                     <select id="assunto" name="assunto" required>
@@ -91,9 +104,11 @@
                     <label for="mensagem">Mensagem:</label>
                     <textarea id="mensagem" name="mensagem" placeholder="Escreva sua mensagem..." rows="5"
                         maxlength="600" required></textarea>
+                    <!-- Contador dinámico de caracteres escritos/máximos -->
                     <small id="contadorMensagemContato" style="display:block; text-align:right; color:#aaa; font-size:12px; margin-top:4px;">0 / 600 caracteres</small>
                 </div>
 
+                <!-- Botones de acción del formulario (Limpiar y Enviar) -->
                 <div class="colunasBotao">
                     <button type="reset">Limpar</button>
                     <button type="submit">Enviar Mensagem</button>
@@ -101,6 +116,7 @@
             </form>
         </section>
 
+        <!-- Sección de Preguntas Frecuentes (FAQ) -->
         <section class="faq-container">
 
             <h2>Dúvidas Frequentes</h2>
@@ -147,12 +163,15 @@
         </section>
     </main>
 
+    
     <footer>
         <p>&copy; Copyright. Shadow Realm 2026. Todos os direitos reservados.</p>
+        <!-- Enlace ancla para regresar a la parte superior de la página -->
         <a href="#topo">Voltar ao topo</a>
     </footer>
 
     <script>
+        // Actualiza el contador de caracteres del textarea y cambia el color a amarillo si faltan 50 o menos caracteres
         function atualizarContadorContato() {
             const textarea = document.getElementById('mensagem');
             const contador = document.getElementById('contadorMensagemContato');
@@ -163,8 +182,9 @@
             contador.style.color = atual >= max - 50 ? '#ffca28' : '#aaa';
         }
 
+        // Procesa el envío del formulario, guarda los datos en localStorage y muestra el modal de confirmación
         function enviarContato(event) {
-            event.preventDefault();
+            event.preventDefault(); // Evita que la página se recargue al enviar el formulario
             const form = event.target;
             const nome = (form.nome?.value || '').trim();
             const email = (form.email?.value || '').trim().toLowerCase();
@@ -173,8 +193,10 @@
             const assuntoTexto = selectAssunto?.options[selectAssunto.selectedIndex]?.text || assuntoValor;
             const mensagem = (form.mensagem?.value || '').trim();
 
+            // Detiene la ejecución si falta algún campo obligatorio
             if (!nome || !email || !assuntoValor || !mensagem) return;
 
+            // Recupera el historial previo de mensajes guardado en localStorage
             let historico = [];
             try {
                 historico = JSON.parse(localStorage.getItem('mensagensContatoShadowRealm')) || [];
@@ -183,6 +205,7 @@
                 historico = [];
             }
 
+            // Agrega el nuevo mensaje al historial y lo vuelve a guardar en localStorage
             historico.push({
                 id: Date.now(),
                 data: new Date().toLocaleString('pt-BR'),
@@ -193,31 +216,37 @@
             });
             localStorage.setItem('mensagensContatoShadowRealm', JSON.stringify(historico));
 
+            // Actualiza el mensaje personalizado dentro del modal de éxito
             const detalheEl = document.getElementById('detalheMensagemContato');
             if (detalheEl) {
                 detalheEl.textContent = `Recebemos sua mensagem sobre "${assuntoTexto}". Responderemos para ${email} em breve.`;
             }
 
+            // Limpia el formulario, reinicia el contador y abre el modal de confirmación
             form.reset();
             atualizarContadorContato();
             abreMensagem();
         }
 
+        // Hace visible el modal de confirmación de envío
         function abreMensagem() {
             const resultado = document.getElementById('resultado');
             if (resultado) resultado.classList.remove('escondida');
         }
 
+        // Oculta el modal de confirmación de envío
         function fechaMensagem() {
             const resultado = document.getElementById('resultado');
             if (resultado) resultado.classList.add('escondida');
         }
 
+        // Inicializa eventos y autocompletado cuando el DOM termina de cargar
         document.addEventListener('DOMContentLoaded', () => {
             const form = document.getElementById('contato');
             const textarea = document.getElementById('mensagem');
             const resultado = document.getElementById('resultado');
 
+            // Autocompleta nombre y correo si hay una sesión de usuario activa en localStorage
             if (localStorage.getItem('usuarioLogado') === 'true') {
                 const inputNome = document.getElementById('nome');
                 const inputEmail = document.getElementById('email');
@@ -227,23 +256,27 @@
                 if (inputEmail && !inputEmail.value && emailSalvo) inputEmail.value = emailSalvo;
             }
 
+            // Vincula la actualización del contador cada vez que el usuario escribe en el mensaje
             if (textarea) {
                 textarea.addEventListener('input', atualizarContadorContato);
                 atualizarContadorContato();
             }
 
+            // Reinicia el contador de caracteres cuando se presiona el botón "Limpiar"
             if (form) {
                 form.addEventListener('reset', () => {
                     setTimeout(atualizarContadorContato, 0);
                 });
             }
 
+            // Cierra el modal al hacer clic fuera de la caja de contenido (en el fondo oscuro)
             if (resultado) {
                 resultado.addEventListener('click', (e) => {
                     if (e.target === resultado) fechaMensagem();
                 });
             }
 
+            // Cierra el modal al presionar la tecla Escape (ESC)
             document.addEventListener('keydown', (e) => {
                 if (e.key === 'Escape' && resultado && !resultado.classList.contains('escondida')) {
                     fechaMensagem();
