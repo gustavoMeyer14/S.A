@@ -1,3 +1,4 @@
+// Inicialização do módulo de conta: organiza a instalação dos recursos complementares quando a página estiver pronta.
 function iniciarContaShadowRealm() {
     injetarEstilosConta();
     injetarEditarPerfilNoMenu();
@@ -7,20 +8,24 @@ function iniciarContaShadowRealm() {
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', iniciarContaShadowRealm);
+// Se o perfil não estava na lista local, inclui o registro atualizado.
 } else {
     iniciarContaShadowRealm();
 }
 
+// Configura o fechamento de um diálogo ao clicar na área externa do conteúdo.
 function habilitarFechoBackdropDialog(dialog) {
     if (!dialog || dialog.dataset.backdropBound === 'true') return;
     dialog.dataset.backdropBound = 'true';
-    dialog.addEventListener('click', (e) => {
+    // Observa cliques dentro do elemento dialog.
+dialog.addEventListener('click', (e) => {
         if (e.target === dialog) {
             dialog.close();
         }
     });
 }
 
+// Cria uma folha de estilos complementar para os componentes de conta construídos via JavaScript.
 function injetarEstilosConta() {
     if (document.getElementById('estilos-conta-sr')) return;
     const style = document.createElement('style');
@@ -135,26 +140,35 @@ function injetarEstilosConta() {
     document.head.appendChild(style);
 }
 
+// Recupera a lista de contas existentes e identifica qual chave do armazenamento contém os dados.
 function lerUsuariosCadastrados() {
-    const chavesPossiveis = ['usuariosShadowRealm', 'clientesShadowRealm', 'usuarios', 'clientes'];
-    for (const chave of chavesPossiveis) {
-        try {
+    // Reúne nomes de chaves possíveis para compatibilidade com as formas de armazenamento do projeto.
+const chavesPossiveis = ['usuariosShadowRealm', 'clientesShadowRealm', 'usuarios', 'clientes'];
+    // Testa cada chave conhecida até encontrar uma lista de usuários válida.
+for (const chave of chavesPossiveis) {
+        // Tenta converter o texto JSON sem interromper o restante da página se houver erro.
+try {
             const dados = JSON.parse(localStorage.getItem(chave));
             if (Array.isArray(dados) && dados.length > 0) {
                 return { chave, lista: dados };
             }
-        } catch {}
+        // Ignora uma chave com JSON inválido e continua procurando outra.
+} catch {}
     }
     return { chave: 'usuariosShadowRealm', lista: [] };
 }
 
+// Localiza o registro do cliente atualmente conectado para preencher e editar seu perfil.
 function obterPerfilLogado() {
-    const estaLogado = localStorage.getItem('usuarioLogado') === 'true';
+    // Confere se o navegador indica que existe uma sessão autenticada.
+const estaLogado = localStorage.getItem('usuarioLogado') === 'true';
     const emailAtual = (localStorage.getItem('usuarioAtual') || '').trim();
     if (!estaLogado && !emailAtual) return null;
 
-    const { lista } = lerUsuariosCadastrados();
-    const encontrado = lista.find(u =>
+    // Recupera os cadastros salvos para procurar o usuário conectado.
+const { lista } = lerUsuariosCadastrados();
+    // Procura um registro cujo e-mail seja igual ao e-mail da sessão.
+const encontrado = lista.find(u =>
         u.email && u.email.toLowerCase() === emailAtual.toLowerCase()
     );
 
@@ -171,6 +185,7 @@ function obterPerfilLogado() {
     };
 }
 
+// Padroniza o CPF durante a digitação, acrescentando pontos e hífen.
 function formatarCampoCpf(valor) {
     const v = String(valor || '').replace(/\D/g, '').slice(0, 11);
     return v
@@ -179,11 +194,13 @@ function formatarCampoCpf(valor) {
         .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
 }
 
+// Adiciona uma barra e um texto que ajudam a pessoa a visualizar a força da senha escolhida.
 function anexarMedidorForcaSenha(inputSenha) {
     if (!inputSenha || inputSenha.dataset.medidorAtivo === 'true') return;
     inputSenha.dataset.medidorAtivo = 'true';
 
-    const wrapper = document.createElement('div');
+    // Cria um contêiner que agrupa a barra e o texto do medidor.
+const wrapper = document.createElement('div');
     wrapper.className = 'forca-senha-wrapper';
     wrapper.innerHTML = `
         <div class="forca-senha-barra-bg">
@@ -198,8 +215,10 @@ function anexarMedidorForcaSenha(inputSenha) {
     const fill = wrapper.querySelector('.forca-senha-barra-fill');
     const texto = wrapper.querySelector('.forca-senha-texto');
 
-    inputSenha.addEventListener('input', () => {
-        const val = inputSenha.value;
+    // Recalcula a força sempre que a pessoa digitar, apagar ou alterar a senha.
+inputSenha.addEventListener('input', () => {
+        // Captura o conteúdo atual do campo para avaliar seus critérios.
+const val = inputSenha.value;
         if (!val) {
             fill.style.width = '0%';
             fill.style.backgroundColor = '';
@@ -208,12 +227,16 @@ function anexarMedidorForcaSenha(inputSenha) {
             return;
         }
 
-        let pontos = 0;
-        if (val.length >= 8) pontos++;
+        // Inicia a pontuação que representa a quantidade de critérios atendidos.
+let pontos = 0;
+        // Soma um ponto se a senha tiver pelo menos oito caracteres.
+if (val.length >= 8) pontos++;
         if (val.length >= 10) pontos++;
-        if (/[A-Z]/.test(val)) pontos++;
+        // Soma um ponto se houver ao menos uma letra maiúscula.
+if (/[A-Z]/.test(val)) pontos++;
         if (/[0-9]/.test(val)) pontos++;
-        if (/[^A-Za-z0-9]/.test(val)) pontos++;
+        // Soma um ponto se houver ao menos um símbolo ou caractere especial.
+if (/[^A-Za-z0-9]/.test(val)) pontos++;
 
         if (pontos <= 2) {
             fill.style.width = '33%';
@@ -234,36 +257,48 @@ function anexarMedidorForcaSenha(inputSenha) {
     });
 }
 
+// Localiza o campo de senha na página de cadastro e instala o medidor de força.
 function injetarForcaSenhaCadastro() {
-    const formCadastro = document.querySelector('form[name="frmcadastro"]');
+    // Busca o formulário de cadastro pelo nome definido no HTML.
+const formCadastro = document.querySelector('form[name="frmcadastro"]');
     if (!formCadastro) return;
-    const inputSenha = formCadastro.querySelector('#senha');
-    anexarMedidorForcaSenha(inputSenha);
+    // Localiza o campo de senha dentro do formulário encontrado.
+const inputSenha = formCadastro.querySelector('#senha');
+    // Reutiliza a função genérica para criar o medidor nesse campo.
+anexarMedidorForcaSenha(inputSenha);
 }
 
+// Acrescenta à página de login um link e uma janela para recuperação da senha.
 function injetarEsqueciSenhaLogin() {
-    const formLogin = document.querySelector('form[name="frmlogin"]');
+    // Localiza o formulário de login no qual o link será inserido.
+const formLogin = document.querySelector('form[name="frmlogin"]');
     if (!formLogin || document.getElementById('link-esqueci-senha')) return;
 
     const inputSenhaLogin = formLogin.querySelector('#senha');
     const containerSenha = inputSenhaLogin ? inputSenhaLogin.parentElement : null;
 
-    const linkRecuperar = document.createElement('a');
-    linkRecuperar.href = '#';
+    // Cria o link clicável para abrir a recuperação de senha.
+const linkRecuperar = document.createElement('a');
+    // Define um destino neutro porque a ação será controlada por evento JavaScript.
+linkRecuperar.href = '#';
     linkRecuperar.id = 'link-esqueci-senha';
-    linkRecuperar.textContent = 'Esqueci minha senha';
+    // Define o texto visível para o usuário.
+linkRecuperar.textContent = 'Esqueci minha senha';
     linkRecuperar.style.cssText = 'display: inline-block; margin-top: 8px; color: #ffca28; font-size: 13px; text-decoration: underline; cursor: pointer;';
 
     if (containerSenha) {
         containerSenha.insertAdjacentElement('afterend', linkRecuperar);
     } else {
-        formLogin.appendChild(linkRecuperar);
+        // Insere o link dentro do formulário de login.
+formLogin.appendChild(linkRecuperar);
     }
 
-    const dialogRec = document.createElement('dialog');
+    // Cria uma janela de diálogo para receber e validar os dados da recuperação.
+const dialogRec = document.createElement('dialog');
     dialogRec.id = 'modalEsqueciSenhaSR';
     dialogRec.className = 'modal-conta-sr';
-    dialogRec.innerHTML = `
+    // Monta os campos e botões da recuperação usando uma estrutura HTML em texto.
+dialogRec.innerHTML = `
         <h2>🔑 Recuperar Senha</h2>
         <p style="font-size:13px; color:#ccc; text-align:center; margin-bottom:10px;">
             Informe o e-mail da sua conta para definir uma nova senha.
@@ -288,60 +323,94 @@ function injetarEsqueciSenhaLogin() {
             </div>
         </form>
     `;
-    document.body.appendChild(dialogRec);
+    // Insere o diálogo no documento para que possa ser exibido.
+document.body.appendChild(dialogRec);
     habilitarFechoBackdropDialog(dialogRec);
 
-    const inputNovaSenhaRec = dialogRec.querySelector('#rec-nova-senha');
-    anexarMedidorForcaSenha(inputNovaSenhaRec);
+    // Recupera o campo de nova senha que receberá o medidor de força.
+const inputNovaSenhaRec = dialogRec.querySelector('#rec-nova-senha');
+    // Aplica o medidor de força também à senha criada durante a recuperação.
+anexarMedidorForcaSenha(inputNovaSenhaRec);
 
-    linkRecuperar.addEventListener('click', (e) => {
-        e.preventDefault();
-        const emailDigitado = formLogin.querySelector('#email')?.value.trim() || '';
-        dialogRec.querySelector('#rec-email').value = emailDigitado;
-        dialogRec.querySelector('#rec-nova-senha').value = '';
-        dialogRec.querySelector('#rec-confirma-senha').value = '';
-        dialogRec.querySelector('#msg-recuperar-senha').textContent = '';
+    // Define o que acontece quando a pessoa escolhe recuperar a senha.
+linkRecuperar.addEventListener('click', (e) => {
+        // Evita que o link navegue para o símbolo #.
+// Impede o recarregamento padrão da página.
+// Evita a navegação padrão do link.
+e.preventDefault();
+        // Aproveita o e-mail já digitado na tela de login para facilitar o preenchimento da recuperação.
+const emailDigitado = formLogin.querySelector('#email')?.value.trim() || '';
+        // Copia o e-mail para o campo correspondente no diálogo.
+dialogRec.querySelector('#rec-email').value = emailDigitado;
+        // Limpa uma possível senha antiga antes de abrir novamente a janela.
+dialogRec.querySelector('#rec-nova-senha').value = '';
+        // Limpa a confirmação da senha para evitar reaproveitar valores anteriores.
+dialogRec.querySelector('#rec-confirma-senha').value = '';
+        // Apaga mensagens anteriores de erro ou sucesso.
+dialogRec.querySelector('#msg-recuperar-senha').textContent = '';
         inputNovaSenhaRec?.dispatchEvent(new Event('input'));
-        dialogRec.showModal();
+        // Abre o diálogo nativo por cima da página.
+dialogRec.showModal();
     });
 
-    dialogRec.querySelector('#btnFecharRecSenha').addEventListener('click', () => {
-        dialogRec.close();
+    // Configura o botão que fecha a janela sem alterar a senha.
+dialogRec.querySelector('#btnFecharRecSenha').addEventListener('click', () => {
+        // Fecha o diálogo de recuperação.
+dialogRec.close();
     });
 
-    dialogRec.querySelector('#formRecuperarSenhaSR').addEventListener('submit', async (e) => {
+    // Intercepta o envio do formulário de recuperação para validar os campos antes de salvar.
+dialogRec.querySelector('#formRecuperarSenhaSR').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const email = dialogRec.querySelector('#rec-email').value.trim().toLowerCase();
-        const novaSenha = dialogRec.querySelector('#rec-nova-senha').value;
-        const confirmaSenha = dialogRec.querySelector('#rec-confirma-senha').value;
-        const msgEl = dialogRec.querySelector('#msg-recuperar-senha');
+        // Lê e padroniza o e-mail da conta que terá a senha alterada.
+const email = dialogRec.querySelector('#rec-email').value.trim().toLowerCase();
+        // Recupera a nova senha digitada.
+const novaSenha = dialogRec.querySelector('#rec-nova-senha').value;
+        // Recupera a repetição da senha para comparar os dois campos.
+const confirmaSenha = dialogRec.querySelector('#rec-confirma-senha').value;
+        // Guarda o elemento em que serão exibidas mensagens de validação.
+const msgEl = dialogRec.querySelector('#msg-recuperar-senha');
 
-        const expRegsenha = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
-        if (!expRegsenha.test(novaSenha)) {
+        // Define o padrão mínimo: oito caracteres, pelo menos uma letra e um número.
+const expRegsenha = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+        // Se a senha não atingir os critérios, apresenta o erro e não continua.
+if (!expRegsenha.test(novaSenha)) {
             msgEl.style.color = '#ff4d4d';
             msgEl.textContent = 'A nova senha deve ter no mínimo 8 caracteres, com letras e números.';
             return;
         }
-        if (novaSenha !== confirmaSenha) {
+        // Garante que a senha e sua confirmação sejam idênticas.
+if (novaSenha !== confirmaSenha) {
             msgEl.style.color = '#ff4d4d';
             msgEl.textContent = 'As senhas não coincidem.';
             return;
         }
 
-        const { chave, lista } = lerUsuariosCadastrados();
-        let idx = lista.findIndex(u => u.email && u.email.toLowerCase() === email);
+        // Recupera a lista de usuários e a chave em que ela está armazenada.
+// Recupera a lista e a chave de armazenamento para atualizar o registro correto.
+const { chave, lista } = lerUsuariosCadastrados();
+        // Procura a posição do usuário cujo e-mail corresponde ao informado.
+let idx = lista.findIndex(u => u.email && u.email.toLowerCase() === email);
 
-        if (idx === -1) {
+        // Se não encontrou na lista local, tenta localizar o cadastro na base inicial.
+if (idx === -1) {
             try {
-                const resp = await fetch('clientes.json');
-                if (resp.ok) {
-                    const clientesJSON = await resp.json();
-                    const clienteBase = Array.isArray(clientesJSON)
+                // Consulta o arquivo de cadastros iniciais para verificar se a conta está nele.
+const resp = await fetch('clientes.json');
+                // Continua somente se o arquivo foi carregado com sucesso.
+if (resp.ok) {
+                    // Converte o conteúdo JSON para uma lista JavaScript.
+const clientesJSON = await resp.json();
+                    // Verifica se o conteúdo é uma lista e procura nela o e-mail informado.
+const clienteBase = Array.isArray(clientesJSON)
                         ? clientesJSON.find(u => u.email && u.email.toLowerCase() === email)
                         : null;
-                    if (clienteBase) {
-                        lista.push({ ...clienteBase, senha: novaSenha });
-                        idx = lista.length - 1;
+                    // Quando a conta existe no arquivo inicial, cria uma cópia local com a nova senha.
+if (clienteBase) {
+                        // Copia os dados do registro original e substitui a senha pela nova senha escolhida.
+lista.push({ ...clienteBase, senha: novaSenha });
+                        // Guarda a posição do registro que acabou de ser incluído.
+idx = lista.length - 1;
                     }
                 }
             } catch {}
@@ -349,50 +418,81 @@ function injetarEsqueciSenhaLogin() {
 
         if (idx === -1) {
             msgEl.style.color = '#ff4d4d';
-            msgEl.textContent = 'Nenhuma conta encontrada com este e-mail.';
+            // Informa que não existe conta correspondente ao e-mail informado.
+msgEl.textContent = 'Nenhuma conta encontrada com este e-mail.';
             return;
         }
 
-        lista[idx].senha = novaSenha;
-        localStorage.setItem(chave, JSON.stringify(lista));
+        // Atualiza a senha no registro encontrado.
+lista[idx].senha = novaSenha;
+        // Salva a lista atualizada no armazenamento local do navegador.
+// Persiste todas as alterações convertendo a lista para JSON.
+localStorage.setItem(chave, JSON.stringify(lista));
 
         msgEl.style.color = '#00e676';
-        msgEl.textContent = '✔ Senha alterada com sucesso! Já pode fazer login.';
+        // Apresenta a confirmação de que a senha foi atualizada.
+msgEl.textContent = '✔ Senha alterada com sucesso! Já pode fazer login.';
 
-        setTimeout(() => {
+        // Aguarda um curto intervalo para que a pessoa consiga ler a mensagem de sucesso.
+// Aguarda um pequeno intervalo para que a mensagem de sucesso possa ser lida.
+setTimeout(() => {
             dialogRec.close();
-            const campoEmailLogin = formLogin.querySelector('#email');
-            const campoSenhaLogin = formLogin.querySelector('#senha');
-            if (campoEmailLogin) campoEmailLogin.value = email;
-            if (campoSenhaLogin) campoSenhaLogin.value = '';
+            // Localiza o e-mail do formulário principal para preenchê-lo automaticamente.
+const campoEmailLogin = formLogin.querySelector('#email');
+            // Localiza a senha do login para deixá-la limpa.
+const campoSenhaLogin = formLogin.querySelector('#senha');
+            // Reaproveita o e-mail da recuperação na tela de login.
+if (campoEmailLogin) campoEmailLogin.value = email;
+            // Não preenche a senha automaticamente; a pessoa deve digitá-la novamente.
+if (campoSenhaLogin) campoSenhaLogin.value = '';
         }, 1200);
     });
 }
 
+// Acrescenta ao menu do cliente um link para atualizar as próprias informações cadastrais.
 function injetarEditarPerfilNoMenu() {
-    const navUsuario = document.querySelector('#modalCliente .nav-usuario');
-    const perfil = obterPerfilLogado();
-    if (!navUsuario || !perfil || document.getElementById('link-editar-perfil')) return;
+    // Localiza a área de navegação dentro do menu do usuário.
+const navUsuario = document.querySelector('#modalCliente .nav-usuario');
+    // Recupera os dados do cliente que está conectado.
+// Recupera os dados atuais da conta para preencher o formulário.
+const perfil = obterPerfilLogado();
+    // Só cria a opção se o menu e o perfil existirem e se o link ainda não tiver sido adicionado.
+if (!navUsuario || !perfil || document.getElementById('link-editar-perfil')) return;
 
-    const linkEditar = document.createElement('a');
-    linkEditar.href = '#';
-    linkEditar.id = 'link-editar-perfil';
-    linkEditar.textContent = '✏️ Editar Perfil';
-    linkEditar.addEventListener('click', (e) => {
+    // Cria o link que abrirá a edição do perfil.
+const linkEditar = document.createElement('a');
+    // Define destino neutro porque a navegação será substituída por uma ação JavaScript.
+linkEditar.href = '#';
+    // Identifica o link para impedir sua criação repetida.
+linkEditar.id = 'link-editar-perfil';
+    // Texto e ícone que serão apresentados no menu.
+linkEditar.textContent = '✏️ Editar Perfil';
+    // Registra a ação executada ao clicar em editar perfil.
+linkEditar.addEventListener('click', (e) => {
         e.preventDefault();
-        if (typeof fechaModalCliente === 'function') fechaModalCliente();
-        abrirModalEditarPerfil();
+        // Fecha o menu principal antes de abrir a janela de edição, se a função estiver disponível.
+if (typeof fechaModalCliente === 'function') fechaModalCliente();
+        // Abre e preenche o formulário de edição com os dados atuais do cliente.
+abrirModalEditarPerfil();
     });
 
-    const linkSair = Array.from(navUsuario.querySelectorAll('a')).find(a => a.textContent.trim().toLowerCase() === 'sair');
-    if (linkSair) navUsuario.insertBefore(linkEditar, linkSair);
-    else navUsuario.appendChild(linkEditar);
+    // Procura o link Sair para posicionar a opção de edição logo antes dele.
+const linkSair = Array.from(navUsuario.querySelectorAll('a')).find(a => a.textContent.trim().toLowerCase() === 'sair');
+    // Insere Editar Perfil antes do link de saída quando ele está presente.
+if (linkSair) navUsuario.insertBefore(linkEditar, linkSair);
+    // Caso não exista link Sair, adiciona a edição no final do menu.
+else navUsuario.appendChild(linkEditar);
 
-    if (!document.getElementById('modalEditarPerfilSR')) {
-        const dialogPerfil = document.createElement('dialog');
-        dialogPerfil.id = 'modalEditarPerfilSR';
-        dialogPerfil.className = 'modal-conta-sr';
-        dialogPerfil.innerHTML = `
+    // Evita criar mais de uma janela de edição no mesmo documento.
+if (!document.getElementById('modalEditarPerfilSR')) {
+        // Cria o diálogo que conterá o formulário de edição do cliente.
+const dialogPerfil = document.createElement('dialog');
+        // Define um id único para encontrar o diálogo em outras funções.
+dialogPerfil.id = 'modalEditarPerfilSR';
+        // Aplica a classe CSS responsável pelo visual do modal de conta.
+dialogPerfil.className = 'modal-conta-sr';
+        // Monta o conteúdo do modal: campos de nome, e-mail, CPF, senha e botões.
+dialogPerfil.innerHTML = `
             <h2>✏️ Editar Meu Perfil</h2>
             <form id="formEditarPerfilSR">
                 <label for="edit-perfil-nome">Nome Completo:</label>
@@ -417,102 +517,150 @@ function injetarEditarPerfilNoMenu() {
                 </div>
             </form>
         `;
-        document.body.appendChild(dialogPerfil);
+        // Insere o modal no corpo do documento para poder abri-lo.
+document.body.appendChild(dialogPerfil);
         habilitarFechoBackdropDialog(dialogPerfil);
 
-        const inputCpfEdit = dialogPerfil.querySelector('#edit-perfil-cpf');
+        // Localiza o campo de CPF da edição.
+const inputCpfEdit = dialogPerfil.querySelector('#edit-perfil-cpf');
         if (inputCpfEdit) {
-            inputCpfEdit.addEventListener('input', (e) => {
-                e.target.value = formatarCampoCpf(e.target.value);
+            // Aplica a máscara do CPF enquanto o usuário altera o dado.
+inputCpfEdit.addEventListener('input', (e) => {
+                // Substitui o conteúdo pelo CPF formatado pela função auxiliar.
+e.target.value = formatarCampoCpf(e.target.value);
             });
         }
 
-        const inputSenhaEdit = dialogPerfil.querySelector('#edit-perfil-senha');
-        anexarMedidorForcaSenha(inputSenhaEdit);
+        // Localiza o campo opcional de nova senha do perfil.
+const inputSenhaEdit = dialogPerfil.querySelector('#edit-perfil-senha');
+        // Adiciona o indicador de força à senha, caso o usuário decida alterá-la.
+anexarMedidorForcaSenha(inputSenhaEdit);
 
-        dialogPerfil.querySelector('#btnFecharEditarPerfil').addEventListener('click', () => {
+        // Configura o botão Cancelar para fechar a edição sem salvar.
+dialogPerfil.querySelector('#btnFecharEditarPerfil').addEventListener('click', () => {
             dialogPerfil.close();
         });
 
-        dialogPerfil.querySelector('#formEditarPerfilSR').addEventListener('submit', (e) => {
+        // Intercepta o envio para validar e salvar os novos dados sem recarregar imediatamente.
+dialogPerfil.querySelector('#formEditarPerfilSR').addEventListener('submit', (e) => {
             e.preventDefault();
-            const atual = obterPerfilLogado();
-            if (!atual) return;
+            // Recupera novamente o perfil atual para garantir que há uma conta válida sendo editada.
+const atual = obterPerfilLogado();
+            // Se a sessão não tiver perfil correspondente, não permite a alteração.
+if (!atual) return;
 
-            const novoNome = dialogPerfil.querySelector('#edit-perfil-nome').value.trim();
-            const novoEmail = dialogPerfil.querySelector('#edit-perfil-email').value.trim().toLowerCase();
-            const novoCpf = formatarCampoCpf(dialogPerfil.querySelector('#edit-perfil-cpf').value.trim());
-            const novaSenha = dialogPerfil.querySelector('#edit-perfil-senha').value;
-            const msgEl = dialogPerfil.querySelector('#msg-editar-perfil');
+            // Lê o novo nome e remove espaços externos.
+const novoNome = dialogPerfil.querySelector('#edit-perfil-nome').value.trim();
+            // Lê o novo e-mail, remove espaços e padroniza letras minúsculas.
+const novoEmail = dialogPerfil.querySelector('#edit-perfil-email').value.trim().toLowerCase();
+            // Lê e aplica a máscara no CPF informado.
+const novoCpf = formatarCampoCpf(dialogPerfil.querySelector('#edit-perfil-cpf').value.trim());
+            // Recupera a nova senha; se estiver vazia, a senha atual será mantida.
+const novaSenha = dialogPerfil.querySelector('#edit-perfil-senha').value;
+            // Localiza o espaço reservado para mensagens de erro e sucesso.
+const msgEl = dialogPerfil.querySelector('#msg-editar-perfil');
 
-            if (!novoNome || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(novoEmail)) {
+            // Exige nome e e-mail com formato válido antes de permitir salvar.
+if (!novoNome || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(novoEmail)) {
                 msgEl.style.color = '#ff4d4d';
                 msgEl.textContent = 'Preencha o nome e um e-mail válido.';
                 return;
             }
 
-            if (novaSenha && !/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(novaSenha)) {
+            // Só valida a senha quando o campo foi preenchido; senha vazia significa manter a atual.
+if (novaSenha && !/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(novaSenha)) {
                 msgEl.style.color = '#ff4d4d';
                 msgEl.textContent = 'A nova senha deve ter no mínimo 8 caracteres, com letras e números.';
                 return;
             }
 
             const { chave, lista } = lerUsuariosCadastrados();
-            const idx = lista.findIndex(u =>
+            // Localiza a posição do cadastro pelo e-mail que o usuário tinha antes da edição.
+const idx = lista.findIndex(u =>
                 u.email && u.email.toLowerCase() === atual.email.toLowerCase()
             );
 
-            const registroAtualizado = {
-                ...(idx >= 0 ? lista[idx] : {}),
-                nome: novoNome,
-                email: novoEmail,
-                cpf: novoCpf,
-                senha: novaSenha ? novaSenha : (idx >= 0 ? lista[idx].senha : atual.senha)
+            // Monta o objeto atualizado preservando propriedades anteriores e substituindo os campos editados.
+const registroAtualizado = {
+                // Copia os dados anteriores quando o registro foi encontrado, preservando campos não editados.
+...(idx >= 0 ? lista[idx] : {}),
+                // Define o novo nome completo.
+nome: novoNome,
+                // Define o novo e-mail da conta.
+email: novoEmail,
+                // Define o CPF com máscara.
+cpf: novoCpf,
+                // Usa a senha nova se foi digitada; caso contrário, mantém a senha já registrada.
+senha: novaSenha ? novaSenha : (idx >= 0 ? lista[idx].senha : atual.senha)
             };
 
-            if (idx >= 0) {
-                lista[idx] = registroAtualizado;
+            // Se o usuário já estava na lista, substitui o registro na posição encontrada.
+if (idx >= 0) {
+                // Atualiza o objeto existente sem criar uma segunda conta.
+lista[idx] = registroAtualizado;
             } else {
-                lista.push(registroAtualizado);
+                // Adiciona o objeto do perfil ao final da lista.
+lista.push(registroAtualizado);
             }
 
             localStorage.setItem(chave, JSON.stringify(lista));
-            localStorage.setItem('usuarioAtual', novoEmail);
-            localStorage.setItem('usuarioNome', novoNome);
-            window.dispatchEvent(new CustomEvent('sr:usuario-atualizado'));
-            localStorage.setItem('clienteLogado', JSON.stringify(registroAtualizado));
+            // Atualiza o identificador da sessão para acompanhar o novo e-mail.
+localStorage.setItem('usuarioAtual', novoEmail);
+            // Atualiza o nome utilizado na saudação do menu.
+localStorage.setItem('usuarioNome', novoNome);
+            // Avisa outros recursos do site que os dados do usuário foram modificados.
+window.dispatchEvent(new CustomEvent('sr:usuario-atualizado'));
+            // Atualiza a cópia dos dados do cliente que está conectada.
+localStorage.setItem('clienteLogado', JSON.stringify(registroAtualizado));
 
-            if (atual.email && atual.email.toLowerCase() !== novoEmail) {
-                const cartoesAntigos = localStorage.getItem(`cartoesShadowRealm_${atual.email.toLowerCase()}`);
-                if (cartoesAntigos) {
-                    localStorage.setItem(`cartoesShadowRealm_${novoEmail}`, cartoesAntigos);
+            // Se o e-mail mudou, verifica se é necessário transferir a referência aos cartões antigos.
+if (atual.email && atual.email.toLowerCase() !== novoEmail) {
+                // Busca os cartões associados ao e-mail anterior.
+const cartoesAntigos = localStorage.getItem(`cartoesShadowRealm_${atual.email.toLowerCase()}`);
+                // Só copia os cartões se houver dados salvos na chave antiga.
+if (cartoesAntigos) {
+                    // Cria a chave dos cartões usando o novo e-mail para manter a associação com a conta editada.
+localStorage.setItem(`cartoesShadowRealm_${novoEmail}`, cartoesAntigos);
                 }
             }
 
             msgEl.style.color = '#00e676';
-            msgEl.textContent = '✔ Perfil atualizado com sucesso!';
+            // Exibe uma mensagem confirmando a gravação das alterações.
+msgEl.textContent = '✔ Perfil atualizado com sucesso!';
 
             setTimeout(() => {
                 dialogPerfil.close();
-                window.location.reload();
+                // Recarrega a página para que nome, e-mail e informações do menu sejam atualizados.
+window.location.reload();
             }, 900);
         });
     }
 }
 
+// Função global chamada pelo link do menu para abrir a edição do perfil.
 window.abrirModalEditarPerfil = function () {
-    const dialog = document.getElementById('modalEditarPerfilSR');
+    // Localiza a janela de edição que foi criada dinamicamente.
+const dialog = document.getElementById('modalEditarPerfilSR');
     const perfil = obterPerfilLogado();
-    if (!dialog || !perfil) return;
+    // Não abre a janela se ela não existir ou se não houver um perfil autenticado.
+if (!dialog || !perfil) return;
 
-    const inputSenha = dialog.querySelector('#edit-perfil-senha');
-    dialog.querySelector('#edit-perfil-nome').value = perfil.nome || '';
-    dialog.querySelector('#edit-perfil-email').value = perfil.email || '';
-    dialog.querySelector('#edit-perfil-cpf').value = formatarCampoCpf(perfil.cpf || '');
+    // Localiza o campo de nova senha para limpá-lo antes de abrir a edição.
+const inputSenha = dialog.querySelector('#edit-perfil-senha');
+    // Preenche o nome salvo ou deixa o campo vazio se não houver valor.
+dialog.querySelector('#edit-perfil-nome').value = perfil.nome || '';
+    // Preenche o e-mail atualmente associado à conta.
+dialog.querySelector('#edit-perfil-email').value = perfil.email || '';
+    // Preenche o CPF já formatado para manter o padrão visual.
+dialog.querySelector('#edit-perfil-cpf').value = formatarCampoCpf(perfil.cpf || '');
     if (inputSenha) {
-        inputSenha.value = '';
-        inputSenha.dispatchEvent(new Event('input'));
+        // Deixa a senha vazia para não revelar a senha atual nem substituí-la sem intenção.
+inputSenha.value = '';
+        // Dispara o evento input para atualizar o medidor de força após limpar o campo.
+inputSenha.dispatchEvent(new Event('input'));
     }
-    dialog.querySelector('#msg-editar-perfil').textContent = '';
-    dialog.showModal();
+    // Limpa mensagens antigas antes de mostrar novamente a janela.
+dialog.querySelector('#msg-editar-perfil').textContent = '';
+    // Exibe a janela de edição ao usuário.
+dialog.showModal();
 };

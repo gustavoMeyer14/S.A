@@ -1,43 +1,63 @@
+<!-- Declara que o documento utiliza HTML5, a versão moderna da linguagem de marcação. -->
 <!DOCTYPE html>
+<!-- Informa ao navegador e aos leitores de tela que o conteúdo está em português brasileiro. -->
 <html lang="pt-br">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="Keywords" content="Loja geek, figures, Shadow Realm Store">
-    <meta name="author" content="Shadow Realm">
-    <title>Shadow Realm Store - Cadastro</title>
-    <link rel="stylesheet" href="site.css">
-    <script src="site.js"></script>
-    <script src="admin.js" defer></script>
-    <script src="conta.js" defer></script>
-    <link rel="stylesheet" href="melhorias.css">
-    <script src="modais-globais.js"></script>
+    <!-- Define UTF-8 para que acentos, cedilha e símbolos sejam exibidos corretamente. -->
+<meta charset="UTF-8">
+    <!-- Faz o layout acompanhar a largura da tela, importante para celulares e tablets. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Palavras-chave relacionadas ao projeto e à loja. -->
+<meta name="Keywords" content="Loja geek, figures, Shadow Realm Store">
+    <!-- Identifica a autoria do projeto. -->
+<meta name="author" content="Shadow Realm">
+    <!-- Texto mostrado na aba do navegador. -->
+<title>Shadow Realm Store - Cadastro</title>
+    <!-- Folha de estilos principal: define cores, fontes, espaçamentos e aparência geral. -->
+<link rel="stylesheet" href="site.css">
+    <!-- JavaScript principal: contém as funções de cadastro, login, sessão e cartões utilizadas pela página. -->
+<script src="site.js"></script>
+    <!-- Carrega funcionalidades administrativas sem bloquear a leitura inicial do HTML. -->
+<script src="admin.js" defer></script>
+    <!-- Complementa os recursos de conta, como medidor de senha e edição de perfil. -->
+<script src="conta.js" defer></script>
+    <!-- Estilos adicionais aplicados por cima da folha principal. -->
+<link rel="stylesheet" href="melhorias.css">
+    <!-- Disponibiliza componentes de aviso e confirmação utilizados em diferentes páginas. -->
+<script src="modais-globais.js"></script>
     <script src="favoritos.js" defer></script>
     <script src="extras-loja.js" defer></script>
     <script src="EXTRA.MARKETPLACE.JS" defer></script>
 </head>
 
+<!-- Início da parte visível da página. -->
 <body>
-    <header id="topo">
+    <!-- Cabeçalho comum do site: logo, nome da loja e navegação. O id topo permite voltar para o início da página. -->
+<header id="topo">
         <a href="index.html"><img src="imagens/logo.png" class="logo" alt="Logo Shadow Realm Store"></a>
         <h1>- Shadow Realm Store -</h1>
         <div class="nav">
-            <nav>
+            <!-- Agrupa os links de navegação para que o usuário consiga mudar de seção. -->
+<nav>
                 <a href="index.html" class="link"><img src="imagens/Casinha-removebg-preview.png" alt="Início"></a>
                 <a href="produtos.html" class="link"><img src="imagens/produto.png" alt="Produtos"></a>
                 <a href="contato.html" class="link"><img src="imagens/contato.png" alt="Contato"></a>
                 <a href="carrinho.html" class="link"><img src="imagens/carrinho-removebg-preview.png" alt="Carrinho"></a>
-                <button type="button" class="botaoUsuario" onclick="abreModalCliente()" aria-label="Menu do usuário"><img
+                <!-- Abre o menu da conta. type=button evita que este botão envie algum formulário. -->
+<button type="button" class="botaoUsuario" onclick="abreModalCliente()" aria-label="Menu do usuário"><img
                         src="imagens/Usuario.png" alt="Usuário"></button>
             </nav>
         </div>
     </header>
 
-    <div class="modalCliente" id="modalCliente">
-        <div class="modalCliente-conteudo">
+    <!-- Camada do menu do usuário, inicialmente controlada pelas classes adicionadas/removidas via JavaScript. -->
+<div class="modalCliente" id="modalCliente">
+        <!-- Caixa interna do menu; separa o conteúdo clicável do fundo do modal. -->
+<div class="modalCliente-conteudo">
             <h2>- Menu do usuário -</h2>
-            <nav class="nav-usuario">
+            <!-- Links para as páginas relacionadas à conta do cliente. -->
+<nav class="nav-usuario">
                 <a href="cadastro.html">Cadastro</a>
                 <a href="cliente.html">Login</a>
                 <a href="cadastrocartao.html">Cadastrar cartão</a>
@@ -47,83 +67,127 @@
         </div>
     </div>
 
-    <h2 style="font-size: 35px; margin: 20px;">Cadastro</h2>
+    <!-- Título que informa ao visitante que ele está na página de criação de conta. -->
+<h2 style="font-size: 35px; margin: 20px;">Cadastro</h2>
 
-    <form name="frmcadastro" method="post" class="formLogin" action="#" onsubmit="event.preventDefault(); validaCadastro(); return false;">
+    <!-- FORMULÁRIO PRINCIPAL: name=frmcadastro permite acessar os campos por document.frmcadastro. O onsubmit cancela o envio padrão e chama a validação em JavaScript. -->
+<form name="frmcadastro" method="post" class="formLogin" action="#" onsubmit="event.preventDefault(); validaCadastro(); return false;">
 
-        <fieldset class="login">
-            <div class="colunas">
-                <label for="nome">Nome Completo: </label>
-                <input type="text" name="txtnome" id="nome" class="" placeholder="Digite seu Nome Completo: "
-                    autocomplete="name" required>
+        <!-- Agrupa os campos do formulário em uma área lógica e visual. -->
+<fieldset class="login">
+            <!-- Primeiro grupo de campos: nome e e-mail do novo cliente. -->
+<div class="colunas">
+                <!-- Rótulo associado ao campo de nome pelo atributo for. -->
+<label for="nome">Nome Completo: </label>
+                <!-- Recebe o nome completo. O name é utilizado pelo JavaScript para recuperar o valor. -->
+<!-- Sugere ao navegador o preenchimento automático com o nome salvo pelo usuário. -->
+<input type="text" name="txtnome" id="nome" class="" placeholder="Digite seu Nome Completo: "
+                    
+autocomplete="name" required>
 
-                <label for="email">Email: </label>
-                <input type="email" name="txtemail" id="email" placeholder="Digite seu email:"
-                    autocomplete="email" required>
+                <!-- Identifica o campo de e-mail. -->
+<label for="email">Email: </label>
+                <!-- Recebe o e-mail; o tipo email permite uma validação inicial do formato pelo próprio navegador. -->
+<!-- Permite que o navegador sugira um endereço de e-mail já conhecido. -->
+<input type="email" name="txtemail" id="email" placeholder="Digite seu email:"
+                    
+autocomplete="email" required>
             </div>
 
             <div class="colunas">
-                <label for="senha">Senha: </label>
+                <!-- Identifica o campo destinado à senha da conta. -->
+<label for="senha">Senha: </label>
                 <div style="position: relative; display: inline-block; width: 100%;">
-                    <input type="password" name="txtsenha" id="senha" placeholder="Digite sua Senha:"
-                        autocomplete="new-password" required>
-                    <button type="button" id="btnToggleSenhaCadastro" onclick="toggleSenha('senha', this)"
-                        aria-label="Mostrar ou ocultar senha"
+                    <!-- O tipo password oculta os caracteres digitados. O JavaScript também verifica os requisitos mínimos da senha. -->
+<!-- Indica ao navegador que este campo recebe uma senha nova, e não a senha de uma sessão existente. -->
+<input type="password" name="txtsenha" id="senha" placeholder="Digite sua Senha:"
+                        
+autocomplete="new-password" required>
+                    <!-- Botão do ícone de olho: chama toggleSenha() e alterna a visibilidade sem enviar o formulário. -->
+<!-- Nome acessível para leitores de tela, explicando a função do botão do olho. -->
+<button type="button" id="btnToggleSenhaCadastro" onclick="toggleSenha('senha', this)"
+                        
+aria-label="Mostrar ou ocultar senha"
                         style="position: absolute; right: 55px; top: 50%; transform: translateY(-50%); background: none; border: none; width: auto; height: auto; margin: 0; padding: 0; font-size: 20px; cursor: pointer;">👁️</button>
                 </div>
 
-                <label for="cpf">CPF: </label>
-                <input type="text" name="txtcpf" id="cpf" maxlength="14" placeholder="000.000.000-00"
+                <!-- Rótulo do campo de CPF. -->
+<label for="cpf">CPF: </label>
+                <!-- Recebe o CPF. maxlength limita o tamanho e o JavaScript aplica a máscara durante a digitação. -->
+<!-- Permite até 14 caracteres para acomodar os pontos e o hífen da máscara do CPF. -->
+<input type="text" name="txtcpf" id="cpf" 
+maxlength="14" placeholder="000.000.000-00"
                     autocomplete="off" required>
             </div>
 
-            <div class="colunasBotao">
-                <button type="reset" onclick="resetarFormularioCadastro()">Limpar</button>
-                <button type="submit">Enviar</button>
+            <!-- Agrupa as ações disponíveis no final do formulário. -->
+<div class="colunasBotao">
+                <!-- Botão reset limpa os campos do formulário e também chama uma função para restaurar o ícone da senha. -->
+<button type="reset" onclick="resetarFormularioCadastro()">Limpar</button>
+                <!-- O submit dispara o evento onsubmit do formulário, que chama validaCadastro(). -->
+<button type="submit">Enviar</button>
             </div>
 
         </fieldset>
     </form>
 
-    <p class="cadastrar-se">Já tem Login? <a class="linklogin" href="cliente.html">Logar-se</a></p>
+    <!-- Atalho para quem já possui conta e deseja ir diretamente à página de login. -->
+<p class="cadastrar-se">Já tem Login? <a class="linklogin" href="cliente.html">Logar-se</a></p>
 
-    <footer>
+    <!-- Rodapé com os direitos do projeto e um link de retorno ao topo. -->
+<footer>
         <p>&copy; Copyright. Shadow Realm 2026. Todos os direitos reservados.</p>
         <a href="#topo">Voltar ao topo</a>
     </footer>
 
-    <div id="modalDadosCadastro" class="modal">
+    <!-- Modal de conferência: mostra um resumo para o usuário revisar antes de confirmar o cadastro. -->
+<div id="modalDadosCadastro" class="modal">
         <div class="modal-conteudo">
             <h2>Confira seus dados de Cadastro</h2>
-            <ul id="listaDadosCadastro"></ul>
+            <!-- Lista preenchida dinamicamente pela função renderizarListaModal() com os dados do formulário. -->
+<ul id="listaDadosCadastro"></ul>
             <div class="modal-botoes">
-                <button type="button" onclick="fechaModalCadastro()">Corrigir Cadastro</button>
-                <button type="button" onclick="confirmaCadastro()">Confirmar cadastro</button>
+                <!-- Permite voltar ao formulário e corrigir alguma informação antes de salvar. -->
+<button type="button" onclick="fechaModalCadastro()">Corrigir Cadastro</button>
+                <!-- Confirma a criação da conta e executa a gravação dos dados no armazenamento local. -->
+<button type="button" onclick="confirmaCadastro()">Confirmar cadastro</button>
             </div>
         </div>
     </div>
 
-    <script>
+    <!-- Script específico desta página: controla a limpeza visual e os atalhos de fechamento do modal. -->
+<script>
         function resetarFormularioCadastro() {
-            const inputSenha = document.getElementById('senha');
-            const btnOlho = document.getElementById('btnToggleSenhaCadastro');
-            if (inputSenha) inputSenha.type = 'password';
-            if (btnOlho) btnOlho.textContent = '👁️';
-            if (typeof verificaMotivo === 'function') verificaMotivo(null);
+            // Localiza o campo de senha para que a função consiga alterar sua forma de exibição.
+const inputSenha = document.getElementById('senha');
+            // Localiza o botão do olho para restaurar o ícone original depois de limpar o formulário.
+const btnOlho = document.getElementById('btnToggleSenhaCadastro');
+            // Se o campo existir, garante que a senha volte a ficar escondida.
+if (inputSenha) inputSenha.type = 'password';
+            // Restaura o desenho do olho, indicando que a senha está oculta.
+if (btnOlho) btnOlho.textContent = '👁️';
+            // Confere se a função auxiliar existe antes de chamá-la, evitando erro caso o script não esteja disponível.
+if (typeof verificaMotivo === 'function') verificaMotivo(null);
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const modalCadastro = document.getElementById('modalDadosCadastro');
+        // Espera o navegador montar o HTML antes de procurar os elementos do modal.
+document.addEventListener('DOMContentLoaded', () => {
+            // Guarda a referência ao modal que apresenta a revisão dos dados cadastrados.
+const modalCadastro = document.getElementById('modalDadosCadastro');
             if (modalCadastro) {
-                modalCadastro.addEventListener('click', (e) => {
-                    if (e.target === modalCadastro && typeof fechaModalCadastro === 'function') {
+                // Observa cliques no modal para permitir o fechamento pelo fundo escurecido.
+modalCadastro.addEventListener('click', (e) => {
+                    // Confirma que o clique ocorreu no fundo do modal, e não em um elemento interno.
+if (e.target === modalCadastro && typeof fechaModalCadastro === 'function') {
                         fechaModalCadastro();
                     }
                 });
             }
 
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape' && modalCadastro && modalCadastro.classList.contains('aberto')) {
+            // Escuta as teclas pressionadas enquanto a página está aberta.
+document.addEventListener('keydown', (e) => {
+                // A tecla Escape funciona como atalho para fechar a janela de conferência.
+if (e.key === 'Escape' && modalCadastro && modalCadastro.classList.contains('aberto')) {
                     if (typeof fechaModalCadastro === 'function') fechaModalCadastro();
                 }
             });
