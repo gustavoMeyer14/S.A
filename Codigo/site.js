@@ -203,7 +203,8 @@ function srCupomJaUtilizadoPelaConta(codigo) {
 
 // Verifica globalmente se o usuário logado possui status VIP ativo vinculado ao seu e-mail
 window.srUsuarioVipAtual = function () {
-    if (localStorage.getItem('usuarioLogado') !== 'true') return false;
+    if (localStorage.getItem('usuarioLogado') !== 'true') // Se nenhuma regra de invalidação foi encontrada, o CPF passa na validação matemática.
+return false;
     const atual = String(localStorage.getItem('usuarioAtual') || '').trim().toLowerCase();
     const vip = String(localStorage.getItem('vipEmailShadowRealm') || '').trim().toLowerCase();
     return Boolean(atual && vip && atual === vip && localStorage.getItem('vipShadowRealm') === 'true');
@@ -246,7 +247,8 @@ function escaparTextoSiteSR(texto) {
 window.registrarPesquisaSR = function (termo, filtros = {}) {
     const limpo = String(termo || '').trim();
     const usuarioEmail = (localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || 'visitante').trim().toLowerCase();
-    if (!limpo && !filtros.categoria && !filtros.preco) return;
+    if (!limpo && !filtros.categoria && !filtros.preco) // Interrompe esta execução do evento após encaminhar o usuário conectado.
+return;
 
     const lista = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.historicoPesquisas, []);
     const arr = Array.isArray(lista) ? lista : [];
@@ -645,33 +647,43 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// =========================================================
-// MODAIS, UTILITÁRIOS DE INTERFACE E SESSÃO DO CLIENTE
-// =========================================================
-
-// Abre o modal lateral/menu do cliente
+// Abre o menu do usuário ao adicionar a classe que o CSS utiliza para exibi-lo.
 function abreModalCliente() {
-    const modal = document.getElementById('modalCliente');
-    if (modal) modal.classList.add('aberto');
+    // Busca a caixa do menu pelo id declarado no HTML.
+const modal = document.getElementById('modalCliente');
+    // A verificação evita tentar alterar uma referência inexistente; a classe aberto torna o menu visível.
+// Adiciona a classe usada pelo CSS para mostrar o modal.
+// Torna a janela de conferência visível.
+if (modal) modal.classList.add('aberto');
 }
 
-// Fecha o modal do cliente
+// Fecha o menu retirando a classe que o deixa visível.
 function fechaModalCliente() {
     const modal = document.getElementById('modalCliente');
-    if (modal) modal.classList.remove('aberto');
+    // Remove apenas a classe visual, sem apagar dados da conta.
+// Retira a classe que mantém a janela visível.
+// Remove a classe que mantém o modal aberto.
+if (modal) modal.classList.remove('aberto');
 }
 
-// Alterna a visibilidade de um campo de senha (oculto/visível) e atualiza o ícone do botão
+// Controla o botão de olho usado tanto no cadastro quanto no login.
 function toggleSenha(inputId, btnElement) {
-    const input = document.getElementById(inputId);
-    if (!input) return;
+    // Recebe o identificador do campo que deve ter a visibilidade alterada.
+const input = document.getElementById(inputId);
+    // Encerra a função caso o campo informado não exista nesta página.
+if (!input) return;
 
-    if (input.type === 'password') {
-        input.type = 'text';
-        if (btnElement) btnElement.textContent = '🙈';
+    // Quando a senha está oculta, o próximo clique deve exibi-la.
+if (input.type === 'password') {
+        // Trocar o tipo para text permite visualizar os caracteres digitados.
+input.type = 'text';
+        // Atualiza o ícone para indicar que a senha está visível.
+if (btnElement) btnElement.textContent = '🙈';
     } else {
-        input.type = 'password';
-        if (btnElement) btnElement.textContent = '👁️';
+        // Retorna ao tipo password para esconder novamente a senha.
+input.type = 'password';
+        // Restaura o ícone de olho, indicando que a senha pode ser exibida.
+if (btnElement) btnElement.textContent = '👁️';
     }
 }
 
@@ -719,250 +731,355 @@ function exibirConfirmacaoSite(mensagem, aoConfirmar, titulo = '- Confirmação 
     }
 }
 
-// Encerra a sessão do usuário limpando os dados de autenticação do localStorage e redirecionando para a home
+// Encerra a sessão do cliente e limpa os dados que identificam a conta ativa.
 function sairConta() {
-    localStorage.removeItem(CONFIG_SITE_SR.chaves.usuarioLogado);
-    localStorage.removeItem(CONFIG_SITE_SR.chaves.usuarioAtual);
-    localStorage.removeItem(CONFIG_SITE_SR.chaves.usuarioNome);
-    localStorage.removeItem(CONFIG_SITE_SR.chaves.tipoUsuario);
-    localStorage.removeItem(CONFIG_SITE_SR.chaves.clienteLogado);
+    // Remove o indicador principal que informa se existe um usuário conectado.
+localStorage.removeItem(CONFIG_SITE_SR.chaves.usuarioLogado);
+    // Apaga o e-mail usado para identificar a conta da sessão atual.
+localStorage.removeItem(CONFIG_SITE_SR.chaves.usuarioAtual);
+    // Apaga o nome salvo para personalizar o menu do usuário.
+localStorage.removeItem(CONFIG_SITE_SR.chaves.usuarioNome);
+    // Remove o tipo de perfil associado à sessão encerrada.
+localStorage.removeItem(CONFIG_SITE_SR.chaves.tipoUsuario);
+    // Remove a cópia dos dados do cliente que estava marcada como conectada.
+localStorage.removeItem(CONFIG_SITE_SR.chaves.clienteLogado);
 
     exibirAvisoSite('Você saiu da sua conta.', '- Até logo! -', () => {
-        window.location.href = 'index.html';
+        // Depois que o aviso for fechado, direciona o visitante de volta à página inicial.
+// Após o aviso de sucesso, abre a página inicial já com a sessão registrada.
+window.location.href = 'index.html';
     });
 }
 
-// Gera a chave específica de cartões no localStorage vinculada ao e-mail do usuário atual
+// Cria uma chave de armazenamento própria para os cartões da conta atual.
 function obterChaveCartoesUsuario() {
-    const usuarioAtual = (localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || '').trim().toLowerCase();
-    return usuarioAtual ? `${CONFIG_SITE_SR.chaves.cartoesBase}_${usuarioAtual}` : CONFIG_SITE_SR.chaves.cartoesBase;
+    // Lê o e-mail da sessão, remove espaços e padroniza letras minúsculas.
+const usuarioAtual = (localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || '').trim().toLowerCase();
+    // Com e-mail, separa os cartões por cliente; sem e-mail, utiliza a chave-base configurada.
+return usuarioAtual ? `${CONFIG_SITE_SR.chaves.cartoesBase}_${usuarioAtual}` : CONFIG_SITE_SR.chaves.cartoesBase;
 }
 
-// Lê a lista de cartões salvos do usuário logado
+// Recupera os cartões vinculados ao usuário que está conectado.
 function lerCartoesUsuario() {
-    const email = (localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || '').trim();
-    const logado = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioLogado) === 'true';
-    if (!logado || !email) return [];
+    // Obtém o e-mail da conta ativa para confirmar que há uma identificação de usuário.
+const email = (localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || '').trim();
+    // Converte o valor salvo em uma verificação booleana de sessão ativa.
+const logado = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioLogado) === 'true';
+    // Sem sessão ou sem e-mail, devolve uma lista vazia em vez de mostrar cartões de outra conta.
+if (!logado || !email) return [];
 
-    const chave = obterChaveCartoesUsuario();
-    const dados = lerJsonSeguroSR(chave, []);
-    return Array.isArray(dados) ? dados : [];
+    // Calcula a chave individual onde os cartões deste cliente estão guardados.
+// Recupera a mesma chave individual utilizada na leitura dos cartões.
+const chave = obterChaveCartoesUsuario();
+    // Lê o conteúdo em JSON e usa uma lista vazia caso a chave não exista ou esteja inválida.
+const dados = lerJsonSeguroSR(chave, []);
+    // Garante que o retorno seja sempre uma lista, evitando erros nas funções que percorrem cartões.
+return Array.isArray(dados) ? dados : [];
 }
 
-// Salva a lista de cartões do usuário logado no localStorage
+// Salva a versão atualizada da lista de cartões do usuário.
 function salvarCartoesUsuario(lista) {
     const chave = obterChaveCartoesUsuario();
-    localStorage.setItem(chave, JSON.stringify(Array.isArray(lista) ? lista : []));
+    // Converte a lista em texto JSON e grava no navegador; se não for lista, grava uma lista vazia.
+localStorage.setItem(chave, JSON.stringify(Array.isArray(lista) ? lista : []));
 }
 
 // Inicialização global do DOM: controle de acesso à página de login, menu do usuário, máscara de CPF e tooltips
 window.addEventListener('DOMContentLoaded', () => {
-    const paginaAtual = window.location.pathname.split('/').pop().toLowerCase();
-    const estaLogado = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioLogado) === 'true';
+    // Descobre o nome do arquivo atual para aplicar regras específicas da página.
+const paginaAtual = window.location.pathname.split('/').pop().toLowerCase();
+    // Verifica se a sessão do usuário está marcada como ativa no armazenamento local.
+const estaLogado = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioLogado) === 'true';
 
-    // Impede que um usuário já logado acesse novamente a tela de login (cliente.html)
-    if (estaLogado && paginaAtual === 'cliente.html') {
+    // Evita que alguém já conectado permaneça na página de login como se fosse entrar novamente.
+if (estaLogado && paginaAtual === 'cliente.html') {
         exibirAvisoSite('Você já está logado em uma conta!', '- Conta Ativa -', () => {
             window.location.href = 'index.html';
         });
         return;
     }
 
-    const modalConteudo = document.querySelector('.modalCliente-conteudo');
-    const navUsuario = document.querySelector('.nav-usuario');
+    // Localiza o conteúdo interno do menu da conta.
+const modalConteudo = document.querySelector('.modalCliente-conteudo');
+    // Localiza a área de links que será adaptada conforme o estado de login.
+const navUsuario = document.querySelector('.nav-usuario');
 
     // Adapta o menu do usuário quando logado (saudação com primeiro nome, oculta login/cadastro e adiciona botão Sair)
     if (navUsuario && estaLogado) {
-        const nomeSalvo = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioNome) || 'Cliente';
-        const primeiroNome = nomeSalvo.split(' ')[0];
+        // Recupera o nome salvo ou utiliza Cliente como texto alternativo.
+const nomeSalvo = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioNome) || 'Cliente';
+        // Separa o nome pelos espaços e utiliza apenas a primeira parte para a saudação.
+const primeiroNome = nomeSalvo.split(' ')[0];
 
         if (modalConteudo) {
-            const tituloModal = modalConteudo.querySelector('h2');
+            // Busca o título dentro do menu para personalizar a saudação.
+const tituloModal = modalConteudo.querySelector('h2');
             if (tituloModal) {
-                tituloModal.textContent = `Olá, ${primeiroNome}!`;
+                // Atualiza o título do menu com o primeiro nome da pessoa conectada.
+tituloModal.textContent = `Olá, ${primeiroNome}!`;
             }
         }
 
-        const linkCadastro = navUsuario.querySelector('a[href="cadastro.html"]');
-        const linkLogin = navUsuario.querySelector('a[href="cliente.html"]');
-        if (linkCadastro) linkCadastro.style.display = 'none';
-        if (linkLogin) linkLogin.style.display = 'none';
+        // Localiza o atalho de cadastro para ocultá-lo quando o usuário já possui uma conta ativa.
+const linkCadastro = navUsuario.querySelector('a[href="cadastro.html"]');
+        // Localiza o atalho de login, que não é necessário enquanto a sessão está ativa.
+const linkLogin = navUsuario.querySelector('a[href="cliente.html"]');
+        // Esconde o link de cadastro para evitar oferecer uma nova conta durante a sessão.
+if (linkCadastro) linkCadastro.style.display = 'none';
+        // Esconde o link de login enquanto a pessoa já está autenticada.
+if (linkLogin) linkLogin.style.display = 'none';
 
-        if (!document.getElementById('link-sair-conta')) {
-            const linkSair = document.createElement('a');
-            linkSair.href = '#';
-            linkSair.id = 'link-sair-conta';
-            linkSair.textContent = 'Sair';
-            linkSair.addEventListener('click', (e) => {
-                e.preventDefault();
-                sairConta();
+        // Só cria o link Sair se ele ainda não estiver no menu, evitando duplicação.
+if (!document.getElementById('link-sair-conta')) {
+            // Cria dinamicamente um novo link para encerrar a sessão.
+const linkSair = document.createElement('a');
+            // Usa uma âncora neutra porque a ação será executada pelo JavaScript.
+linkSair.href = '#';
+            // Define um id único para reconhecer o link em futuras verificações.
+linkSair.id = 'link-sair-conta';
+            // Define o texto que será exibido ao usuário.
+linkSair.textContent = 'Sair';
+            // Registra o evento que será executado quando o usuário clicar em Sair.
+linkSair.addEventListener('click', (e) => {
+                // Impede que o navegador siga o href # e pule para o topo da página.
+e.preventDefault();
+                // Chama a função responsável por remover os dados da sessão.
+sairConta();
             });
-            navUsuario.appendChild(linkSair);
+            // Insere o link de saída dentro do menu do usuário.
+navUsuario.appendChild(linkSair);
         }
     }
 
-    // Aplica máscara automática de CPF (000.000.000-00) no campo #cpf
-    const inputCpf = document.getElementById('cpf');
+    // Localiza o campo de CPF para aplicar a máscara enquanto o usuário digita.
+const inputCpf = document.getElementById('cpf');
     if (inputCpf) {
-        inputCpf.addEventListener('input', (e) => {
-            let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+        // O evento input ocorre a cada alteração feita no campo.
+inputCpf.addEventListener('input', (e) => {
+            // Remove tudo que não for número e limita a entrada aos onze dígitos do CPF.
+let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+            // Insere o primeiro ponto depois dos três primeiros dígitos.
+// Insere o segundo ponto após o próximo grupo de três dígitos.
+v = v.replace(/(\d{3})(\d)/, '$1.$2');
             v = v.replace(/(\d{3})(\d)/, '$1.$2');
-            v = v.replace(/(\d{3})(\d)/, '$1.$2');
-            v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-            e.target.value = v;
+            // Insere o hífen antes dos dois dígitos verificadores finais.
+v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+            // Devolve ao campo o CPF já formatado para facilitar a leitura.
+e.target.value = v;
         });
     }
 
     // Fecha o modal do cliente ao clicar no fundo escuro (backdrop)
     const modalCliente = document.getElementById('modalCliente');
     if (modalCliente) {
-        modalCliente.addEventListener('click', (e) => {
-            if (e.target === modalCliente) fechaModalCliente();
+        // Observa cliques no fundo do menu para permitir o fechamento sem botão.
+modalCliente.addEventListener('click', (e) => {
+            // Fecha somente quando o alvo do clique é o fundo, não quando é o conteúdo interno.
+if (e.target === modalCliente) fechaModalCliente();
         });
     }
 
-    // Fecha o modal do cliente ao pressionar a tecla Escape
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && modalCliente && modalCliente.classList.contains('aberto')) {
+    // Registra um atalho de teclado para fechar o menu.
+document.addEventListener('keydown', (e) => {
+        // Verifica se a tecla pressionada foi Escape e se o menu está aberto.
+if (e.key === 'Escape' && modalCliente && modalCliente.classList.contains('aberto')) {
             fechaModalCliente();
         }
     });
 
-    // Converte atributos alt/aria-label/title em data-tooltip customizado nos links da navegação
-    document.querySelectorAll('.nav .link, .nav .botaoUsuario').forEach((el) => {
-        const img = el.querySelector('img');
-        const textoTooltip = el.getAttribute('data-tooltip') ||
+    // Percorre os atalhos de navegação para padronizar os textos usados como dicas/tooltip.
+document.querySelectorAll('.nav .link, .nav .botaoUsuario').forEach((el) => {
+        // Procura uma imagem dentro do link para aproveitar seu texto alternativo.
+const img = el.querySelector('img');
+        // Prioriza um tooltip existente; se não houver, tenta usar o alt da imagem ou outros rótulos.
+const textoTooltip = el.getAttribute('data-tooltip') ||
             (img && img.getAttribute('alt')) ||
             el.getAttribute('aria-label') ||
             el.getAttribute('title');
 
         if (textoTooltip) {
-            el.setAttribute('data-tooltip', textoTooltip);
-            el.removeAttribute('title');
+            // Define o texto da dica que será utilizado pelo estilo visual.
+el.setAttribute('data-tooltip', textoTooltip);
+            // Remove o title nativo para evitar que duas dicas apareçam ao mesmo tempo.
+el.removeAttribute('title');
         }
     });
 });
 
-// =========================================================
-// VALIDAÇÕES DE CPF, MAIORIDADE, LOGIN E CADASTRO
-// =========================================================
-
-// Valida um CPF brasileiro pelos dois dígitos verificadores (retorna true se for inválido)
+// Valida o CPF matematicamente usando os dois dígitos verificadores.
 function cpfInvalido(rawCpf) {
-    const cpf = String(rawCpf || '').replace(/\D/g, '');
-    if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return true;
+    // Transforma a entrada em texto e remove pontos, hífen e demais caracteres não numéricos.
+const cpf = String(rawCpf || '').replace(/\D/g, '');
+    // Rejeita CPFs com quantidade incorreta de dígitos ou compostos pelo mesmo número repetido.
+if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return true;
 
-    let soma = 0;
-    for (let i = 0; i < 9; i++) {
-        soma += parseInt(cpf.charAt(i), 10) * (10 - i);
+    // Acumulador utilizado para calcular o primeiro dígito verificador.
+let // Zera o acumulador antes de calcular o segundo dígito verificador.
+soma = 0;
+    // Percorre os nove primeiros números do CPF para aplicar os pesos do cálculo.
+for (let i = 0; i < 9; i++) {
+        // Converte o caractere em número, multiplica pelo peso e soma ao total.
+soma += parseInt(cpf.charAt(i), 10) * (10 - i);
     }
-    let resto = 11 - (soma % 11);
-    const digito1 = (resto === 10 || resto === 11) ? 0 : resto;
-    if (digito1 !== parseInt(cpf.charAt(9), 10)) return true;
+    // Calcula o resto da divisão por onze e transforma no candidato a dígito verificador.
+let resto = 11 - (soma % 11);
+    // Quando o resultado é dez ou onze, o dígito calculado passa a ser zero.
+const digito1 = (resto === 10 || resto === 11) ? 0 : resto;
+    // Compara o primeiro dígito calculado com o primeiro dígito informado no CPF.
+if (digito1 !== parseInt(cpf.charAt(9), 10)) return true;
 
     soma = 0;
-    for (let j = 0; j < 10; j++) {
-        soma += parseInt(cpf.charAt(j), 10) * (11 - j);
+    // Percorre agora os dez primeiros dígitos, incluindo o primeiro verificador.
+for (let j = 0; j < 10; j++) {
+        // Aplica a sequência de pesos correspondente ao cálculo do segundo dígito.
+soma += parseInt(cpf.charAt(j), 10) * (11 - j);
     }
     resto = 11 - (soma % 11);
-    const digito2 = (resto === 10 || resto === 11) ? 0 : resto;
-    if (digito2 !== parseInt(cpf.charAt(10), 10)) return true;
+    // Converte os resultados dez e onze em zero, seguindo a regra de validação.
+const digito2 = (resto === 10 || resto === 11) ? 0 : resto;
+    // Compara o segundo dígito calculado com o último número informado.
+if (digito2 !== parseInt(cpf.charAt(10), 10)) return true;
 
     return false;
 }
 
-// Verifica se o usuário tem pelo menos 18 anos com base em campo de data de nascimento ou checkbox de menor (RN05)
+// Verifica a regra de idade quando o formulário possui campo de nascimento ou indicação de menoridade.
 function verificarMaioridadeCadastro(f) {
     if (!f) return { ok: true };
 
-    const campoNasc = f.querySelector('input[type="date"], input[name*="nasc"], input[id*="nasc"]');
+    // Procura um campo de data ou cujo nome/id contenha nasc, permitindo reutilizar a função em formulários diferentes.
+const campoNasc = f.querySelector('input[type="date"], input[name*="nasc"], input[id*="nasc"]');
     if (campoNasc && campoNasc.value) {
-        const dataNasc = new Date(`${campoNasc.value}T00:00:00`);
-        if (!Number.isNaN(dataNasc.getTime())) {
+        // Converte a data preenchida em um objeto Date para calcular a idade.
+const dataNasc = new Date(`${campoNasc.value}T00:00:00`);
+        // Só continua o cálculo se a data puder ser interpretada pelo JavaScript.
+if (!Number.isNaN(dataNasc.getTime())) {
             const hoje = new Date();
-            let idade = hoje.getFullYear() - dataNasc.getFullYear();
-            const m = hoje.getMonth() - dataNasc.getMonth();
-            if (m < 0 || (m === 0 && hoje.getDate() < dataNasc.getDate())) {
-                idade--;
+            // Calcula inicialmente a diferença entre os anos atual e de nascimento.
+let idade = hoje.getFullYear() - dataNasc.getFullYear();
+            // Verifica a diferença entre os meses para saber se o aniversário já ocorreu neste ano.
+const m = hoje.getMonth() - dataNasc.getMonth();
+            // Se o aniversário ainda não chegou, subtrai um ano da idade calculada.
+if (m < 0 || (m === 0 && hoje.getDate() < dataNasc.getDate())) {
+                // Corrige a idade para baixo porque o aniversário ainda não aconteceu.
+idade--;
             }
-            if (idade < 18) {
+            // Aplica a regra do projeto que restringe o cadastro a maiores de idade.
+if (idade < 18) {
                 return { ok: false, motivo: 'Cadastro restrito a maiores de 18 anos (RN05).' };
             }
         }
     }
 
-    const campoMenor = f.querySelector('input[name*="menor"], input[id*="menor"]');
-    if (campoMenor && campoMenor.checked) {
+    // Também procura uma opção explícita de menoridade, caso o formulário possua esse campo.
+const campoMenor = f.querySelector('input[name*="menor"], input[id*="menor"]');
+    // Se a opção de menor estiver marcada, a validação retorna uma restrição.
+if (campoMenor && campoMenor.checked) {
         return { ok: false, motivo: 'Cadastro restrito a maiores de 18 anos (RN05).' };
     }
 
     return { ok: true };
 }
 
-// Armazena temporariamente o usuário encontrado na validação de login antes da confirmação no modal
+// Guarda temporariamente o registro encontrado durante o login para utilizá-lo na confirmação.
 var usuarioEncontradoLogin = null;
 
-// Valida o formulário de login verificando formato de e-mail, senha e existência na base local ou clientes.json
+// LOGIN: executa a validação das credenciais e procura o cadastro correspondente antes de criar a sessão.
 async function validaLogin() {
-    const f = document.frmlogin;
-    if (!f) return false;
+    // Acessa o formulário pelo atributo name frmlogin definido no HTML.
+// Recupera o formulário de login para ler os campos preenchidos.
+// Acessa o formulário para obter novamente o e-mail informado.
+const f = document.frmlogin;
+    // Sem o formulário na página, encerra a função com segurança.
+// Sem formulário, encerra a função sem tentar acessar campos inexistentes.
+if (!f) return false;
 
-    const email = f.txtemail.value.trim().toLowerCase();
-    const senha = f.txtsenha.value;
+    // Lê o e-mail, remove espaços externos e padroniza em letras minúsculas.
+const email = f.txtemail.value.trim().toLowerCase();
+    // Lê a senha digitada; não altera os caracteres informados.
+// Recupera a senha escolhida para a nova conta.
+const senha = f.txtsenha.value;
 
-    const expRegemail = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
-    if (!expRegemail.test(email)) {
+    // Expressão regular usada para verificar se o e-mail tem uma estrutura básica válida.
+// Define o padrão básico aceito para o endereço eletrônico.
+const expRegemail = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
+    // Se o e-mail não corresponder ao formato esperado, mostra um aviso e interrompe o login.
+if (!expRegemail.test(email)) {
         exibirAvisoSite('Preencha o Campo Email ou formato inválido!', '- Login -', () => {
-            f.txtemail.focus();
+            // Devolve o cursor ao campo de e-mail para facilitar a correção.
+f.txtemail.focus();
         });
         return false;
     }
 
-    if (senha.trim() === '') {
+    // Impede a tentativa de login quando a senha está vazia ou contém somente espaços.
+if (senha.trim() === '') {
         exibirAvisoSite('Preencha o Campo Senha corretamente!', '- Login -', () => {
-            f.txtsenha.focus();
+            // Coloca o foco novamente no campo de senha.
+f.txtsenha.focus();
         });
         return false;
     }
 
-    const usuariosLocais = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.usuarios, []);
-    let clientesJSON = [];
+    // Lê os usuários cadastrados no navegador; o segundo argumento define uma lista vazia como alternativa.
+// Recupera os clientes já cadastrados no navegador.
+// Recupera os registros existentes para acrescentar o novo usuário sem apagar os anteriores.
+const usuariosLocais = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.usuarios, []);
+    // Prepara uma lista para receber os registros iniciais do arquivo clientes.json.
+let clientesJSON = [];
     try {
-        const respClientes = await fetch('clientes.json');
-        if (respClientes.ok) clientesJSON = await respClientes.json();
+        // Tenta consultar o arquivo JSON que contém os cadastros iniciais de demonstração.
+const respClientes = await fetch('clientes.json');
+        // Se a resposta foi bem-sucedida, converte o conteúdo do arquivo em uma lista JavaScript.
+if (respClientes.ok) clientesJSON = await respClientes.json();
     } catch {}
 
-    const todosClientes = (Array.isArray(usuariosLocais) ? usuariosLocais : [])
-        .concat(Array.isArray(clientesJSON) ? clientesJSON : []);
+    // Garante que os dados locais sejam uma lista antes de combinar as duas fontes de cadastro.
+const todosClientes = (Array.isArray(usuariosLocais) ? usuariosLocais : [])
+        // Junta os cadastros feitos no navegador com os registros iniciais do JSON.
+.concat(Array.isArray(clientesJSON) ? clientesJSON : []);
 
-    usuarioEncontradoLogin = todosClientes.find((u) =>
+    // Procura o primeiro registro cujo e-mail e senha correspondam aos valores digitados.
+usuarioEncontradoLogin = todosClientes.find((u) =>
         u.email && u.email.trim().toLowerCase() === email && u.senha === senha
     );
 
-    if (!usuarioEncontradoLogin) {
+    // Se nenhum registro corresponder, informa que as credenciais não foram reconhecidas.
+if (!usuarioEncontradoLogin) {
         exibirAvisoSite('E-mail ou senha incorretos! Verifique seus dados ou cadastre-se.', '- Credenciais Inválidas -');
         return false;
     }
 
-    abreModalLogin();
+    // Quando os dados são encontrados, abre a etapa de conferência antes de confirmar a entrada.
+abreModalLogin();
     return false;
 }
 
 // Injeta atalhos administrativos (Gerenciar Estoque e Cadastrar Novo Admin) no menu caso o usuário logado seja admin
 document.addEventListener('DOMContentLoaded', () => {
-    const navUsuario = document.querySelector('#modalCliente .nav-usuario');
-    const usuarioLogado = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioLogado) === 'true';
-    const tipoUsuario = localStorage.getItem(CONFIG_SITE_SR.chaves.tipoUsuario);
+    // Busca o menu da conta para adicionar atalhos específicos do administrador.
+const navUsuario = document.querySelector('#modalCliente .nav-usuario');
+    // Verifica se existe uma sessão ativa no navegador.
+const usuarioLogado = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioLogado) === 'true';
+    // Recupera o tipo de perfil salvo para distinguir administrador de cliente.
+const tipoUsuario = localStorage.getItem(CONFIG_SITE_SR.chaves.tipoUsuario);
 
-    if (navUsuario && usuarioLogado && tipoUsuario === 'admin') {
-        if (!navUsuario.querySelector('a[href="estoque.html"]')) {
-            const linkEstoque = document.createElement('a');
-            linkEstoque.href = 'estoque.html';
-            linkEstoque.textContent = '📦 Gerenciar Estoque';
-            navUsuario.prepend(linkEstoque);
+    // Só mostra os atalhos administrativos se o menu existir e a sessão pertencer a um administrador.
+if (navUsuario && usuarioLogado && tipoUsuario === 'admin') {
+        // Evita adicionar o link de estoque mais de uma vez.
+if (!navUsuario.querySelector('a[href="estoque.html"]')) {
+            // Cria o elemento de link para abrir a página de gerenciamento de estoque.
+const linkEstoque = document.createElement('a');
+            // Define o destino do link recém-criado.
+linkEstoque.href = 'estoque.html';
+            // Define o texto que será mostrado no menu.
+linkEstoque.textContent = '📦 Gerenciar Estoque';
+            // Coloca o atalho no início da navegação do usuário.
+navUsuario.prepend(linkEstoque);
         }
 
-        if (!navUsuario.querySelector('a[href="cadastroAdmin.html"]')) {
+        // Confere se o atalho de cadastrar administrador já existe.
+if (!navUsuario.querySelector('a[href="cadastroAdmin.html"]')) {
             const linkNovoAdmin = document.createElement('a');
             linkNovoAdmin.href = 'cadastroAdmin.html';
             linkNovoAdmin.textContent = '🛡️ Cadastrar Novo Admin';
@@ -971,107 +1088,149 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
-// Abre o modal de revisão/confirmação dos dados de login
+// Monta o resumo das credenciais e abre o modal de revisão do login.
 function abreModalLogin() {
     const f = document.frmlogin;
-    if (!f) return;
+    // Interrompe se a página não tiver o formulário esperado.
+// Interrompe se o formulário não estiver disponível.
+if (!f) return;
     const dados = [
-        ['Email', f.txtemail.value.trim()],
-        ['Senha', '•'.repeat(f.txtsenha.value.length)]
+        // Inclui o e-mail no resumo, retirando espaços excedentes.
+// Inclui o e-mail informado para que possa ser revisado.
+['Email', f.txtemail.value.trim()],
+        // Representa a senha com pontos, preservando apenas a quantidade de caracteres.
+['Senha', '•'.repeat(f.txtsenha.value.length)]
     ];
-    renderizarListaModal('listaDadosLogin', dados);
-    const modal = document.getElementById('modalDadosLogin');
+    // Envia os itens para a função genérica que monta a lista dentro do modal.
+renderizarListaModal('listaDadosLogin', dados);
+    // Localiza a janela de conferência de login.
+// Busca o modal pelo id declarado no HTML.
+const modal = document.getElementById('modalDadosLogin');
     if (modal) modal.classList.add('aberto');
 }
 
-// Preenche uma lista HTML (<ul>/<ol>) dentro de um modal com pares [rótulo, valor] escapados com segurança
+// Função reutilizável que cria itens de lista a partir de pares de rótulo e valor.
 function renderizarListaModal(idElemento, dados) {
-    const elemento = document.getElementById(idElemento);
-    if (!elemento) return;
-    elemento.innerHTML = '';
-    dados.forEach((item) => {
-        const li = document.createElement('li');
-        li.innerHTML = `<strong>${escaparTextoSiteSR(item[0])}:</strong> ${escaparTextoSiteSR(item[1])}`;
-        elemento.appendChild(li);
+    // Localiza a lista de destino pelo id recebido como parâmetro.
+const elemento = document.getElementById(idElemento);
+    // Não tenta inserir conteúdo se a lista não existir na página.
+if (!elemento) return;
+    // Limpa o conteúdo anterior para não duplicar informações ao abrir o modal novamente.
+elemento.innerHTML = '';
+    // Percorre cada par de dados para criar um item visual.
+dados.forEach((item) => {
+        // Cria um novo item de lista no HTML.
+const li = document.createElement('li');
+        // Insere rótulo e valor após escapar o texto para evitar interpretar caracteres como HTML.
+li.innerHTML = `<strong>${escaparTextoSiteSR(item[0])}:</strong> ${escaparTextoSiteSR(item[1])}`;
+        // Adiciona o item recém-criado à lista visível no modal.
+elemento.appendChild(li);
     });
 }
 
-// Fecha o modal de confirmação de login
+// Fecha a janela de conferência do login sem criar uma sessão.
 function fechaModalLogin() {
     const modal = document.getElementById('modalDadosLogin');
     if (modal) modal.classList.remove('aberto');
 }
 
-// Efetiva o login salvando os dados da sessão no localStorage e redirecionando para a página inicial
+// CONFIRMA LOGIN: grava os dados da conta ativa no localStorage e direciona o cliente para a loja.
 function confirmaLogin() {
     const f = document.frmlogin;
-    const email = f ? f.txtemail.value.trim().toLowerCase() : ((usuarioEncontradoLogin && usuarioEncontradoLogin.email) || '');
-    const nomeUsuario = (usuarioEncontradoLogin && usuarioEncontradoLogin.nome) ? usuarioEncontradoLogin.nome : email.split('@')[0];
+    // Prioriza o e-mail atual do formulário; se o formulário não estiver disponível, utiliza o registro localizado.
+const email = f ? f.txtemail.value.trim().toLowerCase() : ((usuarioEncontradoLogin && usuarioEncontradoLogin.email) || '');
+    // Usa o nome completo salvo no cadastro; se não houver, cria uma identificação a partir do e-mail.
+const nomeUsuario = (usuarioEncontradoLogin && usuarioEncontradoLogin.nome) ? usuarioEncontradoLogin.nome : email.split('@')[0];
 
-    localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioLogado, 'true');
-    localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioAtual, email);
-    localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioNome, nomeUsuario);
-    window.dispatchEvent(new CustomEvent('sr:usuario-atualizado'));
-    localStorage.setItem(CONFIG_SITE_SR.chaves.tipoUsuario, 'cliente');
-    localStorage.setItem(CONFIG_SITE_SR.chaves.clienteLogado, JSON.stringify({
+    // Marca a sessão como autenticada para que outras páginas reconheçam o login.
+// Já inicia a sessão porque o visitante acabou de criar a própria conta.
+localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioLogado, 'true');
+    // Salva o e-mail que identifica a conta atualmente conectada.
+localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioAtual, email);
+    // Salva o nome para personalizar o menu do usuário.
+localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioNome, nomeUsuario);
+    // Dispara um evento personalizado para avisar outros componentes de que o usuário mudou.
+window.dispatchEvent(new CustomEvent('sr:usuario-atualizado'));
+    // Identifica a sessão como perfil de cliente.
+// Define o tipo de sessão como cliente, não administrador.
+localStorage.setItem(CONFIG_SITE_SR.chaves.tipoUsuario, 'cliente');
+    // Salva um objeto com os dados básicos do cliente em formato JSON.
+localStorage.setItem(CONFIG_SITE_SR.chaves.clienteLogado, JSON.stringify({
         nome: nomeUsuario,
         email,
         cpf: (usuarioEncontradoLogin && usuarioEncontradoLogin.cpf) || '',
         tipo: 'cliente'
     }));
 
-    fechaModalLogin();
-    if (f) f.reset();
+    // Fecha a janela de conferência depois da confirmação.
+fechaModalLogin();
+    // Limpa os campos de login após registrar a sessão.
+if (f) f.reset();
 
     exibirAvisoSite('Login realizado com sucesso!', '- Bem-vindo -', () => {
         window.location.href = 'index.html';
     });
 }
 
-// Reseta o indicador visual de força da senha no formulário de cadastro
+// Reinicia o medidor visual de força da senha quando o formulário é limpo.
 function verificaMotivo() {
-    const barraFill = document.querySelector('.forca-senha-barra-fill');
-    const barraTexto = document.querySelector('.forca-senha-texto');
-    if (barraFill) barraFill.style.width = '0%';
+    // Localiza a parte preenchida da barra que representa a força da senha.
+const barraFill = document.querySelector('.forca-senha-barra-fill');
+    // Localiza o texto que descreve o nível de força da senha.
+const barraTexto = document.querySelector('.forca-senha-texto');
+    // Zera visualmente a barra de progresso.
+if (barraFill) barraFill.style.width = '0%';
     if (barraTexto) {
         barraTexto.style.color = '#888';
-        barraTexto.textContent = 'Força da senha';
+        // Restaura a mensagem inicial do medidor.
+barraTexto.textContent = 'Força da senha';
     }
 }
 
-// Valida todos os campos do formulário de cadastro (nome completo, e-mail, CPF, maioridade, senha forte e duplicidade)
+// CADASTRO: verifica os dados preenchidos e impede que informações inválidas ou repetidas avancem.
 async function validaCadastro() {
-    const f = document.frmcadastro;
+    // Localiza o formulário de cadastro pelo nome declarado no HTML.
+// Acessa os campos do formulário que foi revisado.
+const f = document.frmcadastro;
     if (!f) return false;
 
-    const nome = f.txtnome.value;
-    const expRegnome = /^[A-ZÀ-Ú][a-zà-ú]+(\s+[A-ZÀ-Ú][a-zà-ú]+)+$/i;
-    if (!expRegnome.test(nome.trim())) {
+    // Lê o nome digitado pelo visitante.
+const nome = f.txtnome.value;
+    // Expressão regular que verifica nome e sobrenome, com inicial maiúscula e letras acentuadas permitidas.
+const expRegnome = /^[A-ZÀ-Ú][a-zà-ú]+(\s+[A-ZÀ-Ú][a-zà-ú]+)+$/i;
+    // Se o nome não tiver o formato esperado, apresenta aviso e impede o avanço.
+if (!expRegnome.test(nome.trim())) {
         exibirAvisoSite('Preencha o Campo Nome completo (nome e sobrenome)!', '- Cadastro -', () => {
             f.txtnome.focus();
         });
         return false;
     }
 
-    const email = f.txtemail.value;
+    // Lê o endereço de e-mail informado no cadastro.
+const email = f.txtemail.value;
     const expRegemail = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
-    if (!expRegemail.test(email.trim())) {
+    // Confere o formato do e-mail antes de consultar os cadastros existentes.
+if (!expRegemail.test(email.trim())) {
         exibirAvisoSite('Preencha o Campo Email ou formato inválido!', '- Cadastro -', () => {
             f.txtemail.focus();
         });
         return false;
     }
 
-    const cpf = f.txtcpf.value.trim();
-    if (cpf === '' || cpfInvalido(cpf)) {
+    // Recupera o CPF digitado e remove espaços extras.
+const cpf = f.txtcpf.value.trim();
+    // Rejeita o campo vazio ou um CPF que não passe pela validação dos dígitos verificadores.
+if (cpf === '' || cpfInvalido(cpf)) {
         exibirAvisoSite('CPF inválido! Verifique os números digitados.', '- Cadastro -', () => {
             f.txtcpf.focus();
         });
         return false;
     }
 
-    const checagemIdade = verificarMaioridadeCadastro(f);
-    if (!checagemIdade.ok) {
+    // Chama a verificação complementar da regra de idade.
+const checagemIdade = verificarMaioridadeCadastro(f);
+    // Se a verificação de idade falhar, mostra o motivo e encerra o cadastro.
+if (!checagemIdade.ok) {
         exibirAvisoSite(checagemIdade.motivo, '- Restrição de Idade (18+) -', () => {
             f.txtcpf.focus();
         });
@@ -1079,8 +1238,10 @@ async function validaCadastro() {
     }
 
     const senha = f.txtsenha.value;
-    const expRegsenha = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
-    if (senha.trim() === '' || !expRegsenha.test(senha)) {
+    // Exige pelo menos oito caracteres, uma letra e um número.
+const expRegsenha = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+    // Impede senha vazia ou que não atenda aos critérios mínimos definidos no projeto.
+if (senha.trim() === '' || !expRegsenha.test(senha)) {
         exibirAvisoSite('Preencha o Campo Senha corretamente! Ela deve ter no mínimo 8 caracteres, contendo letras e números.', '- Cadastro -', () => {
             f.txtsenha.focus();
         });
@@ -1090,89 +1251,120 @@ async function validaCadastro() {
     // Evita duplicidade também com os cadastros iniciais do clientes.json.
     // O projeto continua 100% front-end: o JSON é apenas a base inicial de demonstração.
     const usuariosLocais = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.usuarios, []);
-    const listaUsuarios = Array.isArray(usuariosLocais) ? usuariosLocais : [];
-    let clientesIniciais = [];
+    // Garante que os registros locais estejam em formato de lista.
+// Garante que a estrutura a ser atualizada seja uma lista.
+const listaUsuarios = Array.isArray(usuariosLocais) ? usuariosLocais : [];
+    // Prepara uma lista separada para os usuários fornecidos inicialmente no arquivo JSON.
+let clientesIniciais = [];
     try {
-        const respostaClientes = await fetch('clientes.json');
-        if (respostaClientes.ok) {
-            const dadosClientes = await respostaClientes.json();
-            if (Array.isArray(dadosClientes)) clientesIniciais = dadosClientes;
+        // Tenta carregar os cadastros iniciais para impedir duplicidade entre o JSON e os novos registros.
+const respostaClientes = await fetch('clientes.json');
+        // Só processa o conteúdo quando a resposta do arquivo foi bem-sucedida.
+if (respostaClientes.ok) {
+            // Converte a resposta em dados JavaScript.
+const dadosClientes = await respostaClientes.json();
+            // Aceita o conteúdo apenas se ele tiver estrutura de lista.
+if (Array.isArray(dadosClientes)) clientesIniciais = dadosClientes;
         }
     } catch (erro) {
-        console.warn('Não foi possível consultar clientes.json durante o cadastro.', erro);
+        // Registra no console a falha de leitura sem interromper a navegação do usuário.
+console.warn('Não foi possível consultar clientes.json durante o cadastro.', erro);
     }
 
-    const emailNormalizado = novoEmail => String(novoEmail || '').trim().toLowerCase();
-    const cpfNormalizado = novoCpf => String(novoCpf || '').replace(/\D/g, '');
-    const duplicadoLocal = listaUsuarios.some(u =>
+    // Padroniza e-mails para comparar sem diferenças de espaços ou letras maiúsculas.
+const emailNormalizado = novoEmail => String(novoEmail || '').trim().toLowerCase();
+    // Padroniza CPFs removendo pontuação para comparar apenas os números.
+const cpfNormalizado = novoCpf => String(novoCpf || '').replace(/\D/g, '');
+    // Percorre os cadastros locais e verifica se já existe e-mail ou CPF igual.
+const duplicadoLocal = listaUsuarios.some(u =>
         emailNormalizado(u.email) === emailNormalizado(email) ||
         (cpfNormalizado(u.cpf) && cpfNormalizado(u.cpf) === cpfNormalizado(cpf))
     );
-    const duplicadoInicial = clientesIniciais.some(u =>
+    // Faz a mesma verificação na lista inicial que veio do arquivo JSON.
+const duplicadoInicial = clientesIniciais.some(u =>
         emailNormalizado(u.email) === emailNormalizado(email) ||
         (cpfNormalizado(u.cpf) && cpfNormalizado(u.cpf) === cpfNormalizado(cpf))
     );
 
-    if (duplicadoLocal || duplicadoInicial) {
+    // Se qualquer uma das duas fontes tiver um registro repetido, bloqueia a criação da conta.
+if (duplicadoLocal || duplicadoInicial) {
         exibirAvisoSite('Este e-mail ou CPF já está cadastrado! Tente entrar com sua conta.', '- Cadastro Duplicado -');
         return false;
     }
 
-    abreModalCadastro();
+    // Quando as verificações passam, mostra a tela de revisão antes de gravar os dados.
+abreModalCadastro();
     return false;
 }
 
-// Abre o modal de conferência dos dados preenchidos no cadastro
+// Prepara o resumo dos dados do novo cliente e abre o modal de conferência.
 function abreModalCadastro() {
     const f = document.frmcadastro;
     if (!f) return;
     const dados = [
-        ['Nome Completo', f.txtnome.value.trim()],
+        // Inclui o nome completo no resumo apresentado ao usuário.
+['Nome Completo', f.txtnome.value.trim()],
         ['Email', f.txtemail.value.trim()],
-        ['Senha', '•'.repeat(f.txtsenha.value.length)],
-        ['CPF', f.txtcpf.value.trim()]
+        // Oculta a senha com pontos, sem exibir o conteúdo real no resumo.
+['Senha', '•'.repeat(f.txtsenha.value.length)],
+        // Inclui o CPF formatado para conferência.
+['CPF', f.txtcpf.value.trim()]
     ];
-    renderizarListaModal('listaDadosCadastro', dados);
-    const modal = document.getElementById('modalDadosCadastro');
+    // Reutiliza a função genérica para montar os itens do modal de cadastro.
+renderizarListaModal('listaDadosCadastro', dados);
+    // Localiza a janela de revisão dos dados de cadastro.
+// Obtém a janela pelo id definido no HTML.
+const modal = document.getElementById('modalDadosCadastro');
     if (modal) modal.classList.add('aberto');
 }
 
-// Fecha o modal de conferência de cadastro
+// Fecha a revisão para permitir que o usuário volte e corrija algum campo.
 function fechaModalCadastro() {
     const modal = document.getElementById('modalDadosCadastro');
     if (modal) modal.classList.remove('aberto');
 }
 
-// Confirma o cadastro, persiste o novo usuário no localStorage, realiza login automático e redireciona para a home
+// CONFIRMA CADASTRO: cria o objeto do usuário, grava a lista e inicia a sessão da nova conta.
 function confirmaCadastro() {
     const f = document.frmcadastro;
     if (!f) return;
 
-    const novoUsuario = {
-        nome: f.txtnome.value.trim(),
-        email: f.txtemail.value.trim().toLowerCase(),
-        cpf: f.txtcpf.value.trim(),
-        senha: f.txtsenha.value
+    // Agrupa os dados do novo cliente em um objeto com propriedades nome, e-mail, CPF e senha.
+const novoUsuario = {
+        // Armazena o nome sem espaços excedentes.
+nome: f.txtnome.value.trim(),
+        // Armazena o e-mail padronizado em letras minúsculas.
+email: f.txtemail.value.trim().toLowerCase(),
+        // Armazena o CPF digitado.
+cpf: f.txtcpf.value.trim(),
+        // Armazena a senha escolhida para permitir a autenticação posterior.
+senha: f.txtsenha.value
     };
 
     const usuariosLocais = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.usuarios, []);
     const listaUsuarios = Array.isArray(usuariosLocais) ? usuariosLocais : [];
 
-    const jaExiste = listaUsuarios.some((u) =>
+    // Confere novamente se o e-mail ou CPF já foi gravado, evitando duplicidade na confirmação.
+const jaExiste = listaUsuarios.some((u) =>
         (u.email && u.email.toLowerCase() === novoUsuario.email) || (u.cpf && u.cpf === novoUsuario.cpf)
     );
 
-    if (jaExiste) {
+    // Se o cadastro já existir, fecha a revisão e informa o problema.
+if (jaExiste) {
         fechaModalCadastro();
         exibirAvisoSite('Este e-mail ou CPF já está cadastrado!', '- Cadastro Duplicado -');
         return;
     }
 
-    listaUsuarios.push(novoUsuario);
-    localStorage.setItem(CONFIG_SITE_SR.chaves.usuarios, JSON.stringify(listaUsuarios));
+    // Adiciona o objeto do novo cliente ao final da lista de usuários.
+listaUsuarios.push(novoUsuario);
+    // Converte toda a lista para JSON e salva no navegador para manter os cadastros entre acessos.
+localStorage.setItem(CONFIG_SITE_SR.chaves.usuarios, JSON.stringify(listaUsuarios));
     localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioLogado, 'true');
-    localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioAtual, novoUsuario.email);
-    localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioNome, novoUsuario.nome);
+    // Guarda o e-mail que identifica a conta recém-criada.
+localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioAtual, novoUsuario.email);
+    // Guarda o nome para personalizar o menu e outras áreas do site.
+localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioNome, novoUsuario.nome);
     localStorage.setItem(CONFIG_SITE_SR.chaves.tipoUsuario, 'cliente');
     localStorage.setItem(CONFIG_SITE_SR.chaves.clienteLogado, JSON.stringify({
         nome: novoUsuario.nome,
@@ -2009,7 +2201,7 @@ if (inputCvv) {
     });
 }
 
-// Valida se a data de validade está no formato MM/AA, com mês válido e não vencida
+// Valida o campo de validade do cartão, conferindo formato e se a data ainda está dentro do prazo.
 function validarValidadeCartao(validade) {
     if (!/^\d{2}\/\d{2}$/.test(validade)) return false;
 
@@ -2029,9 +2221,10 @@ function validarValidadeCartao(validade) {
     return true;
 }
 
-// Renderiza a lista de cartões salvos do usuário logado na tela de gerenciamento
+// Atualiza a área visual de cartões usando somente os registros da conta conectada.
 function renderizarCartoesSalvos() {
-    const container = document.getElementById('listaCartoesSalvos');
+    // Localiza o contêiner HTML onde os cartões serão desenhados.
+const container = document.getElementById('listaCartoesSalvos');
     if (!container) return;
 
     const estaLogado = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioLogado) === 'true' &&
@@ -2041,15 +2234,18 @@ function renderizarCartoesSalvos() {
         return;
     }
 
-    const cartoes = lerCartoesUsuario();
+    // Carrega os cartões associados à conta conectada para montar a visualização.
+const cartoes = lerCartoesUsuario();
 
     if (cartoes.length === 0) {
         container.innerHTML = '<p style="color: #aaa; font-size: 18px;">Nenhum cartão cadastrado ainda.</p>';
         return;
     }
 
-    container.innerHTML = '';
-    cartoes.forEach((cartao, index) => {
+    // Limpa os cartões exibidos anteriormente para desenhar a lista atual sem duplicações.
+container.innerHTML = '';
+    // Percorre a lista e cria um cartão visual para cada registro salvo.
+cartoes.forEach((cartao, index) => {
         const tipo = index === 0 ? 'Cartão Principal' : 'Cartão Secundário';
         const botaoPrincipal = index === 1
             ? `<button type="button" class="btn-secundario-cartao" onclick="definirCartaoPrincipal(${index})">Tornar Principal</button>`
@@ -2071,17 +2267,18 @@ function renderizarCartoesSalvos() {
     });
 }
 
-// Remove um cartão salvo após confirmação do usuário
+// Função global chamada pelos botões de remoção criados junto de cada cartão exibido.
 window.removerCartao = function (index) {
     exibirConfirmacaoSite('Deseja realmente remover este cartão?', () => {
         const cartoes = lerCartoesUsuario();
         cartoes.splice(index, 1);
         salvarCartoesUsuario(cartoes);
-        renderizarCartoesSalvos();
+        // Atualiza a interface para refletir a lista modificada.
+renderizarCartoesSalvos();
     }, '- Remover Cartão -');
 };
 
-// Promove o cartão secundário (índice 1) para cartão principal (índice 0)
+// Função global que marca o cartão escolhido como principal dentro da lista do cliente.
 window.definirCartaoPrincipal = function (index) {
     const cartoes = lerCartoesUsuario();
     if (index === 1 && cartoes.length === 2) {

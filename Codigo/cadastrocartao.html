@@ -1,14 +1,21 @@
+<!-- Documento HTML5 da tela de cadastro de cartão. -->
 <!DOCTYPE html>
+<!-- Informa que os textos da interface estão em português brasileiro. -->
 <html lang="pt-br">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Configura a codificação de caracteres para preservar acentos e símbolos. -->
+<meta charset="UTF-8">
+    <!-- Garante que a página se adapte a diferentes tamanhos de tela. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="Keywords" content="Loja geek, figures, Shadow Realm Store">
     <meta name="author" content="Shadow Realm">
-    <title>Shadow Realm Store - Cadastro de Cartão</title>
-    <link rel="stylesheet" href="site.css">
-    <script src="site.js" defer></script>
+    <!-- Título apresentado na aba do navegador. -->
+<title>Shadow Realm Store - Cadastro de Cartão</title>
+    <!-- Estilos gerais do site, incluindo cabeçalho, formulários e cartões. -->
+<link rel="stylesheet" href="site.css">
+    <!-- Carrega as funções compartilhadas de sessão e gerenciamento dos cartões. defer espera o HTML ser interpretado. -->
+<script src="site.js" defer></script>
     <script src="admin.js" defer></script>
     <link rel="stylesheet" href="melhorias.css">
     <script src="modais-globais.js"></script>
@@ -46,66 +53,103 @@
         </div>
     </div>
 
-    <main>
-        <h2 style="margin: 20px;">Explore este mundo geek apenas se cadastrando!</h2>
-        <p id="statusLimiteCartoes" style="margin: 0 20px 15px 20px; color: #ffca28; font-size: 15px; font-weight: bold;"></p>
-        <p style="margin: 0 20px 15px; color: #ffca28; font-size: 13px;" role="note">
+    <!-- Área principal do documento, contendo instruções, formulário e cartões já cadastrados. -->
+<main>
+        <!-- Mensagem de apresentação da área de cartões. -->
+<h2 style="margin: 20px;">Explore este mundo geek apenas se cadastrando!</h2>
+        <!-- Campo dinâmico onde o JavaScript informa quantos cartões ainda podem ser cadastrados. -->
+<p id="statusLimiteCartoes" style="margin: 0 20px 15px 20px; color: #ffca28; font-size: 15px; font-weight: bold;"></p>
+        <!-- Indica que o parágrafo é uma observação importante sobre o caráter demonstrativo do projeto. -->
+<p style="margin: 0 20px 15px; color: #ffca28; font-size: 13px;" 
+role="note">
             Projeto demonstrativo: use somente dados fictícios. Nenhum pagamento real é processado; o site guarda apenas os 4 últimos dígitos do cartão e nunca salva o CVV.
         </p>
-        <p id="avisoLoginCartao" hidden style="margin: 0 20px 15px; color: #ff8a8a;">
+        <!-- Aviso mostrado quando o visitante tenta acessar cartões sem estar conectado. -->
+<p id="avisoLoginCartao" hidden style="margin: 0 20px 15px; color: #ff8a8a;">
             Faça <a href="cliente.html" style="color:#ffca28; text-decoration:underline;">login</a> para cadastrar ou consultar cartões.
         </p>
 
-        <form id="formCartao" class="formLogin">
-            <fieldset class="login">
-                <div class="colunas">
-                    <label for="numero">Número do cartão: <span id="bandeiraCartaoBadge" style="color: #ffca28; font-size: 13px; margin-left: 6px;"></span></label>
-                    <input type="text" id="numero" maxlength="19" inputmode="numeric" placeholder="Os 16 digitos da frente do cartão"
+        <!-- FORMULÁRIO DE CARTÃO: o evento submit é interceptado pelo JavaScript para validar os campos e abrir a conferência. -->
+<form id="formCartao" class="formLogin">
+            <!-- Agrupa os campos do cartão em uma unidade visual. -->
+<fieldset class="login">
+                <!-- Primeiro grupo: número do cartão e nome do titular. -->
+<div class="colunas">
+                    <!-- Rótulo do número do cartão; também contém o espaço onde aparece a bandeira detectada. -->
+<label for="numero">Número do cartão: <!-- Identificador visual atualizado conforme os primeiros dígitos do cartão são digitados. -->
+<span id="bandeiraCartaoBadge" style="color: #ffca28; font-size: 13px; margin-left: 6px;"></span></label>
+                    <!-- Recebe o número do cartão como texto para permitir máscara e controle de caracteres. -->
+<!-- Sugere teclado numérico em celulares, facilitando a digitação. -->
+<input type="text" id="numero" maxlength="19" 
+inputmode="numeric" placeholder="Os 16 digitos da frente do cartão"
                         required>
 
-                    <label for="titular">Nome do titular:</label>
-                    <input type="text" id="titular" placeholder="Exatamente como impresso no cartão" required>
+                    <!-- Identifica o campo de nome impresso no cartão. -->
+<label for="titular">Nome do titular:</label>
+                    <!-- Recebe o nome do titular, obrigatório para prosseguir. -->
+<input type="text" id="titular" placeholder="Exatamente como impresso no cartão" required>
                 </div>
 
                 <div class="colunas">
-                    <label for="validade">Data de validade:</label>
-                    <input type="text" id="validade" maxlength="5" inputmode="numeric" placeholder="Mês e ano (ex: 08/30)" required>
+                    <!-- Rótulo do mês e ano de vencimento do cartão. -->
+<label for="validade">Data de validade:</label>
+                    <!-- Recebe a validade no padrão MM/AA; maxlength limita o formato. -->
+<input type="text" id="validade" maxlength="5" inputmode="numeric" placeholder="Mês e ano (ex: 08/30)" required>
 
-                    <label for="cvv">CVV:</label>
-                    <input type="text" id="cvv" maxlength="3" inputmode="numeric" placeholder="3 Dígitos que fica no verso do cartão"
+                    <!-- Identifica o código de segurança solicitado no formulário demonstrativo. -->
+<label for="cvv">CVV:</label>
+                    <!-- Campo de código de segurança. O projeto informa que não armazena o CVV. -->
+<input type="text" id="cvv" maxlength="3" inputmode="numeric" placeholder="3 Dígitos que fica no verso do cartão"
                         required>
                 </div>
 
                 <div class="colunas" style="width: 300px;">
-                    <label for="endereco">Endereço de cobrança:</label>
-                    <input type="text" id="endereco" style="width: 250px;"
+                    <!-- Rótulo do endereço de cobrança associado ao cartão. -->
+<label for="endereco">Endereço de cobrança:</label>
+                    <!-- Aceita endereço digitado ou CEP para preenchimento auxiliar via ViaCEP. -->
+<input type="text" id="endereco" style="width: 250px;"
                         placeholder="Rua, número, cidade, UF ou CEP" required>
-                    <small id="dicaEnderecoCartao" style="display: block; width: 250px; margin-top: 4px; font-size: 12px; color: #bbb;"></small>
-                    <button type="submit" style="width: 235px;">Cadastrar Cartão</button>
+                    <!-- Mensagens de andamento, sucesso ou erro da consulta de CEP são exibidas neste elemento. -->
+<small id="dicaEnderecoCartao" style="display: block; width: 250px; margin-top: 4px; font-size: 12px; color: #bbb;"></small>
+                    <!-- Dispara a validação do formulário e abre a janela de revisão dos dados. -->
+<button type="submit" style="width: 235px;">Cadastrar Cartão</button>
                 </div>
 
             </fieldset>
         </form>
 
-        <section class="cartoes-salvos-container">
-            <h2>Meus Cartões Cadastrados (Máx. 2)</h2>
-            <div id="listaCartoesSalvos" class="lista-cartoes"></div>
+        <!-- Seção destinada à exibição dos cartões já vinculados à conta conectada. -->
+<section class="cartoes-salvos-container">
+            <!-- Informa que a lista tem limite de dois cartões no projeto. -->
+<h2>Meus Cartões Cadastrados (Máx. 2)</h2>
+            <!-- O JavaScript desenha os cartões salvos dentro desta área. -->
+<div id="listaCartoesSalvos" class="lista-cartoes"></div>
         </section>
     </main>
 
-    <dialog class="menor" id="modalDados">
+    <!-- Diálogo nativo para revisão das informações antes de confirmar o cadastro. -->
+<dialog class="menor" id="modalDados">
         <h3>Confira os Dados do Cartão</h3>
-        <div id="conteudoModal">
-            <p><strong>Bandeira:</strong> <span id="resBandeira"></span></p>
-            <p><strong>Número do cartão:</strong> <span id="resNumero"></span></p>
-            <p><strong>Nome do titular:</strong> <span id="resTitular"></span></p>
-            <p><strong>Data de validade:</strong> <span id="resValidade"></span></p>
-            <p><strong>CVV:</strong> <span id="resCvv"></span></p>
-            <p><strong>Endereço de cobrança:</strong> <span id="resEndereco"></span></p>
+        <!-- Agrupa os dados que serão apresentados na revisão. -->
+<div id="conteudoModal">
+            <p><strong>Bandeira:</strong> <!-- Mostra a bandeira identificada pelo início do número. -->
+<span id="resBandeira"></span></p>
+            <p><strong>Número do cartão:</strong> <!-- Exibe o número de forma mascarada, sem revelar todos os dígitos. -->
+<span id="resNumero"></span></p>
+            <p><strong>Nome do titular:</strong> <!-- Local onde aparece o nome do titular para conferência. -->
+<span id="resTitular"></span></p>
+            <p><strong>Data de validade:</strong> <!-- Local onde aparece a validade informada. -->
+<span id="resValidade"></span></p>
+            <p><strong>CVV:</strong> <!-- Campo visual de conferência do CVV durante o fluxo demonstrativo. -->
+<span id="resCvv"></span></p>
+            <p><strong>Endereço de cobrança:</strong> <!-- Local onde aparece o endereço de cobrança digitado. -->
+<span id="resEndereco"></span></p>
         </div>
         <div>
-            <button type="button" id="btnCorrigir" class="btnCartão">Corrigir</button>
-            <button type="button" id="btnConfirmar" class="btnCartão">Confirmar Cadastro</button>
+            <!-- Fecha a revisão para permitir que o usuário corrija os dados. -->
+<button type="button" id="btnCorrigir" class="btnCartão">Corrigir</button>
+            <!-- Confirma o cadastro depois que o usuário revisa os dados apresentados. -->
+<button type="button" id="btnConfirmar" class="btnCartão">Confirmar Cadastro</button>
         </div>
     </dialog>
 
@@ -115,100 +159,146 @@
     </footer>
 
     <script>
-        function detectarBandeiraCartao(numeroLimpo) {
-            const digitos = String(numeroLimpo || '').replace(/\D/g, '');
-            if (!digitos) return '';
-            if (/^4/.test(digitos)) return 'Visa';
-            if (/^(5[1-5]|2[2-7])/.test(digitos)) return 'Mastercard';
-            if (/^(4011|4312|4389|4514|4576|5041|5066|5067|6277|6362|6363|650|651|652|655)/.test(digitos)) return 'Elo';
-            if (/^3[47]/.test(digitos)) return 'Amex';
+        // Função de identificação aproximada: recebe os dígitos e verifica os prefixos associados às bandeiras conhecidas.
+function detectarBandeiraCartao(numeroLimpo) {
+            // Converte a entrada em texto e remove espaços, traços e outros caracteres que não sejam números.
+const digitos = String(numeroLimpo || '').replace(/\D/g, '');
+            // Sem nenhum dígito informado, ainda não existe uma bandeira para mostrar.
+if (!digitos) return '';
+            // Cartões cujo primeiro dígito é 4 são identificados neste projeto como Visa.
+if (/^4/.test(digitos)) return 'Visa';
+            // Verifica faixas de prefixos usadas para identificar Mastercard.
+if (/^(5[1-5]|2[2-7])/.test(digitos)) return 'Mastercard';
+            // Confere uma lista de prefixos reconhecidos pelo projeto como Elo.
+if (/^(4011|4312|4389|4514|4576|5041|5066|5067|6277|6362|6363|650|651|652|655)/.test(digitos)) return 'Elo';
+            // O prefixo 34 ou 37 é utilizado para reconhecer Amex.
+if (/^3[47]/.test(digitos)) return 'Amex';
             return 'Cartão';
         }
 
-        function atualizarIndicadoresCartao() {
-            const inputNum = document.getElementById('numero');
-            const badgeBandeira = document.getElementById('bandeiraCartaoBadge');
-            const statusLimite = document.getElementById('statusLimiteCartoes');
+        // Atualiza dois elementos da interface: a bandeira detectada e o limite de cartões disponíveis.
+function atualizarIndicadoresCartao() {
+            // Obtém o campo que contém o número digitado.
+const inputNum = document.getElementById('numero');
+            // Obtém o pequeno indicador visual da bandeira.
+const badgeBandeira = document.getElementById('bandeiraCartaoBadge');
+            // Obtém o parágrafo que informa a quantidade de cartões permitida.
+const statusLimite = document.getElementById('statusLimiteCartoes');
 
-            if (inputNum && badgeBandeira) {
-                const bandeira = detectarBandeiraCartao(inputNum.value);
-                badgeBandeira.textContent = bandeira ? `[${bandeira}]` : '';
+            // Só tenta atualizar a bandeira se os dois elementos necessários existirem.
+if (inputNum && badgeBandeira) {
+                // Reaproveita a função de identificação usando o valor atual do campo.
+const bandeira = detectarBandeiraCartao(inputNum.value);
+                // Mostra a bandeira entre colchetes ou deixa o indicador vazio quando não há resultado.
+badgeBandeira.textContent = bandeira ? `[${bandeira}]` : '';
             }
 
-            let totalSalvos = 0;
-            if (typeof lerCartoesUsuario === 'function') {
-                const lista = lerCartoesUsuario();
-                totalSalvos = Array.isArray(lista) ? lista.length : 0;
+            // Começa a contagem em zero; o valor será substituído pela quantidade real de cartões.
+let totalSalvos = 0;
+            // Verifica se a função que lê os cartões está disponível antes de utilizá-la.
+if (typeof lerCartoesUsuario === 'function') {
+                // Recupera os cartões pertencentes à conta que está conectada.
+const lista = lerCartoesUsuario();
+                // Conta os itens somente se o retorno for realmente uma lista.
+totalSalvos = Array.isArray(lista) ? lista.length : 0;
             }
 
             if (statusLimite) {
-                const restantes = Math.max(0, 2 - totalSalvos);
+                // Calcula quantos cartões ainda cabem, sem permitir que o resultado fique negativo.
+const restantes = Math.max(0, 2 - totalSalvos);
                 statusLimite.textContent = restantes > 0
                     ? `💳 Você pode cadastrar até ${restantes} cartão(ões) agora (${totalSalvos}/2 em uso).`
                     : '💳 Limite de 2 cartões atingido (Principal e Secundário). Remova um para adicionar outro.';
             }
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const autenticado = localStorage.getItem('usuarioLogado') === 'true' && Boolean((localStorage.getItem('usuarioAtual') || '').trim());
-            const avisoLogin = document.getElementById('avisoLoginCartao');
-            const formularioCartao = document.getElementById('formCartao');
-            if (!autenticado) {
-                if (avisoLogin) avisoLogin.hidden = false;
-                formularioCartao?.querySelectorAll('input, button[type="submit"]').forEach((campo) => { campo.disabled = true; });
+        // Aguarda o carregamento do HTML para configurar autenticação, eventos e indicadores.
+document.addEventListener('DOMContentLoaded', () => {
+            // Confere se existe o sinalizador de login e se o e-mail atual não está vazio.
+const autenticado = localStorage.getItem('usuarioLogado') === 'true' && Boolean((localStorage.getItem('usuarioAtual') || '').trim());
+            // Guarda o elemento que orienta o visitante a entrar na conta.
+const avisoLogin = document.getElementById('avisoLoginCartao');
+            // Guarda o formulário para poder bloquear seus campos quando não houver sessão.
+const formularioCartao = document.getElementById('formCartao');
+            // Se ninguém estiver conectado, o cadastro de cartão não deve ficar disponível.
+if (!autenticado) {
+                // Torna visível o aviso que explica a necessidade de fazer login.
+if (avisoLogin) avisoLogin.hidden = false;
+                // Seleciona todos os campos e o botão de envio, usando ?. para evitar erro se o formulário não existir.
+formularioCartao?.querySelectorAll('input, button[type="submit"]').forEach((campo) => { campo.disabled = true; });
             }
 
-            const inputNumero = document.getElementById('numero');
-            const inputEndereco = document.getElementById('endereco');
+            // Referência ao número do cartão para observar as alterações digitadas.
+const inputNumero = document.getElementById('numero');
+            // Referência ao endereço, que também pode receber um CEP.
+const inputEndereco = document.getElementById('endereco');
             const dicaEndereco = document.getElementById('dicaEnderecoCartao');
-            const modalDados = document.getElementById('modalDados');
+            // Referência à janela de conferência do cartão.
+const modalDados = document.getElementById('modalDados');
             const resBandeira = document.getElementById('resBandeira');
             const resNumero = document.getElementById('resNumero');
-            const btnConfirmar = document.getElementById('btnConfirmar');
-            const listaCartoesEl = document.getElementById('listaCartoesSalvos');
+            // Referência ao botão que conclui a confirmação do cadastro.
+const btnConfirmar = document.getElementById('btnConfirmar');
+            // Referência ao local onde a lista de cartões aparece na página.
+const listaCartoesEl = document.getElementById('listaCartoesSalvos');
 
             if (inputNumero) {
-                inputNumero.addEventListener('input', atualizarIndicadoresCartao);
+                // Sempre que o número muda, atualiza a bandeira e os indicadores relacionados.
+inputNumero.addEventListener('input', atualizarIndicadoresCartao);
             }
 
             if (inputEndereco) {
-                let ultimoCep = '';
-                inputEndereco.addEventListener('input', async (e) => {
-                    const texto = e.target.value.trim();
+                // Guarda o último CEP consultado para não repetir a mesma requisição sem necessidade.
+let ultimoCep = '';
+                // Observa a digitação no endereço; async permite aguardar a resposta do serviço de CEP.
+inputEndereco.addEventListener('input', async (e) => {
+                    // Lê o texto do campo e remove espaços excedentes no começo e no fim.
+const texto = e.target.value.trim();
                     const matchCep = texto.match(/^(\d{5})-?(\d{3})$/);
-                    if (!matchCep) {
+                    // Se ainda não for um CEP completo, apaga a dica e encerra esta execução do evento.
+if (!matchCep) {
                         if (dicaEndereco) dicaEndereco.textContent = '';
                         return;
                     }
 
-                    const cepLimpo = `${matchCep[1]}${matchCep[2]}`;
-                    if (cepLimpo === ultimoCep) return;
-                    ultimoCep = cepLimpo;
+                    // Junta os dois grupos numéricos para formar o CEP sem hífen.
+const cepLimpo = `${matchCep[1]}${matchCep[2]}`;
+                    // Evita consultar novamente um CEP que já foi pesquisado.
+if (cepLimpo === ultimoCep) return;
+                    // Atualiza o controle com o CEP que está prestes a ser consultado.
+ultimoCep = cepLimpo;
 
                     if (dicaEndereco) {
                         dicaEndereco.style.color = '#ffca28';
-                        dicaEndereco.textContent = 'Buscando CEP...';
+                        // Informa visualmente que a consulta está em andamento.
+dicaEndereco.textContent = 'Buscando CEP...';
                     }
 
                     try {
-                        const resp = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
-                        const dados = await resp.json();
-                        if (dados.erro) {
+                        // Envia uma requisição ao ViaCEP para buscar os dados do endereço.
+const resp = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
+                        // Converte a resposta do serviço para um objeto JavaScript.
+const dados = await resp.json();
+                        // A API indica erro quando o CEP não corresponde a um endereço encontrado.
+if (dados.erro) {
                             if (dicaEndereco) {
                                 dicaEndereco.style.color = '#ff4d4d';
                                 dicaEndereco.textContent = 'CEP não encontrado.';
                             }
                             return;
                         }
-                        const partes = [dados.logradouro, dados.localidade, dados.uf].filter(Boolean);
+                        // Monta uma lista com rua, cidade e estado; filter remove partes vazias.
+const partes = [dados.logradouro, dados.localidade, dados.uf].filter(Boolean);
                         if (partes.length > 0) {
-                            e.target.value = `${partes.join(', ')}, nº `;
+                            // Preenche o campo com os dados encontrados e deixa o número para o usuário completar.
+e.target.value = `${partes.join(', ')}, nº `;
                             if (dicaEndereco) {
                                 dicaEndereco.style.color = '#00e676';
                                 dicaEndereco.textContent = '✔ Endereço preenchido! Complete o número.';
                             }
                         }
-                    } catch {
+                    // Trata falhas de rede, indisponibilidade do serviço ou erros durante a leitura da resposta.
+} catch {
                         if (dicaEndereco) {
                             dicaEndereco.style.color = '#ff4d4d';
                             dicaEndereco.textContent = 'Não foi possível consultar o CEP agora.';
@@ -219,35 +309,44 @@
 
             if (modalDados && inputNumero) {
                 const formCartao = document.getElementById('formCartao');
-                formCartao?.addEventListener('submit', () => {
-                    const limpo = inputNumero.value.replace(/\s/g, '');
+                // Intercepta o envio para preparar as informações que serão exibidas na conferência.
+formCartao?.addEventListener('submit', () => {
+                    // Remove espaços do número antes de identificar a bandeira e preparar a máscara.
+const limpo = inputNumero.value.replace(/\s/g, '');
                     if (resBandeira) {
                         resBandeira.textContent = detectarBandeiraCartao(limpo) || 'Cartão';
                     }
                     if (resNumero && limpo.length === 16) {
-                        resNumero.textContent = `**** **** **** ${limpo.slice(-4)}`;
+                        // Mostra apenas os quatro últimos dígitos, ocultando os demais por segurança visual.
+resNumero.textContent = `**** **** **** ${limpo.slice(-4)}`;
                     }
                 }, true);
             }
 
             if (btnConfirmar) {
-                btnConfirmar.addEventListener('click', () => {
-                    setTimeout(atualizarIndicadoresCartao, 60);
+                // Depois da confirmação, programa a atualização dos indicadores de cartões.
+btnConfirmar.addEventListener('click', () => {
+                    // Pequeno atraso para permitir que a rotina de cadastro atualize a lista antes da contagem.
+setTimeout(atualizarIndicadoresCartao, 60);
                 });
             }
 
             if (listaCartoesEl) {
-                const obs = new MutationObserver(atualizarIndicadoresCartao);
-                obs.observe(listaCartoesEl, { childList: true, subtree: true });
+                // Cria um observador para detectar alterações na lista de cartões.
+const obs = new MutationObserver(atualizarIndicadoresCartao);
+                // Observa inclusão e remoção de elementos na lista, inclusive em elementos internos.
+obs.observe(listaCartoesEl, { childList: true, subtree: true });
             }
 
             if (modalDados) {
-                modalDados.addEventListener('click', (e) => {
+                // Permite fechar a janela de conferência ao clicar no fundo do diálogo.
+modalDados.addEventListener('click', (e) => {
                     if (e.target === modalDados) modalDados.close();
                 });
             }
 
-            atualizarIndicadoresCartao();
+            // Executa a primeira atualização assim que a página termina de carregar.
+atualizarIndicadoresCartao();
         });
     </script>
 </body>
