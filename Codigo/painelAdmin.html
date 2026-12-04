@@ -11,7 +11,6 @@
     <script src="site.js" defer></script>
     <script src="admin.js" defer></script>
     <script src="estoque.js" defer></script>
-    <script src="perfil-vip.js" defer></script>
     <style>
         .admin-dashboard {
             max-width: 1200px;
@@ -433,8 +432,12 @@
             } else {
                 const statusOpcoes = [
                     'Pedido Confirmado',
+                    'Em Separação & Embalagem Reforçada',
                     'Em Separação no Estoque',
+                    'Coletado pela Transportadora',
                     'Em Trânsito',
+                    'Saiu para Entrega',
+                    'Pronto para Retirada na Loja',
                     'Entregue',
                     'Pedido Cancelado'
                 ];
@@ -481,13 +484,44 @@
             const alvo = pedidos.find(p => Number(p.numeroPedido) === Number(numeroPedido));
             if (!alvo) return;
 
-            const statusAnterior = alvo.status;
-            alvo.status = novoStatus;
+            const statusAnterior = String(alvo.status || 'Pedido Confirmado');
+            const estavaCancelado = /^(pedido )?cancelado$/i.test(statusAnterior.trim());
+            const seraCancelado = /^(pedido )?cancelado$/i.test(String(novoStatus || '').trim());
 
-            if (novoStatus === 'Pedido Cancelado' && statusAnterior !== 'Pedido Cancelado' && typeof devolverAoEstoque === 'function') {
-                devolverAoEstoque(alvo.itens || []);
+            if (!estavaCancelado && seraCancelado) {
+                if (alvo.estoqueDevolvido !== true && typeof devolverAoEstoque === 'function') {
+                    devolverAoEstoque(alvo.itens || []);
+                    alvo.estoqueDevolvido = true;
+                }
+            } else if (estavaCancelado && !seraCancelado && alvo.estoqueDevolvido === true) {
+                if (typeof darBaixaNoEstoque === 'function') {
+                    const resultado = darBaixaNoEstoque(alvo.itens || []);
+                    if (!resultado.sucesso) {
+                        srModal.alerta(resultado.mensagem || 'Não há estoque suficiente para reativar este pedido.', '- Estoque insuficiente -');
+                        return;
+                    }
+                    alvo.estoqueDevolvido = false;
+                } else {
+                    srModal.alerta('Não foi possível validar o estoque para reativar este pedido.', '- Ação indisponível -');
+                    return;
+                }
             }
 
+            alvo.status = novoStatus;
+            const statusNormalizado = String(novoStatus || '').toLowerCase();
+            const mapaEtapas = [
+                { teste: /pedido confirmado|pagamento aprovado/, etapa: 0 },
+                { teste: /separa|embalagem/, etapa: 1 },
+                { teste: /coletado|transportadora/, etapa: 2 },
+                { teste: /trânsito|transito/, etapa: 3 },
+                { teste: /saiu para entrega|pronto para retirada/, etapa: 4 },
+                { teste: /entregue/, etapa: 5 }
+            ];
+            const etapa = mapaEtapas.find((item) => item.teste.test(statusNormalizado));
+            if (etapa) {
+                alvo.etapaRastreio = etapa.etapa;
+                alvo.ultimaAtualizacaoRastreio = new Date().toLocaleString('pt-BR');
+            }
             localStorage.setItem('pedidosShadowRealm', JSON.stringify(pedidos));
             renderizarPainelAdmin();
             srModal.toast?.(`Status do Pedido #${numeroPedido} alterado para "${novoStatus}".`);

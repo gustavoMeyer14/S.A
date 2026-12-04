@@ -56,6 +56,20 @@
                 border-color: #ffffff;
                 transform: scale(1.1);
             }
+            .${PREFIXO}-beneficios-fab {
+                width: 52px;
+                min-width: 52px;
+                height: 52px;
+                padding: 0;
+                gap: 0;
+                border-radius: 50%;
+                font-size: 24px;
+                white-space: nowrap;
+                background: #171717;
+                color: #ffca28;
+                border-width: 1px;
+            }
+            .${PREFIXO}-beneficios-fab span:first-child { font-size: 24px; line-height: 1; }
             dialog#${PREFIXO}-dialog {
                 background: #141414;
                 color: #ffffff;
@@ -220,37 +234,140 @@
         const dock = document.createElement('div');
         dock.id = `${PREFIXO}-dock`;
 
-        const btnRoleta = document.createElement('button');
-        btnRoleta.type = 'button';
-        btnRoleta.className = `${PREFIXO}-fab`;
-        btnRoleta.title = 'Roleta da Sorte Geek';
-        btnRoleta.textContent = '🎰';
-        btnRoleta.addEventListener('click', abrirRoletaDaSorte);
+        const btnBeneficios = document.createElement('button');
+        btnBeneficios.type = 'button';
+        btnBeneficios.className = `${PREFIXO}-fab ${PREFIXO}-beneficios-fab`;
+        btnBeneficios.setAttribute('aria-label', 'Abrir benefícios e recompensas');
+        btnBeneficios.innerHTML = '<span aria-hidden="true">🎁</span>';
+        btnBeneficios.addEventListener('click', () => {
+            if (typeof window.abrirMenuBeneficiosSR === 'function') window.abrirMenuBeneficiosSR();
+            else abrirCentralBeneficios();
+        });
 
         const btnPontos = document.createElement('button');
         btnPontos.type = 'button';
         btnPontos.className = `${PREFIXO}-fab`;
-        btnPontos.title = 'Shadow Points & Cashback';
+        btnPontos.title = 'Clube Shadow Points';
         btnPontos.textContent = '🏆';
         btnPontos.addEventListener('click', abrirPainelShadowPoints);
 
-        dock.appendChild(btnRoleta);
+        dock.appendChild(btnBeneficios);
         dock.appendChild(btnPontos);
         document.body.appendChild(dock);
+    }
+
+
+    function abrirCentralBeneficios() {
+        const coins = Math.max(0, Math.floor(Number(localStorage.getItem('sr_mkt_shadow_coins')) || 0));
+        const valorCoins = (coins * 0.10).toFixed(2).replace('.', ',');
+        let pontos = 0;
+        try { pontos = Math.max(0, Number(calcularSaldoPontos()?.saldo) || 0); } catch {}
+
+        const dlg = abrirDialogoNF(
+            '🎁 Benefícios Shadow Realm',
+            `
+                <div class="${PREFIXO}-card-info">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                        <strong style="color:#ffca28;">🪙 Shadow Coins</strong>
+                        <strong style="color:#00e676;font-size:18px;">${coins} coins</strong>
+                    </div>
+                    <p style="color:#bbb;margin-top:6px;">Saldo equivalente a R$ ${valorCoins}. Cada coin vale R$ 0,10 e pode ser usada no carrinho.</p>
+                </div>
+                <div class="${PREFIXO}-card-info">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                        <strong style="color:#ffca28;">🏆 Shadow Points</strong>
+                        <strong style="color:#00e676;font-size:18px;">${pontos} pts</strong>
+                    </div>
+                    <p style="color:#bbb;margin-top:6px;">Acumule pontos com pedidos confirmados e troque 300 pontos por R$ 30,00 de desconto.</p>
+                </div>
+                <div class="${PREFIXO}-card-info">
+                    <strong style="color:#ffca28;">🎟️ Cupons e roleta</strong>
+                    <p style="color:#bbb;margin-top:6px;">Consulte seus cupons no carrinho e gire a roleta para concorrer a recompensas demonstrativas.</p>
+                </div>
+            `,
+            `
+                <button type="button" class="${PREFIXO}-btn" id="${PREFIXO}-abrir-roleta">🎰 Abrir roleta</button>
+                <button type="button" class="${PREFIXO}-btn-sec" id="${PREFIXO}-abrir-pontos">Ver Shadow Points</button>
+                <button type="button" class="${PREFIXO}-btn-sec" id="${PREFIXO}-fechar-beneficios">Fechar</button>
+            `
+        );
+
+        dlg.querySelector(`#${PREFIXO}-abrir-roleta`).onclick = () => {
+            dlg.close();
+            abrirRoletaDaSorte();
+        };
+        dlg.querySelector(`#${PREFIXO}-abrir-pontos`).onclick = () => {
+            dlg.close();
+            abrirPainelShadowPoints();
+        };
+        dlg.querySelector(`#${PREFIXO}-fechar-beneficios`).onclick = () => dlg.close();
     }
 
     // ----------------------------------------------------------------------
     // 2. ROLETA DA SORTE GEEK
     // ----------------------------------------------------------------------
     function abrirRoletaDaSorte() {
-        const jaGirou = sessionStorage.getItem(CHAVES.giroRoleta) === 'true';
-        const premioSalvo = JSON.parse(sessionStorage.getItem(CHAVES.premioRoleta) || 'null');
+        const email = String(localStorage.getItem('usuarioAtual') || '').trim().toLowerCase();
+        if (localStorage.getItem('usuarioLogado') !== 'true' || !email) {
+            notificarNF('Entre na sua conta para participar da roleta. Assim o prêmio fica vinculado ao cadastro correto.');
+            return;
+        }
+        const keyGiro = `${CHAVES.giroRoleta}_${email}`;
+        const keyPremio = `${CHAVES.premioRoleta}_${email}`;
+        const jaGirou = sessionStorage.getItem(keyGiro) === 'true';
+        let premioSalvo = JSON.parse(sessionStorage.getItem(keyPremio) || 'null');
+        let cuponsUsados = [];
+        let cpfAtual = '';
+        try { cuponsUsados = JSON.parse(localStorage.getItem('cuponsUsadosShadowRealm') || '[]'); } catch {}
+        try { cpfAtual = String(JSON.parse(localStorage.getItem('clienteLogado') || '{}')?.cpf || '').replace(/\D/g, ''); } catch {}
+        let pedidosDaConta = [];
+        try { pedidosDaConta = JSON.parse(localStorage.getItem('pedidosShadowRealm') || '[]'); } catch {}
+        const cupomDisponivel = (codigo) => {
+            const constaNaLista = Array.isArray(cuponsUsados) && cuponsUsados.some((r) => {
+                if (String(r.cupom || '').trim().toUpperCase() !== codigo) return false;
+                const emailUsado = String(r.email || '').trim().toLowerCase() === email;
+                const cpfUsado = cpfAtual && String(r.cpf || '').replace(/\D/g, '') === cpfAtual;
+                return emailUsado || cpfUsado;
+            });
+            const constaEmPedidoAntigo = Array.isArray(pedidosDaConta) && pedidosDaConta.some((pedido) => {
+                if (String(pedido.cupom || '').trim().toUpperCase() !== codigo || /cancelad/i.test(String(pedido.status || ''))) return false;
+                const mesmoEmail = String(pedido.clienteEmail || '').trim().toLowerCase() === email;
+                const mesmoCpf = cpfAtual && String(pedido.clienteCpf || '').replace(/\D/g, '') === cpfAtual;
+                return mesmoEmail || mesmoCpf;
+            });
+            return !(constaNaLista || constaEmPedidoAntigo);
+        };
+        const jaFezCompra = Array.isArray(pedidosDaConta) && pedidosDaConta.some((p) =>
+            String(p.clienteEmail || '').trim().toLowerCase() === email && !/cancelad/i.test(String(p.status || ''))
+            || (cpfAtual && String(p.clienteCpf || '').replace(/\D/g, '') === cpfAtual && !/cancelad/i.test(String(p.status || '')))
+        );
+
+        // Se o prêmio salvo nesta sessão já foi resgatado em outro momento,
+        // converte-o uma única vez em pontos para não exibir um cupom inutilizável.
+        const premioSalvoPerdeuElegibilidade = premioSalvo?.cupom && (
+            !cupomDisponivel(String(premioSalvo.cupom).toUpperCase()) ||
+            (String(premioSalvo.cupom).toUpperCase() === 'SHADOW26' && jaFezCompra)
+        );
+        if (jaGirou && premioSalvoPerdeuElegibilidade) {
+            premioSalvo = {
+                label: '💎 Seu cupom já foi utilizado. Você recebeu +150 Shadow Points como substituição!',
+                cupom: null,
+                pontos: 150,
+                substituido: true
+            };
+            sessionStorage.setItem(keyPremio, JSON.stringify(premioSalvo));
+            if (sessionStorage.getItem(`${keyPremio}_pontos_creditados`) !== 'true') {
+                const pontosAtuais = Number(localStorage.getItem(CHAVES.pontosExtras)) || 0;
+                localStorage.setItem(CHAVES.pontosExtras, String(pontosAtuais + 150));
+                sessionStorage.setItem(`${keyPremio}_pontos_creditados`, 'true');
+            }
+        }
 
         const premios = [
-            { label: '🎟️ Cupom 10% OFF: SHADOW26', cupom: 'SHADOW26', pontos: 0 },
-            { label: '🔥 Cupom 15% OFF: GEEK15', cupom: 'GEEK15', pontos: 0 },
+            ...(!jaFezCompra && cupomDisponivel('SHADOW26') ? [{ label: '🎟️ Cupom 15% OFF: SHADOW26', cupom: 'SHADOW26', pontos: 0 }] : []),
+            ...(cupomDisponivel('GEEK15') ? [{ label: '🔥 Cupom 15% OFF: GEEK15', cupom: 'GEEK15', pontos: 0 }] : []),
             { label: '💎 +150 Shadow Points na Conta!', cupom: null, pontos: 150 },
-            { label: '⚡ Cupom VIP 50% OFF: SHADOW50', cupom: 'SHADOW50', pontos: 0 }
+            ...(cupomDisponivel('SHADOW50') ? [{ label: '⚡ Cupom VIP 50% OFF: SHADOW50', cupom: 'SHADOW50', pontos: 0 }] : [])
         ];
 
         const visorInicial = jaGirou && premioSalvo
@@ -295,8 +412,8 @@
                     if (ticks > 14) {
                         clearInterval(anim);
                         const escolhido = premios[Math.floor(Math.random() * premios.length)];
-                        sessionStorage.setItem(CHAVES.giroRoleta, 'true');
-                        sessionStorage.setItem(CHAVES.premioRoleta, JSON.stringify(escolhido));
+                        sessionStorage.setItem(keyGiro, 'true');
+                        sessionStorage.setItem(keyPremio, JSON.stringify(escolhido));
 
                         if (escolhido.pontos > 0) {
                             const atual = Number(localStorage.getItem(CHAVES.pontosExtras)) || 0;
@@ -304,6 +421,7 @@
                         }
                         if (escolhido.cupom === 'SHADOW50') {
                             localStorage.setItem('vipShadowRealm', 'true');
+                            localStorage.setItem('vipEmailShadowRealm', email);
                         }
 
                         visor.innerHTML = `🎉 PARABÉNS!<br>${escolhido.label}`;
@@ -357,7 +475,9 @@
         }
 
         const { saldo, patente } = calcularSaldoPontos();
-        const podeResgatar = saldo >= 300;
+        const resgatePendente = localStorage.getItem(CHAVES.cupomResgateAtivo) === 'true';
+        const podeResgatar = saldo >= 300 && !resgatePendente;
+        const valorPendente = Math.max(0, Number(localStorage.getItem('sr_nf_cupom_resgate_valor')) || 30);
 
         const dlg = abrirDialogoNF(
             '🏆 Clube Shadow Points',
@@ -371,7 +491,9 @@
             `
                 ${podeResgatar
                     ? `<button type="button" class="${PREFIXO}-btn" id="${PREFIXO}-resgatar-pts">🎁 Trocar 300 pts por R$ 30 OFF</button>`
-                    : `<button type="button" class="${PREFIXO}-btn-sec" disabled style="opacity:0.5;">Faltam ${300 - saldo} pts para resgate</button>`
+                    : resgatePendente
+                        ? `<button type="button" class="${PREFIXO}-btn-sec" disabled style="opacity:0.7;">Crédito pendente: R$ ${valorPendente.toFixed(2).replace('.', ',')} para usar no carrinho</button>`
+                        : `<button type="button" class="${PREFIXO}-btn-sec" disabled style="opacity:0.5;">Faltam ${300 - saldo} pts para resgate</button>`
                 }
                 <button type="button" class="${PREFIXO}-btn-sec" id="${PREFIXO}-fechar-pts">Fechar</button>
             `
@@ -385,6 +507,7 @@
                 const atualResgatado = Number(localStorage.getItem(CHAVES.pontosResgatados)) || 0;
                 localStorage.setItem(CHAVES.pontosResgatados, String(atualResgatado + 300));
                 localStorage.setItem(CHAVES.cupomResgateAtivo, 'true');
+                localStorage.setItem('sr_nf_cupom_resgate_valor', '30');
                 dlg.close();
                 notificarNF('🎉 Resgatado! Desconto de R$ 30,00 aplicado no seu carrinho!');
                 aplicarDescontoResgateNoCarrinho();
@@ -460,25 +583,9 @@
     }
 
     function aplicarDescontoResgateNoCarrinho() {
-        if (localStorage.getItem(CHAVES.cupomResgateAtivo) !== 'true') return;
-        const summaryPrices = document.getElementById('summary-prices');
-        const summaryTotal = document.getElementById('summary-total');
-        if (!summaryPrices || !summaryTotal) return;
-
-        if (!document.getElementById(`${PREFIXO}-linha-resgate`)) {
-            const p = document.createElement('p');
-            p.id = `${PREFIXO}-linha-resgate`;
-            p.className = 'price-item';
-            p.style.color = '#00e676';
-            p.textContent = 'Resgate Shadow Points: - R$ 30,00';
-            summaryPrices.appendChild(p);
-
-            const spanTotal = summaryTotal.querySelector('span');
-            if (spanTotal) {
-                const atual = parseFloat(spanTotal.textContent.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
-                const novo = Math.max(0, atual - 30);
-                spanTotal.textContent = `R$ ${novo.toFixed(2).replace('.', ',')}`;
-            }
+        // O desconto é integrado ao cálculo central do checkout (site.js).
+        if (typeof window.srAtualizarResumoCarrinho === 'function') {
+            window.srAtualizarResumoCarrinho();
         }
     }
 
@@ -664,6 +771,8 @@
         injetarBotoesImprimir();
         new MutationObserver(injetarBotoesImprimir).observe(lista, { childList: true });
     }
+
+    window.addEventListener('sr:abrir-roleta', abrirRoletaDaSorte);
 
     // ----------------------------------------------------------------------
     // INICIALIZAÇÃO SEGURA

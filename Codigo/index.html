@@ -20,10 +20,11 @@
     <script src="extras-loja.js" defer></script>
     <link rel="stylesheet" href="ajustes-seguros.css">
 <script src="loja-turbo.js" defer></script>
-<script src="integracao-segura.js" defer></script>
+<script src="intregacao-segura.js" defer></script>
 <script src="novas-funcoes-sr.js" defer></script>
-<script src="extras-marketplace-sr.js" defer></script>
+<script src="EXTRA.MARKETPLACE.JS" defer></script>
 <script src="shadow-realm-requisitos-sr.js" defer></script>
+<script src="relatorio-sistema-sr.js"></script>
 
     <style>
         .modalRastreio[open] {
@@ -107,7 +108,7 @@
                 <a href="contato.html" class="link"><img src="imagens/contato.png" alt="Contato"></a>
                 <a href="carrinho.html" class="link"><img src="imagens/carrinho-removebg-preview.png" alt="Carrinho"></a>
                 <button type="button" class="botaoUsuario" onclick="abreModalCliente()"><img
-                        src="imagens/usuario.png" alt="Usuário"></button>
+                        src="imagens/Usuario.png" alt="Usuário"></button>
             </nav>
         </div>
     </header>
@@ -130,12 +131,13 @@
         <input type="text" name="txtpesquisa" id="barraPesquisa" placeholder="Ex.: Bleach">
         <button type="button" id="enviarPesquisa">Pesquisar</button>
     </div>
-
     <section class="destaques">
         <h2> - Destaques - </h2>
 
         <div>
             <img src="imagens/Levi.png" alt="Levi Ackerman">
+            <button type="button" class="btn-compra-rapida" data-nome="Levi Ackerman" data-preco="250.00" data-imagem="imagens/Levi.png"
+                title="Adicionar Levi Ackerman ao carrinho" aria-label="Adicionar Levi Ackerman ao carrinho">🛒</button>
             <p>Levi Ackerman</p>
             <h3><strong>R$ 250,00</strong></h3>
             <button type="button" id="card1">Ver mais</button>
@@ -162,6 +164,8 @@
 
         <div>
             <img src="imagens/Maomao.png" alt="Maomao">
+            <button type="button" class="btn-compra-rapida" data-nome="Maomao" data-preco="300.00" data-imagem="imagens/Maomao.png"
+                title="Adicionar Maomao ao carrinho" aria-label="Adicionar Maomao ao carrinho">🛒</button>
             <p>Maomao</p>
             <h3><strong>R$ 300,00</strong></h3>
             <button type="button" id="card2">Ver mais</button>
@@ -188,6 +192,8 @@
 
         <div>
             <img src="imagens/Canva - download.png" alt="Satoru Gojo">
+            <button type="button" class="btn-compra-rapida" data-nome="Satoru Gojo" data-preco="350.00" data-imagem="imagens/Canva - download.png"
+                title="Adicionar Satoru Gojo ao carrinho" aria-label="Adicionar Satoru Gojo ao carrinho">🛒</button>
             <p>Satoru Gojo</p>
             <h3><strong>R$ 350,00</strong></h3>
             <button type="button" id="card3">Ver mais</button>
@@ -214,6 +220,8 @@
 
         <div>
             <img src="imagens/Canva - download (1).png" alt="Greninja">
+            <button type="button" class="btn-compra-rapida" data-nome="Greninja" data-preco="400.00" data-imagem="imagens/Canva - download (1).png"
+                title="Adicionar Greninja ao carrinho" aria-label="Adicionar Greninja ao carrinho">🛒</button>
             <p>Greninja</p>
             <h3><strong>R$ 400,00</strong></h3>
             <button type="button" id="card4">Ver mais</button>
@@ -240,6 +248,8 @@
 
         <div>
             <img src="imagens/Snorlax.png" alt="Snorlax">
+            <button type="button" class="btn-compra-rapida" data-nome="Snorlax" data-preco="450.00" data-imagem="imagens/Snorlax.png"
+                title="Adicionar Snorlax ao carrinho" aria-label="Adicionar Snorlax ao carrinho">🛒</button>
             <p>Snorlax</p>
             <h3><strong>R$ 450,00</strong></h3>
             <button type="button" id="card5">Ver mais</button>
@@ -270,14 +280,14 @@
         <a href="#topo">Voltar ao topo</a>
     </footer>
 
-    <dialog id="modalAvisoLogin" style="width: 750px; max-width: 92vw;">
-        <h2>Acesso Necessário</h2>
-        <p>Você precisa estar logado ou cadastrado em sua conta para adicionar produtos ao carrinho.</p>
-        <footer>
-            <button type="button" id="fecharAvisoLogin">Cancelar</button>
-            <button type="button" onclick="window.location.href='cliente.html'">Login</button>
-            <button type="button" onclick="window.location.href='cadastro.html'">Cadastrar</button>
-        </footer>
+    <dialog id="modalAvisoLogin" class="modal-acesso-login" aria-labelledby="tituloAcessoNecessario" aria-describedby="descricaoAcessoNecessario">
+        <h2 id="tituloAcessoNecessario">Acesso Necessário</h2>
+        <p id="descricaoAcessoNecessario">Você precisa estar logado ou cadastrado em sua conta para adicionar produtos ao carrinho.</p>
+        <div class="acoes-acesso-modal">
+            <button type="button" id="fecharAvisoLogin" class="btn-acesso-modal btn-acesso-cancelar">Cancelar</button>
+            <button type="button" class="btn-acesso-modal btn-acesso-entrar" onclick="window.location.href='cliente.html'">Login</button>
+            <button type="button" class="btn-acesso-modal btn-acesso-cadastrar" onclick="window.location.href='cadastro.html'">Cadastrar</button>
+        </div>
     </dialog>
 
     <dialog id="modalAvisoCarrinho" class="modalRastreio">

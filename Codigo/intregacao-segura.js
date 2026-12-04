@@ -61,23 +61,11 @@
     }
 
     function exibirResumoSessaoSeguroSR() {
-        const logado = localStorage.getItem('usuarioLogado') === 'true';
-        const nome = localStorage.getItem('usuarioNome') || '';
-        const email = localStorage.getItem('usuarioAtual') || '';
-
-        if (!logado || (!nome && !email)) return;
-
-        const header = document.querySelector('header#topo .nav') || document.querySelector('header .nav');
-        if (!header || document.getElementById('sr-chip-usuario')) return;
-
-        const rotulo = nome ? nome.split(' ')[0] : email.split('@')[0];
-        const chip = document.createElement('span');
-        chip.id = 'sr-chip-usuario';
-        chip.title = email || nome;
-        chip.style.cssText = 'display:inline-flex; align-items:center; gap:6px; background:#1b1b1b; color:#ffca28; border:1px solid #C62828; border-radius:999px; padding:4px 12px; font-size:12px; font-weight:bold; margin-left:10px; vertical-align:middle;';
-        chip.innerHTML = `<span>⚡</span><span>${escIntegracaoSR(rotulo)}</span>`;
-
-        header.appendChild(chip);
+        // O nome da pessoa é mostrado discretamente no tooltip do ícone de perfil,
+        // sem manter uma etiqueta fixa ao lado do cabeçalho.
+        if (typeof window.atualizarNomeUsuarioTooltipShopeeSR === 'function') {
+            window.atualizarNomeUsuarioTooltipShopeeSR();
+        }
     }
 
     function observarMudancasDOMSR() {
@@ -129,6 +117,10 @@
         ];
         if (!e.key || chavesMonitoradas.includes(e.key)) {
             sincronizarEstadoGlobalSR();
+            if (typeof window.atualizarNomeUsuarioTooltipShopeeSR === 'function') {
+                window.atualizarNomeUsuarioTooltipShopeeSR();
+            }
         }
     });
 })();
+window.addEventListener('sr:usuario-atualizado', () => window.atualizarNomeUsuarioTooltipShopeeSR?.());

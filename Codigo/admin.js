@@ -143,7 +143,7 @@ async function validaCadastroAdmin() {
     }
 
     var email = f.txtemail.value.trim();
-    var expRegemail = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
+    var expRegemail = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
     if (!expRegemail.test(email)) {
         avisoAdminSR("Preencha o Campo Email ou formato inválido !!!");
@@ -276,7 +276,7 @@ async function validaLoginAdmin() {
     if (!f) return false;
 
     var email = f.txtemail.value.trim().toLowerCase();
-    var expRegemail = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
+    var expRegemail = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 
     if (!expRegemail.test(email)) {
         avisoAdminSR("Preencha o Campo Email ou formato inválido !!!");
@@ -311,6 +311,7 @@ async function validaLoginAdmin() {
     localStorage.setItem("usuarioLogado", "true");
     localStorage.setItem("usuarioAtual", administradorEncontrado.email.toLowerCase());
     localStorage.setItem("usuarioNome", administradorEncontrado.nome);
+    window.dispatchEvent(new CustomEvent('sr:usuario-atualizado'));
     localStorage.setItem("tipoUsuario", "admin");
 
     localStorage.setItem("clienteLogado", JSON.stringify({
@@ -591,6 +592,7 @@ async function salvarEdicaoAdmin() {
     if ((localStorage.getItem("usuarioAtual") || "").toLowerCase() === emailOriginal) {
         localStorage.setItem("usuarioAtual", novoEmail);
         localStorage.setItem("usuarioNome", novoNome);
+        window.dispatchEvent(new CustomEvent('sr:usuario-atualizado'));
     }
 
     fecharModalEditarAdmin();

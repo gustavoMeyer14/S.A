@@ -445,7 +445,7 @@ function injetarEditarPerfilNoMenu() {
             const novaSenha = dialogPerfil.querySelector('#edit-perfil-senha').value;
             const msgEl = dialogPerfil.querySelector('#msg-editar-perfil');
 
-            if (!novoNome || !/^[\w.-]+@([\w-]+\.)+[\w-]{2,4}$/.test(novoEmail)) {
+            if (!novoNome || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(novoEmail)) {
                 msgEl.style.color = '#ff4d4d';
                 msgEl.textContent = 'Preencha o nome e um e-mail válido.';
                 return;
@@ -479,6 +479,7 @@ function injetarEditarPerfilNoMenu() {
             localStorage.setItem(chave, JSON.stringify(lista));
             localStorage.setItem('usuarioAtual', novoEmail);
             localStorage.setItem('usuarioNome', novoNome);
+            window.dispatchEvent(new CustomEvent('sr:usuario-atualizado'));
             localStorage.setItem('clienteLogado', JSON.stringify(registroAtualizado));
 
             if (atual.email && atual.email.toLowerCase() !== novoEmail) {

@@ -17,6 +17,8 @@ const CONFIG_SITE_SR = {
         pedidos: 'pedidosShadowRealm',
         cartoesBase: 'cartoesShadowRealm',
         produtosCustom: 'produtosCustomShadowRealm',
+        catalogoEdicoes: 'produtosCatalogoEdicoesShadowRealm',
+        produtosOcultos: 'produtosOcultosShadowRealm',
         historicoPesquisas: 'historicoPesquisasShadowRealm',
         notificacoes: 'notificacoesShadowRealm',
         reclamacoes: 'reclamacoesShadowRealm',
@@ -25,9 +27,9 @@ const CONFIG_SITE_SR = {
     cupons: {
         'SHADOW26': { desconto: 0.15, apenasPrimeiraCompra: true },
         'GEEK15': { desconto: 0.15, apenasPrimeiraCompra: false },
-        'SHADOW50': { desconto: 0.50, apenasPrimeiraCompra: false }
+        'SHADOW50': { desconto: 0.50, apenasPrimeiraCompra: false, exclusivoVip: true }
     },
-    limiteFreteGratis: 150,
+    limiteFreteGratis: 700,
     valorFretePadrao: 25,
     minItensDescontoVolume: 15,
     descontoVolumePercentual: 0.10,
@@ -156,6 +158,45 @@ const CONFIG_SITE_SR = {
     ]
 };
 
+
+// Este arquivo é a única fonte de cálculo e confirmação do checkout.
+window.__SR_CHECKOUT_PRINCIPAL__ = true;
+
+// Identidade da conta usada para validar benefícios individuais (simulação front-end).
+function srIdentidadeAtualCupom() {
+    const email = String(localStorage.getItem('usuarioAtual') || '').trim().toLowerCase();
+    let cpf = '';
+    try { cpf = String(JSON.parse(localStorage.getItem('clienteLogado') || '{}')?.cpf || '').replace(/\D/g, ''); } catch {}
+    return { email, cpf };
+}
+function srCupomJaUtilizadoPelaConta(codigo) {
+    const identidade = srIdentidadeAtualCupom();
+    const codigoNormalizado = String(codigo || '').trim().toUpperCase();
+    let registros = [];
+    let pedidos = [];
+    try { registros = JSON.parse(localStorage.getItem('cuponsUsadosShadowRealm') || '[]'); } catch {}
+    try { pedidos = JSON.parse(localStorage.getItem('pedidosShadowRealm') || '[]'); } catch {}
+    const registroUsado = Array.isArray(registros) && registros.some((r) => {
+        const mesmoEmail = identidade.email && String(r.email || '').trim().toLowerCase() === identidade.email;
+        const mesmoCpf = identidade.cpf && String(r.cpf || '').replace(/\D/g, '') === identidade.cpf;
+        return String(r.cupom || '').trim().toUpperCase() === codigoNormalizado && (mesmoEmail || mesmoCpf);
+    });
+    // Compatibilidade com pedidos antigos criados antes da lista de cupons usados existir.
+    const pedidoComCupom = Array.isArray(pedidos) && pedidos.some((p) => {
+        const mesmoEmail = identidade.email && String(p.clienteEmail || '').trim().toLowerCase() === identidade.email;
+        const mesmoCpf = identidade.cpf && String(p.clienteCpf || '').replace(/\D/g, '') === identidade.cpf;
+        const cancelado = /cancelad/i.test(String(p.status || ''));
+        return !cancelado && String(p.cupom || '').trim().toUpperCase() === codigoNormalizado && (mesmoEmail || mesmoCpf);
+    });
+    return Boolean(registroUsado || pedidoComCupom);
+}
+window.srUsuarioVipAtual = function () {
+    if (localStorage.getItem('usuarioLogado') !== 'true') return false;
+    const atual = String(localStorage.getItem('usuarioAtual') || '').trim().toLowerCase();
+    const vip = String(localStorage.getItem('vipEmailShadowRealm') || '').trim().toLowerCase();
+    return Boolean(atual && vip && atual === vip && localStorage.getItem('vipShadowRealm') === 'true');
+};
+
 function lerJsonSeguroSR(chave, fallback = null) {
     try {
         const bruto = localStorage.getItem(chave);
@@ -250,93 +291,319 @@ window.adicionarNotificacaoSR = function (titulo, mensagem, tipo = 'promo') {
     localStorage.setItem(CONFIG_SITE_SR.chaves.notificacoes, JSON.stringify(arr.slice(0, 50)));
 };
 
-window.registrarReclamacaoSR = function ({ pedidoNumero = '', categoria = 'Pedido / Entrega', descricao = '' }) {
-    const usuarioEmail = (localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || 'visitante').trim().toLowerCase();
-    const usuarioNome = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioNome) || 'Cliente';
-    const protocolo = `SR-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
-
-    const lista = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.reclamacoes, []);
-    const arr = Array.isArray(lista) ? lista : [];
-    const registro = {
-        protocolo,
-        usuarioEmail,
-        usuarioNome,
-        pedidoNumero: String(pedidoNumero || '').trim(),
-        categoria,
-        descricao: String(descricao || '').trim(),
-        status: 'Aberto - Em análise',
-        dataHora: new Date().toLocaleString('pt-BR')
-    };
-    arr.unshift(registro);
-    localStorage.setItem(CONFIG_SITE_SR.chaves.reclamacoes, JSON.stringify(arr));
-
-    window.adicionarNotificacaoSR(
-        `Protocolo ${protocolo} aberto`,
-        `Sua reclamação sobre "${categoria}" foi registrada com sucesso.`,
-        'suporte'
-    );
-
-    return registro;
+window.registrarReclamacaoSR = function (dados = {}) {
+    if (typeof window.srCriarReclamacao !== 'function') {
+        throw new Error('O módulo seguro de reclamações ainda não foi carregado. Atualize a página e tente novamente.');
+    }
+    // Todas as entradas de reclamação passam pela mesma validação de sessão e de propriedade do pedido.
+    return window.srCriarReclamacao(dados);
 };
 
 // =========================================================
 // CATÁLOGO DE PRODUTOS
 // =========================================================
 
+function normalizarChaveProdutoSR(valor) {
+    return String(valor || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
+function converterPrecoProdutoSR(valor) {
+    if (typeof valor === 'number') return Number.isFinite(valor) && valor >= 0 ? Number(valor.toFixed(2)) : NaN;
+    const bruto = String(valor ?? '').trim().replace(/R\$|\s/g, '');
+    if (!bruto) return NaN;
+    const normalizado = bruto.includes(',')
+        ? bruto.replace(/\./g, '').replace(',', '.')
+        : bruto;
+    const numero = Number(normalizado);
+    return Number.isFinite(numero) && numero >= 0 ? Number(numero.toFixed(2)) : NaN;
+}
+
+function lerListaCatalogoSR(chave) {
+    const valor = lerJsonSeguroSR(chave, []);
+    return Array.isArray(valor) ? valor : [];
+}
+
+function salvarListaCatalogoSR(chave, valor) {
+    try {
+        // Esta função também persiste o mapa de estoque, além das listas do catálogo.
+        localStorage.setItem(chave, JSON.stringify(valor ?? []));
+        return true;
+    } catch (erro) {
+        console.error(`Não foi possível salvar ${chave}:`, erro);
+        return false;
+    }
+}
+
+function notificarCatalogoAtualizadoSR() {
+    window.dispatchEvent(new CustomEvent('sr:catalogo-atualizado'));
+}
+
 async function carregarProdutosSR() {
     let baseProdutos = CONFIG_SITE_SR.catalogoFallback.slice();
 
     try {
-        const resp = await fetch('produtos.json');
+        const resp = await fetch('produtos.json', { cache: 'no-store' });
         if (resp.ok) {
             const listaJson = await resp.json();
-            if (Array.isArray(listaJson) && listaJson.length > 0) {
-                baseProdutos = listaJson;
-            }
+            if (Array.isArray(listaJson) && listaJson.length > 0) baseProdutos = listaJson;
         }
-    } catch {}
+    } catch {
+        // A cópia de fallback mantém o catálogo funcional quando o projeto é aberto sem servidor.
+    }
 
-    const customSalvos = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.produtosCustom, []);
-    const custom = Array.isArray(customSalvos) ? customSalvos : [];
+    const custom = lerListaCatalogoSR(CONFIG_SITE_SR.chaves.produtosCustom);
+    const edicoes = lerListaCatalogoSR(CONFIG_SITE_SR.chaves.catalogoEdicoes);
+    const ocultos = new Set(lerListaCatalogoSR(CONFIG_SITE_SR.chaves.produtosOcultos).map(String));
+    const estoqueSalvo = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.estoque, {});
+    const estoque = estoqueSalvo && typeof estoqueSalvo === 'object' ? estoqueSalvo : {};
+    const produtos = [];
 
-    const mapa = new Map();
-    baseProdutos.forEach((item, idx) => {
+    function mesclarProduto(item, origem = 'base') {
         if (!item || !item.nome) return;
-        const chave = String(item.nome).trim().toLowerCase();
-        mapa.set(chave, {
-            id: item.id || String(idx + 1),
-            nome: String(item.nome).trim(),
-            preco: Number(item.preco) || 0,
-            estoque: Number(item.estoque) >= 0 ? Number(item.estoque) : 5,
-            categoria: String(item.categoria || 'Colecionável').trim(),
-            pagina: item.pagina || 'produtos.html',
-            descricao: String(item.descricao || '').trim(),
-            destaque: Boolean(item.destaque),
-            imagem: String(item.imagem || 'imagens/produto.png').trim()
-        });
-    });
-
-    custom.forEach((item, idx) => {
-        if (!item || !item.nome) return;
-        const chave = String(item.nome).trim().toLowerCase();
-        const anterior = mapa.get(chave) || {};
-        mapa.set(chave, {
-            id: item.id || anterior.id || `custom_${idx + 1}`,
-            nome: String(item.nome).trim(),
-            preco: Number(item.preco) || Number(anterior.preco) || 0,
-            estoque: Number(item.estoque) >= 0 ? Number(item.estoque) : (Number(anterior.estoque) || 5),
+        const nome = String(item.nome).trim();
+        if (!nome) return;
+        const id = String(item.id || '').trim();
+        const idx = produtos.findIndex((produto) =>
+            (id && String(produto.id) === id) || normalizarChaveProdutoSR(produto.nome) === normalizarChaveProdutoSR(nome)
+        );
+        const anterior = idx >= 0 ? produtos[idx] : {};
+        const precoRecebido = converterPrecoProdutoSR(item.preco);
+        const produto = {
+            ...anterior,
+            ...item,
+            id: id || anterior.id || `produto_${produtos.length + 1}`,
+            nome,
+            preco: Number.isFinite(precoRecebido) ? precoRecebido : (Number(anterior.preco) || 0),
+            estoque: Number.isFinite(Number(estoque[nome])) ? Math.max(0, Number(estoque[nome])) :
+                (Number(item.estoque ?? anterior.estoque) >= 0 ? Number(item.estoque ?? anterior.estoque) : 5),
             categoria: String(item.categoria || anterior.categoria || 'Colecionável').trim(),
             pagina: item.pagina || anterior.pagina || 'produtos.html',
-            descricao: String(item.descricao || anterior.descricao || '').trim(),
+            descricao: String(item.descricao ?? anterior.descricao ?? '').trim(),
             destaque: Boolean(item.destaque ?? anterior.destaque),
-            imagem: String(item.imagem || anterior.imagem || 'imagens/produto.png').trim()
-        });
-    });
+            imagem: String(item.imagem || anterior.imagem || 'imagens/produto.png').trim(),
+            custom: origem === 'custom' ? true : Boolean(item.custom ?? anterior.custom)
+        };
+        if (idx >= 0) produtos[idx] = produto;
+        else produtos.push(produto);
+    }
 
-    return Array.from(mapa.values());
+    baseProdutos.forEach((item) => mesclarProduto(item, 'base'));
+    custom.forEach((item) => mesclarProduto(item, 'custom'));
+    // Edições do administrador sempre são aplicadas por último e prevalecem sobre produtos.json.
+    edicoes.forEach((item) => mesclarProduto(item, 'edicao'));
+
+    return produtos.filter((produto) =>
+        !ocultos.has(String(produto.id)) && !ocultos.has(normalizarChaveProdutoSR(produto.nome))
+    );
 }
 
 window.carregarProdutosSR = carregarProdutosSR;
+
+window.atualizarProdutoSR = async function (id, dados = {}) {
+    const produtos = await carregarProdutosSR();
+    const atual = produtos.find((produto) => String(produto.id) === String(id));
+    if (!atual) throw new Error('Produto não encontrado no catálogo. Atualize a página e tente novamente.');
+
+    const nomeNovo = String(dados.nome ?? atual.nome).trim();
+    if (!nomeNovo) throw new Error('Informe o nome do produto.');
+    const duplicado = produtos.find((produto) =>
+        String(produto.id) !== String(id) && normalizarChaveProdutoSR(produto.nome) === normalizarChaveProdutoSR(nomeNovo)
+    );
+    if (duplicado) throw new Error('Já existe outro produto com esse nome.');
+
+    const preco = converterPrecoProdutoSR(dados.preco ?? atual.preco);
+    if (!Number.isFinite(preco) || preco <= 0) throw new Error('Informe um preço válido maior que zero.');
+
+    const produtoAtualizado = {
+        ...atual,
+        id: String(atual.id),
+        nome: nomeNovo,
+        preco,
+        categoria: String(dados.categoria ?? atual.categoria ?? 'Colecionável').trim(),
+        descricao: String(dados.descricao ?? atual.descricao ?? '').trim(),
+        imagem: String(dados.imagem ?? atual.imagem ?? 'imagens/produto.png').trim(),
+        destaque: Boolean(dados.destaque ?? atual.destaque),
+        // A quantidade é controlada no módulo de estoque, não pelo formulário de dados do produto.
+        estoque: atual.estoque
+    };
+
+    const edicoes = lerListaCatalogoSR(CONFIG_SITE_SR.chaves.catalogoEdicoes);
+    const edicaoIndex = edicoes.findIndex((item) =>
+        String(item.id) === String(id) || normalizarChaveProdutoSR(item.nome) === normalizarChaveProdutoSR(atual.nome)
+    );
+    if (edicaoIndex >= 0) edicoes[edicaoIndex] = produtoAtualizado;
+    else edicoes.push(produtoAtualizado);
+    if (!salvarListaCatalogoSR(CONFIG_SITE_SR.chaves.catalogoEdicoes, edicoes)) {
+        throw new Error('Não foi possível salvar as alterações neste navegador. Verifique o espaço disponível.');
+    }
+
+    // Mantém os produtos adicionados pelo administrador compatíveis com as versões anteriores do projeto.
+    const custom = lerListaCatalogoSR(CONFIG_SITE_SR.chaves.produtosCustom);
+    const customIndex = custom.findIndex((item) => String(item.id) === String(id));
+    if (customIndex >= 0) {
+        custom[customIndex] = { ...custom[customIndex], ...produtoAtualizado };
+        if (!salvarListaCatalogoSR(CONFIG_SITE_SR.chaves.produtosCustom, custom)) {
+            throw new Error('O produto foi atualizado, mas não foi possível sincronizar a lista de produtos personalizados.');
+        }
+    }
+
+    if (normalizarChaveProdutoSR(atual.nome) !== normalizarChaveProdutoSR(nomeNovo)) {
+        const mapaEstoque = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.estoque, {}) || {};
+        if (Object.prototype.hasOwnProperty.call(mapaEstoque, atual.nome)) {
+            mapaEstoque[nomeNovo] = mapaEstoque[atual.nome];
+            delete mapaEstoque[atual.nome];
+            salvarListaCatalogoSR(CONFIG_SITE_SR.chaves.estoque, mapaEstoque);
+        }
+    }
+
+    notificarCatalogoAtualizadoSR();
+    return produtoAtualizado;
+};
+
+window.adicionarProdutoSR = async function (dados = {}) {
+    const nome = String(dados.nome || '').trim();
+    const preco = converterPrecoProdutoSR(dados.preco);
+    if (!nome) throw new Error('Informe o nome do produto.');
+    if (!Number.isFinite(preco) || preco <= 0) throw new Error('Informe um preço válido maior que zero.');
+
+    const produtos = await carregarProdutosSR();
+    if (produtos.some((produto) => normalizarChaveProdutoSR(produto.nome) === normalizarChaveProdutoSR(nome))) {
+        throw new Error('Já existe um produto com esse nome no catálogo.');
+    }
+
+    const produto = {
+        id: `custom_${Date.now()}`,
+        nome,
+        preco,
+        estoque: Math.max(0, parseInt(dados.estoque, 10) || 0),
+        categoria: String(dados.categoria || 'Colecionável').trim(),
+        pagina: 'produtos.html',
+        descricao: String(dados.descricao || '').trim(),
+        destaque: Boolean(dados.destaque),
+        imagem: String(dados.imagem || 'imagens/produto.png').trim(),
+        custom: true
+    };
+
+    const custom = lerListaCatalogoSR(CONFIG_SITE_SR.chaves.produtosCustom);
+    custom.push(produto);
+    if (!salvarListaCatalogoSR(CONFIG_SITE_SR.chaves.produtosCustom, custom)) {
+        throw new Error('Não foi possível cadastrar o produto neste navegador.');
+    }
+    const mapaEstoque = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.estoque, {}) || {};
+    mapaEstoque[nome] = produto.estoque;
+    salvarListaCatalogoSR(CONFIG_SITE_SR.chaves.estoque, mapaEstoque);
+    notificarCatalogoAtualizadoSR();
+    return produto;
+};
+
+window.removerProdutoSR = async function (id) {
+    const produtos = await carregarProdutosSR();
+    const alvo = produtos.find((produto) => String(produto.id) === String(id));
+    if (!alvo) return false;
+
+    const custom = lerListaCatalogoSR(CONFIG_SITE_SR.chaves.produtosCustom);
+    const customFiltrado = custom.filter((item) => String(item.id) !== String(id));
+    salvarListaCatalogoSR(CONFIG_SITE_SR.chaves.produtosCustom, customFiltrado);
+
+    const edicoes = lerListaCatalogoSR(CONFIG_SITE_SR.chaves.catalogoEdicoes)
+        .filter((item) => String(item.id) !== String(id));
+    salvarListaCatalogoSR(CONFIG_SITE_SR.chaves.catalogoEdicoes, edicoes);
+
+    const ocultos = lerListaCatalogoSR(CONFIG_SITE_SR.chaves.produtosOcultos).map(String);
+    if (!ocultos.includes(String(id))) ocultos.push(String(id));
+    salvarListaCatalogoSR(CONFIG_SITE_SR.chaves.produtosOcultos, ocultos);
+
+    notificarCatalogoAtualizadoSR();
+    return true;
+};
+
+function formatarPrecoHomeSR(valor) {
+    return (Number(valor) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+window.atualizarPrecosDestaquesSR = async function () {
+    const secao = document.querySelector('.destaques');
+    if (!secao) return false;
+    const catalogo = await carregarProdutosSR();
+    const porNome = new Map(catalogo.map((produto) => [normalizarChaveProdutoSR(produto.nome), produto]));
+
+    const cards = Array.from(secao.children).filter((elemento) =>
+        elemento.tagName === 'DIV' && elemento.querySelector('p') && elemento.querySelector('h3')
+    );
+    cards.forEach((card) => {
+        const nome = card.querySelector('p')?.textContent?.trim();
+        const produto = porNome.get(normalizarChaveProdutoSR(nome));
+        if (!produto) return;
+        const precoTexto = `R$ ${formatarPrecoHomeSR(produto.preco)}`;
+        const h3 = card.querySelector('h3');
+        if (h3) {
+            const strong = h3.querySelector('strong');
+            if (strong) strong.textContent = precoTexto;
+            else h3.textContent = precoTexto;
+        }
+        card.querySelectorAll('[data-nome]').forEach((botao) => {
+            botao.dataset.preco = String(produto.preco);
+            if (produto.imagem) botao.dataset.imagem = produto.imagem;
+        });
+        const idCard = card.querySelector('button[id^="card"]')?.id;
+        const modal = idCard ? document.getElementById(`modal-${idCard}`) : null;
+        modal?.querySelectorAll('[data-nome]').forEach((botao) => {
+            botao.dataset.preco = String(produto.preco);
+            if (produto.imagem) botao.dataset.imagem = produto.imagem;
+        });
+    });
+
+    return true;
+};
+
+window.srSincronizarCarrinhoComCatalogoSR = async function () {
+    const catalogo = await carregarProdutosSR();
+    const porNome = new Map(catalogo.map((produto) => [normalizarChaveProdutoSR(produto.nome), produto]));
+    const carrinho = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.carrinho, []);
+    if (!Array.isArray(carrinho) || carrinho.length === 0) return carrinho || [];
+
+    let alterou = false;
+    const atualizado = carrinho.map((item) => {
+        const produto = porNome.get(normalizarChaveProdutoSR(item.nome));
+        if (!produto) return item;
+        const base = Number(produto.preco) || 0;
+        const descontoCombo = Math.max(0, Math.min(0.99, Number(item.descontoCombo) || 0));
+        const precoAtual = Number((base * (1 - descontoCombo)).toFixed(2));
+        if (Number(item.preco) !== precoAtual || (produto.imagem && item.imagem !== produto.imagem)) alterou = true;
+        return {
+            ...item,
+            nome: produto.nome,
+            preco: precoAtual,
+            ...(descontoCombo > 0 ? { precoOriginal: base } : {}),
+            imagem: produto.imagem || item.imagem
+        };
+    });
+
+    if (alterou) localStorage.setItem(CONFIG_SITE_SR.chaves.carrinho, JSON.stringify(atualizado));
+    return atualizado;
+};
+
+// A edição feita em estoque.html é refletida nas outras abas abertas do mesmo navegador.
+window.addEventListener('storage', (evento) => {
+    const chavesCatalogo = [
+        CONFIG_SITE_SR.chaves.catalogoEdicoes,
+        CONFIG_SITE_SR.chaves.produtosCustom,
+        CONFIG_SITE_SR.chaves.produtosOcultos
+    ];
+    if (!chavesCatalogo.includes(evento.key)) return;
+
+    const pagina = window.location.pathname.toLowerCase();
+    if (pagina.endsWith('/index.html') || pagina.endsWith('/produtos.html') || pagina.endsWith('/carrinho.html')) {
+        window.location.reload();
+    }
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    const pagina = window.location.pathname.toLowerCase();
+    if (pagina.endsWith('/index.html') || pagina === '/' || pagina.endsWith('/')) {
+        window.atualizarPrecosDestaquesSR().catch((erro) => console.warn('Não foi possível atualizar os preços da página inicial:', erro));
+    }
+});
 
 function abreModalCliente() {
     const modal = document.getElementById('modalCliente');
@@ -421,12 +688,13 @@ function obterChaveCartoesUsuario() {
 }
 
 function lerCartoesUsuario() {
-    const chave = obterChaveCartoesUsuario();
-    const dados = lerJsonSeguroSR(chave, null);
-    if (Array.isArray(dados)) return dados;
+    const email = (localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || '').trim();
+    const logado = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioLogado) === 'true';
+    if (!logado || !email) return [];
 
-    const legado = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.cartoesBase, []);
-    return Array.isArray(legado) ? legado : [];
+    const chave = obterChaveCartoesUsuario();
+    const dados = lerJsonSeguroSR(chave, []);
+    return Array.isArray(dados) ? dados : [];
 }
 
 function salvarCartoesUsuario(lista) {
@@ -574,7 +842,7 @@ async function validaLogin() {
     const email = f.txtemail.value.trim().toLowerCase();
     const senha = f.txtsenha.value;
 
-    const expRegemail = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
+    const expRegemail = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
     if (!expRegemail.test(email)) {
         exibirAvisoSite('Preencha o Campo Email ou formato inválido!', '- Login -', () => {
             f.txtemail.focus();
@@ -670,6 +938,7 @@ function confirmaLogin() {
     localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioLogado, 'true');
     localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioAtual, email);
     localStorage.setItem(CONFIG_SITE_SR.chaves.usuarioNome, nomeUsuario);
+    window.dispatchEvent(new CustomEvent('sr:usuario-atualizado'));
     localStorage.setItem(CONFIG_SITE_SR.chaves.tipoUsuario, 'cliente');
     localStorage.setItem(CONFIG_SITE_SR.chaves.clienteLogado, JSON.stringify({
         nome: nomeUsuario,
@@ -696,7 +965,7 @@ function verificaMotivo() {
     }
 }
 
-function validaCadastro() {
+async function validaCadastro() {
     const f = document.frmcadastro;
     if (!f) return false;
 
@@ -710,7 +979,7 @@ function validaCadastro() {
     }
 
     const email = f.txtemail.value;
-    const expRegemail = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
+    const expRegemail = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
     if (!expRegemail.test(email.trim())) {
         exibirAvisoSite('Preencha o Campo Email ou formato inválido!', '- Cadastro -', () => {
             f.txtemail.focus();
@@ -740,6 +1009,37 @@ function validaCadastro() {
         exibirAvisoSite('Preencha o Campo Senha corretamente! Ela deve ter no mínimo 8 caracteres, contendo letras e números.', '- Cadastro -', () => {
             f.txtsenha.focus();
         });
+        return false;
+    }
+
+    // Evita duplicidade também com os cadastros iniciais do clientes.json.
+    // O projeto continua 100% front-end: o JSON é apenas a base inicial de demonstração.
+    const usuariosLocais = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.usuarios, []);
+    const listaUsuarios = Array.isArray(usuariosLocais) ? usuariosLocais : [];
+    let clientesIniciais = [];
+    try {
+        const respostaClientes = await fetch('clientes.json');
+        if (respostaClientes.ok) {
+            const dadosClientes = await respostaClientes.json();
+            if (Array.isArray(dadosClientes)) clientesIniciais = dadosClientes;
+        }
+    } catch (erro) {
+        console.warn('Não foi possível consultar clientes.json durante o cadastro.', erro);
+    }
+
+    const emailNormalizado = novoEmail => String(novoEmail || '').trim().toLowerCase();
+    const cpfNormalizado = novoCpf => String(novoCpf || '').replace(/\D/g, '');
+    const duplicadoLocal = listaUsuarios.some(u =>
+        emailNormalizado(u.email) === emailNormalizado(email) ||
+        (cpfNormalizado(u.cpf) && cpfNormalizado(u.cpf) === cpfNormalizado(cpf))
+    );
+    const duplicadoInicial = clientesIniciais.some(u =>
+        emailNormalizado(u.email) === emailNormalizado(email) ||
+        (cpfNormalizado(u.cpf) && cpfNormalizado(u.cpf) === cpfNormalizado(cpf))
+    );
+
+    if (duplicadoLocal || duplicadoInicial) {
+        exibirAvisoSite('Este e-mail ou CPF já está cadastrado! Tente entrar com sua conta.', '- Cadastro Duplicado -');
         return false;
     }
 
@@ -821,8 +1121,9 @@ function validarCepERaioLojaSR(cepBruto) {
         return { valido: false, mensagem: 'Informe um CEP válido com 8 dígitos.' };
     }
     const prefixo = parseInt(digitos.slice(0, 2), 10);
-    // Prefixos 01-19 (Grande SP / região sede de referência) ou 88-89 (Joinville/SC) simulam raio elegível de 15 km
-    const elegivelRetirada = (prefixo >= 1 && prefixo <= 19) || prefixo === 89;
+    // Demonstração acadêmica: CEPs iniciados em 89 são tratados como região elegível.
+    // Isso NÃO calcula distância real nem comprova raio de 15 km.
+    const elegivelRetirada = prefixo === 89;
     return {
         valido: true,
         cepFormatado: `${digitos.slice(0, 5)}-${digitos.slice(5)}`,
@@ -862,7 +1163,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const temPedidoAnterior = Array.isArray(pedidos) && pedidos.some((p) => {
             const mesmoEmail = emailAtual && String(p.clienteEmail || '').toLowerCase() === emailAtual;
             const mesmoCpf = cpfAtual && String(p.clienteCpf || '').replace(/\D/g, '') === cpfAtual;
-            return mesmoEmail || mesmoCpf;
+            return (mesmoEmail || mesmoCpf) && !String(p.status || '').toLowerCase().includes('cancel');
         });
 
         const usouShadow26 = Array.isArray(usados) && usados.some((u) => {
@@ -883,11 +1184,11 @@ document.addEventListener('DOMContentLoaded', () => {
         containerExtra.innerHTML = `
             <div class="form-group">
                 <label for="input-cep-sr">CEP</label>
-                <input type="text" id="input-cep-sr" maxlength="9" placeholder="00000-000">
+                <input type="text" id="input-cep-sr" maxlength="9" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" required>
             </div>
             <label style="display:flex; align-items:center; gap:8px; font-size:14px; color:#ffca28; cursor:pointer;">
                 <input type="checkbox" id="check-retirada-loja-sr" disabled>
-                <span>Retirar na Loja Física (raio de 15 km)</span>
+                <span>Consultar retirada na loja (simulação regional)</span>
             </label>
             <small id="status-cep-sr" style="color:#cccccc; font-size:12px; text-align:left;"></small>
         `;
@@ -931,16 +1232,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (statusCep) {
                     statusCep.textContent = info.elegivelRetirada
-                        ? `CEP ${info.cepFormatado} elegível para Retirada na Loja (até 15 km) • Prazo: ${info.prazoDias}.`
-                        : `CEP ${info.cepFormatado} fora do raio de 15 km para retirada local • Prazo entrega: ${info.prazoDias}.`;
+                        ? `CEP ${info.cepFormatado}: retirada regional disponível nesta simulação. A distância real deve ser confirmada com a loja • Prazo estimado: ${info.prazoDias}.`
+                        : `CEP ${info.cepFormatado}: retirada indisponível nesta simulação • Prazo estimado de entrega: ${info.prazoDias}.`;
                 }
                 renderizarCarrinho();
             });
         }
 
         if (checkRetirada) {
+            const camposEndereco = ['input-rua', 'input-cidade', 'input-estado']
+                .map((id) => document.getElementById(id)).filter(Boolean);
             checkRetirada.addEventListener('change', () => {
-                retiradaNaLojaAtiva = Boolean(checkRetirada.checked);
+                retiradaNaLojaAtiva = Boolean(checkRetirada.checked && !checkRetirada.disabled);
+                camposEndereco.forEach((campo) => {
+                    campo.required = !retiradaNaLojaAtiva;
+                    campo.setAttribute('aria-required', String(!retiradaNaLojaAtiva));
+                });
                 renderizarCarrinho();
             });
         }
@@ -969,33 +1276,40 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnCoupon && couponInput) {
         btnCoupon.onclick = () => {
             const codigoDigitado = couponInput.value.trim().toUpperCase();
-
-            if (codigoDigitado === '') {
+            if (!codigoDigitado) {
                 exibirMensagemCupom('Digite um cupom.', '#ffaa00');
                 return;
             }
-
-            const regraCupom = CONFIG_SITE_SR.cupons[codigoDigitado];
-            if (regraCupom) {
-                if (regraCupom.apenasPrimeiraCompra && clienteJaFezCompra()) {
-                    descontoCupomPerc = 0;
-                    cupomAtivo = '';
-                    exibirMensagemCupom('Cupom SHADOW26 é exclusivo para a primeira compra!', '#ff4444');
-                    renderizarCarrinho();
-                    return;
-                }
-
-                descontoCupomPerc = regraCupom.desconto;
-                cupomAtivo = codigoDigitado;
-                const porcText = Math.round(descontoCupomPerc * 100) + '%';
-                exibirMensagemCupom(`Cupom ${codigoDigitado} aplicado! (-${porcText})`, '#00ff88');
-                renderizarCarrinho();
-            } else {
-                descontoCupomPerc = 0;
-                cupomAtivo = '';
-                exibirMensagemCupom('Cupom inválido!', '#ff4444');
-                renderizarCarrinho();
+            if (cupomAtivo) {
+                exibirMensagemCupom(`O cupom ${cupomAtivo} já está aplicado. Cancele-o antes de escolher outro. Só é permitido um cupom por pedido.`, '#ffaa00');
+                return;
             }
+            const regraCupom = CONFIG_SITE_SR.cupons[codigoDigitado];
+            if (!regraCupom) {
+                exibirMensagemCupom('Cupom inválido.', '#ff4444');
+                return;
+            }
+            const identidade = srIdentidadeAtualCupom();
+            if (!identidade.email || localStorage.getItem('usuarioLogado') !== 'true') {
+                exibirMensagemCupom('Entre na sua conta para validar e resgatar um cupom.', '#ff4444');
+                return;
+            }
+            if (srCupomJaUtilizadoPelaConta(codigoDigitado)) {
+                exibirMensagemCupom(`O cupom ${codigoDigitado} já foi utilizado nesta conta e não pode ser resgatado novamente.`, '#ff4444');
+                return;
+            }
+            if (regraCupom.exclusivoVip && !window.srUsuarioVipAtual()) {
+                exibirMensagemCupom('SHADOW50 é exclusivo da conta cadastrada no Clube VIP. Entre com o e-mail usado no cadastro VIP.', '#ff4444');
+                return;
+            }
+            if (regraCupom.apenasPrimeiraCompra && clienteJaFezCompra()) {
+                exibirMensagemCupom('Cupom SHADOW26 é exclusivo para a primeira compra desta conta.', '#ff4444');
+                return;
+            }
+            descontoCupomPerc = regraCupom.desconto;
+            cupomAtivo = codigoDigitado;
+            exibirMensagemCupom(`Cupom ${codigoDigitado} aplicado! (-${Math.round(descontoCupomPerc * 100)}%). Não é possível acumular outro cupom.`, '#00ff88');
+            renderizarCarrinho();
         };
     }
 
@@ -1021,33 +1335,60 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function calcularTotaisCarrinho(itens) {
-        const totalUnidades = itens.reduce((acc, item) => acc + (Number(item.quantidade) || 0), 0);
-        const subtotalBruto = itens.reduce((acc, item) => acc + ((Number(item.preco) || 0) * (Number(item.quantidade) || 0)), 0);
-
-        const maiorItem = itens.reduce((max, item) => {
-            const p = Number(item.preco) || 0;
-            return p > max ? p : max;
+        const totalUnidades = itens.reduce((acc, item) => acc + Math.max(0, Number(item.quantidade) || 0), 0);
+        const subtotalBruto = itens.reduce((acc, item) => {
+            const preco = Math.max(0, Number(item.preco) || 0);
+            const quantidade = Math.max(0, Number(item.quantidade) || 0);
+            return acc + (preco * quantidade);
         }, 0);
 
         const descontoVolume = totalUnidades >= CONFIG_SITE_SR.minItensDescontoVolume
-            ? maiorItem * CONFIG_SITE_SR.descontoVolumePercentual
+            ? subtotalBruto * CONFIG_SITE_SR.descontoVolumePercentual
             : 0;
-
         const subtotalAposVolume = Math.max(0, subtotalBruto - descontoVolume);
         const valorDescontoCupom = subtotalAposVolume * descontoCupomPerc;
         const subtotalLiquido = Math.max(0, subtotalAposVolume - valorDescontoCupom);
 
+        // Frete grátis considera o subtotal bruto dos produtos, antes dos descontos, conforme a barra de progresso.
         const frete = subtotalBruto === 0
             ? 0
-            : (retiradaNaLojaAtiva || subtotalLiquido >= CONFIG_SITE_SR.limiteFreteGratis ? 0 : CONFIG_SITE_SR.valorFretePadrao);
+            : (retiradaNaLojaAtiva || subtotalBruto >= CONFIG_SITE_SR.limiteFreteGratis ? 0 : CONFIG_SITE_SR.valorFretePadrao);
 
-        const totalFinal = subtotalLiquido + frete;
+        let restanteParaDescontos = subtotalLiquido;
+        let descontoValePresente = 0;
+        let valePresenteAplicado = null;
+        try {
+            valePresenteAplicado = JSON.parse(localStorage.getItem('sr_ext_gift_aplicado') || 'null');
+        } catch { valePresenteAplicado = null; }
+        if (valePresenteAplicado && valePresenteAplicado.codigo) {
+            descontoValePresente = Math.min(restanteParaDescontos, Math.max(0, Number(valePresenteAplicado.valor) || 0));
+            restanteParaDescontos -= descontoValePresente;
+        }
+
+        const pontosResgateAtivo = localStorage.getItem('sr_nf_cupom_resgate_ativo') === 'true';
+        const saldoVoucherPontos = Math.max(0, Number(localStorage.getItem('sr_nf_cupom_resgate_valor')) || 30);
+        const descontoShadowPoints = pontosResgateAtivo ? Math.min(restanteParaDescontos, saldoVoucherPontos) : 0;
+        restanteParaDescontos -= descontoShadowPoints;
+
+        // Cada Shadow Coin vale R$ 0,10. O resgate só é consumido depois do pedido ser salvo.
+        const saldoCoins = Math.max(0, Math.floor(Number(localStorage.getItem('sr_mkt_shadow_coins')) || 0));
+        const aplicarCoins = localStorage.getItem('sr_mkt_coins_aplicar') === 'true';
+        const maxCoinsPorCompra = Math.floor((restanteParaDescontos + 0.000001) * 10);
+        const coinsUtilizadas = aplicarCoins ? Math.min(saldoCoins, maxCoinsPorCompra) : 0;
+        const descontoShadowCoins = Number((coinsUtilizadas * 0.10).toFixed(2));
+        const totalFinal = Number(Math.max(0, restanteParaDescontos - descontoShadowCoins + frete).toFixed(2));
+
         return {
             totalUnidades,
-            subtotal: subtotalBruto,
-            descontoVolume,
-            valorDesconto: valorDescontoCupom,
-            subtotalComDesconto: subtotalLiquido,
+            subtotal: Number(subtotalBruto.toFixed(2)),
+            descontoVolume: Number(descontoVolume.toFixed(2)),
+            valorDesconto: Number(valorDescontoCupom.toFixed(2)),
+            subtotalComDesconto: Number(subtotalLiquido.toFixed(2)),
+            descontoValePresente: Number(descontoValePresente.toFixed(2)),
+            valePresenteCodigo: valePresenteAplicado?.codigo || null,
+            descontoShadowPoints: Number(descontoShadowPoints.toFixed(2)),
+            descontoShadowCoins,
+            coinsUtilizadas,
             frete,
             totalFinal
         };
@@ -1066,6 +1407,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderizarCarrinho() {
         const carrinho = obterCarrinho();
+        const botaoComprar = document.querySelector('.btn-buy');
+        if (botaoComprar) {
+            if (carrinho.length === 0) {
+                botaoComprar.href = 'produtos.html';
+                botaoComprar.textContent = 'Explorar produtos';
+                botaoComprar.setAttribute('aria-label', 'Carrinho vazio. Explorar produtos da loja');
+            } else {
+                botaoComprar.href = '#tela-pagamento';
+                botaoComprar.textContent = 'Comprar';
+                botaoComprar.removeAttribute('aria-label');
+            }
+        }
 
         if (productsList && typeof window.reRenderizarCarrinhoSemReload !== 'function') {
             if (carrinho.length === 0) {
@@ -1109,6 +1462,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         atualizarResumo(carrinho);
+        window.dispatchEvent(new CustomEvent('sr:carrinho-atualizado'));
     }
 
     if (typeof window.alterarQuantidade !== 'function') {
@@ -1155,6 +1509,11 @@ document.addEventListener('DOMContentLoaded', () => {
             descontoVolume,
             valorDesconto,
             subtotalComDesconto,
+            descontoValePresente,
+            valePresenteCodigo,
+            descontoShadowPoints,
+            descontoShadowCoins,
+            coinsUtilizadas,
             frete,
             totalFinal
         } = calcularTotaisCarrinho(itens);
@@ -1179,6 +1538,16 @@ document.addEventListener('DOMContentLoaded', () => {
             breakdownHTML += `<p class="price-item" style="color: #00ff88;">- Desconto (${Math.round(descontoCupomPerc * 100)}%): R$ ${formatarBRLSiteSR(valorDesconto)}</p>`;
         }
 
+        if (descontoValePresente > 0) {
+            breakdownHTML += `<p class="price-item" style="color: #00e676;">- Vale-presente ${escaparTextoSiteSR(valePresenteCodigo || '')}: R$ ${formatarBRLSiteSR(descontoValePresente)}</p>`;
+        }
+        if (descontoShadowPoints > 0) {
+            breakdownHTML += `<p class="price-item" style="color: #00e676;">- Shadow Points resgatados (300 pts = R$ 30,00): R$ ${formatarBRLSiteSR(descontoShadowPoints)}</p>`;
+        }
+        if (descontoShadowCoins > 0) {
+            breakdownHTML += `<p class="price-item" style="color: #ffca28;">- Shadow Coins (${coinsUtilizadas}): R$ ${formatarBRLSiteSR(descontoShadowCoins)}</p>`;
+        }
+
         if (itens.length > 0) {
             if (retiradaNaLojaAtiva) {
                 breakdownHTML += `<p class="price-item" style="color: #00e676;">Retirada na Loja: GRÁTIS (R$ 0,00)</p>`;
@@ -1193,6 +1562,17 @@ document.addEventListener('DOMContentLoaded', () => {
         breakdownHTML += `<p class="total-final">Valor Total: <span>R$ ${formatarBRLSiteSR(totalFinal)}</span></p>`;
 
         priceBreakdown.innerHTML = breakdownHTML;
+        let avisoPontos = document.getElementById('sr-points-resgate-notice');
+        const pontosAtivos = localStorage.getItem('sr_nf_cupom_resgate_ativo') === 'true';
+        if (pontosAtivos && descontoShadowPoints > 0) {
+            if (!avisoPontos) {
+                avisoPontos = document.createElement('p');
+                avisoPontos.id = 'sr-points-resgate-notice';
+                avisoPontos.style.cssText = 'margin:8px 0;padding:8px 10px;border:1px solid #00a85a;border-radius:8px;color:#00e676;font-size:12px;';
+                priceBreakdown.parentNode.insertBefore(avisoPontos, priceBreakdown);
+            }
+            avisoPontos.textContent = `🎁 Resgate aplicado: ${descontoShadowPoints >= 29.995 ? '300 Shadow Points' : 'Shadow Points'} = R$ ${formatarBRLSiteSR(descontoShadowPoints)} de desconto. Veja a linha discriminada abaixo.`;
+        } else if (avisoPontos) avisoPontos.remove();
 
         if (modalTotalValue) {
             modalTotalValue.textContent = `Valor Total: R$ ${formatarBRLSiteSR(totalFinal)}`;
@@ -1206,12 +1586,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 avisoFrete.style.display = 'block';
                 avisoFrete.style.color = '#00e676';
                 avisoFrete.innerHTML = '🏬 Retirada na Loja selecionada — <strong>Frete Grátis</strong>!';
-            } else if (subtotalComDesconto >= CONFIG_SITE_SR.limiteFreteGratis) {
+            } else if (subtotal >= CONFIG_SITE_SR.limiteFreteGratis) {
                 avisoFrete.style.display = 'block';
                 avisoFrete.style.color = '#00e676';
-                avisoFrete.innerHTML = '🚚 Parabéns! Você ganhou <strong>Frete Grátis</strong> (acima de R$ 150,00)!';
+                avisoFrete.innerHTML = `🚚 Parabéns! Você ganhou <strong>Frete Grátis</strong> em compras a partir de R$ ${formatarBRLSiteSR(CONFIG_SITE_SR.limiteFreteGratis)}!`;
             } else {
-                const falta = formatarBRLSiteSR(CONFIG_SITE_SR.limiteFreteGratis - subtotalComDesconto);
+                const falta = formatarBRLSiteSR(CONFIG_SITE_SR.limiteFreteGratis - subtotal);
                 avisoFrete.style.display = 'block';
                 avisoFrete.style.color = '#ffca28';
                 avisoFrete.innerHTML = `🚚 Adicione mais <strong>R$ ${falta}</strong> para ganhar Frete Grátis!`;
@@ -1219,9 +1599,69 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Outros módulos podem solicitar a atualização, mas não recalculam nem sobrescrevem o resumo.
+    window.srAtualizarResumoCarrinho = function () {
+        atualizarResumo(obterCarrinho());
+    };
+    window.srObterResumoCarrinho = function () {
+        return calcularTotaisCarrinho(obterCarrinho());
+    };
+
+
+    function abrirModalPixDemonstrativo(total, aoConfirmar) {
+        let dlg = document.getElementById('sr-pix-demo-dialog');
+        if (!dlg) {
+            dlg = document.createElement('dialog');
+            dlg.id = 'sr-pix-demo-dialog';
+            dlg.style.cssText = 'max-width:480px;width:calc(100% - 28px);border:1px solid #C62828;border-radius:18px;background:#202020;color:#fff;padding:22px;box-shadow:0 16px 48px #000;';
+            dlg.innerHTML = `
+                <h2 style="margin:0 0 8px;color:#fff;text-align:center;">Pagamento via Pix (demonstração)</h2>
+                <p style="font-size:13px;color:#ffca28;text-align:center;">Este QR Code e esta chave são fictícios. Não faça uma transferência real.</p>
+                <div class="sr-pix-demo-qr" aria-label="QR Code fictício de demonstração" role="img"></div>
+                <p style="text-align:center;font-size:13px;">Valor demonstrativo: <strong id="sr-pix-demo-total" style="color:#00e676;"></strong></p>
+                <label for="sr-pix-demo-chave" style="display:block;font-size:12px;color:#ccc;margin:12px 0 5px;">Chave Pix fictícia para copiar</label>
+                <div style="display:flex;gap:6px;">
+                    <input id="sr-pix-demo-chave" value="shadowrealm-demo@pix.local" readonly style="flex:1;min-width:0;padding:9px;border:1px solid #C62828;border-radius:8px;background:#111;color:#fff;">
+                    <button type="button" id="sr-pix-demo-copy" style="padding:8px 12px;border-radius:8px;background:#333;color:#fff;border:1px solid #777;">Copiar</button>
+                </div>
+                <p style="font-size:11px;color:#aaa;margin:10px 0;">Nenhum pagamento real será processado. Ao confirmar, o pedido será registrado apenas para fins acadêmicos.</p>
+                <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+                    <button type="button" id="sr-pix-demo-cancel" style="padding:10px 16px;border-radius:20px;background:transparent;color:#fff;border:1px solid #C62828;">Voltar</button>
+                    <button type="button" id="sr-pix-demo-confirm" style="padding:10px 16px;border-radius:20px;background:#C62828;color:#fff;border:0;font-weight:bold;">Confirmar pagamento (simulação)</button>
+                </div>`;
+            const style = document.createElement('style');
+            style.id = 'sr-pix-demo-style';
+            style.textContent = `#sr-pix-demo-dialog::backdrop{background:rgba(0,0,0,.78)}.sr-pix-demo-qr{width:190px;height:190px;margin:14px auto;background-color:#fff;background-image:repeating-conic-gradient(#111 0% 25%,#fff 0% 50%);background-size:14px 14px;position:relative;border:10px solid #fff;border-radius:4px}.sr-pix-demo-qr:before,.sr-pix-demo-qr:after{content:'';position:absolute;width:42px;height:42px;background:repeating-linear-gradient(45deg,#111 0 5px,#fff 5px 10px);border:6px solid #fff;outline:4px solid #111}.sr-pix-demo-qr:before{left:3px;top:3px}.sr-pix-demo-qr:after{right:3px;bottom:3px}`;
+            document.head.appendChild(style);
+            document.body.appendChild(dlg);
+            dlg.querySelector('#sr-pix-demo-copy').addEventListener('click', async () => {
+                const inp = dlg.querySelector('#sr-pix-demo-chave');
+                try { await navigator.clipboard.writeText(inp.value); } catch { inp.select(); try { document.execCommand('copy'); } catch {} }
+                dlg.querySelector('#sr-pix-demo-copy').textContent = 'Copiado';
+            });
+            dlg.querySelector('#sr-pix-demo-cancel').addEventListener('click', () => dlg.close());
+        }
+        dlg.querySelector('#sr-pix-demo-total').textContent = `R$ ${formatarBRLSiteSR(total)}`;
+        const btn = dlg.querySelector('#sr-pix-demo-confirm');
+        btn.onclick = () => { dlg.close(); aoConfirmar(); };
+        if (!dlg.open) dlg.showModal();
+    }
+
     if (addressForm) {
-        addressForm.onsubmit = (e) => {
+        addressForm.onsubmit = async (e) => {
             e.preventDefault();
+
+            // Evita pedidos duplicados enquanto o catálogo atualizado é carregado.
+            if (addressForm.dataset.srProcessandoCheckout === 'true') return;
+            addressForm.dataset.srProcessandoCheckout = 'true';
+
+            try {
+                if (typeof window.srSincronizarCarrinhoComCatalogoSR === 'function') {
+                    await window.srSincronizarCarrinhoComCatalogoSR();
+                }
+                if (typeof window.srAtualizarResumoCarrinho === 'function') {
+                    window.srAtualizarResumoCarrinho();
+                }
 
             const carrinho = obterCarrinho();
             if (carrinho.length === 0) {
@@ -1240,9 +1680,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const rua = document.getElementById('input-rua')?.value.trim() || '';
             const cidade = document.getElementById('input-cidade')?.value.trim() || '';
-            const estado = document.getElementById('input-estado')?.value.trim() || '';
-            if (!rua || !cidade || !estado) {
-                exibirAvisoSite('Preencha o endereço completo de entrega antes de confirmar.', '- Endereço Incompleto -');
+            const estado = document.getElementById('input-estado')?.value.trim().toUpperCase() || '';
+            const cepDigitado = document.getElementById('input-cep-sr')?.value.trim() || '';
+            const cepInfo = validarCepERaioLojaSR(cepDigitado);
+            if (!cepInfo.valido) {
+                exibirAvisoSite('Informe um CEP válido com 8 dígitos para calcular a entrega.', '- CEP Inválido -');
+                document.getElementById('input-cep-sr')?.focus();
+                return;
+            }
+            if (!retiradaNaLojaAtiva && (!rua || !cidade || !estado || estado.length !== 2)) {
+                exibirAvisoSite('Preencha rua, cidade e UF (duas letras) para receber o pedido.', '- Endereço Incompleto -');
                 return;
             }
 
@@ -1263,7 +1710,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 descricaoPagamento = `${labelTipo} (${cartaoEscolhido.numeroMascarado})`;
             }
 
-            const { totalFinal } = calcularTotaisCarrinho(carrinho);
+            const calculoFinal = calcularTotaisCarrinho(carrinho);
+            if (metodo === 'pix' && window.__SR_PIX_CONFIRMADO__ !== true) {
+                abrirModalPixDemonstrativo(calculoFinal.totalFinal, () => {
+                    window.__SR_PIX_CONFIRMADO__ = true;
+                    if (addressForm.requestSubmit) addressForm.requestSubmit();
+                    else addressForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                });
+                return;
+            }
+            if (metodo === 'pix') window.__SR_PIX_CONFIRMADO__ = false;
+            const {
+                totalFinal, descontoShadowCoins, coinsUtilizadas,
+                descontoValePresente, valePresenteCodigo, descontoShadowPoints
+            } = calculoFinal;
 
             if (typeof window.darBaixaNoEstoque === 'function') {
                 const resultadoEstoque = window.darBaixaNoEstoque(carrinho);
@@ -1281,8 +1741,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 ? Math.max(...pedidos.map((p) => Number(p.numeroPedido) || 1000)) + 1
                 : 1001;
 
-            const cepDigitado = document.getElementById('input-cep-sr')?.value.trim() || '';
-
             pedidos.push({
                 numeroPedido: proximoNumero,
                 clienteEmail: usuarioAtual,
@@ -1290,22 +1748,70 @@ document.addEventListener('DOMContentLoaded', () => {
                 data: new Date().toLocaleDateString('pt-BR'),
                 timestamp: Date.now(),
                 status: retiradaNaLojaAtiva ? 'Pronto para Retirada na Loja' : 'Pedido Confirmado',
-                modalidadeEntrega: retiradaNaLojaAtiva ? 'Retirada na Loja (até 15 km)' : 'Entrega Padrão',
-                cep: cepDigitado,
+                etapaRastreio: retiradaNaLojaAtiva ? 4 : 0,
+                estoqueDevolvido: false,
+                modalidadeEntrega: retiradaNaLojaAtiva ? 'Retirada na Loja (elegibilidade simulada por CEP)' : 'Entrega Padrão',
+                cep: cepInfo.cepFormatado,
                 cartaoUsado: descricaoPagamento,
-                enderecoEntrega: `${rua} - ${cidade}/${estado}`,
+                enderecoEntrega: retiradaNaLojaAtiva ? 'Retirada na loja física' : `${rua} - ${cidade}/${estado}`,
                 cupom: cupomAtivo || null,
+                descontoValePresente,
+                valePresenteCodigo,
+                descontoShadowPoints,
+                descontoShadowCoins,
+                shadowCoinsUtilizadas: coinsUtilizadas,
                 total: Number(totalFinal.toFixed(2)),
                 itens: carrinho
             });
 
-            if (cupomAtivo === 'SHADOW26') {
-                const usados = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.cuponsUsados, []);
-                const listaUsados = Array.isArray(usados) ? usados : [];
-                listaUsados.push({ cupom: 'SHADOW26', email: usuarioAtual, cpf: cpfAtual, data: new Date().toLocaleDateString('pt-BR') });
-                localStorage.setItem(CONFIG_SITE_SR.chaves.cuponsUsados, JSON.stringify(listaUsados));
+            const pedidoRecemCriado = pedidos[pedidos.length - 1];
+            try {
+                const presente = JSON.parse(localStorage.getItem('sr_nf_modo_presente') || 'null');
+                if (presente && presente.ativo) {
+                    pedidoRecemCriado.presenteInfo = `Presente (${presente.embalagem || 'Embalagem especial'})${presente.mensagem ? ': ' + presente.mensagem : ''}`;
+                    localStorage.removeItem('sr_nf_modo_presente');
+                }
+            } catch {}
+
+            if (valePresenteCodigo) {
+                try {
+                    const cards = JSON.parse(localStorage.getItem('sr_ext_gift_cards') || '[]');
+                    const cardUsado = Array.isArray(cards) ? cards.find((card) => card.codigo === valePresenteCodigo) : null;
+                    if (cardUsado) {
+                        const saldoGiftRestante = Math.max(0, (Number(cardUsado.valor) || 0) - descontoValePresente);
+                        cardUsado.valor = Number(saldoGiftRestante.toFixed(2));
+                        cardUsado.usado = saldoGiftRestante < 0.005;
+                        cardUsado.usadoEm = new Date().toLocaleDateString('pt-BR');
+                        localStorage.setItem('sr_ext_gift_cards', JSON.stringify(cards));
+                    }
+                    localStorage.removeItem('sr_ext_gift_aplicado');
+                } catch {}
+            }
+            if (descontoShadowPoints > 0) {
+                const pontosRestantes = Math.max(0, Number(localStorage.getItem('sr_nf_cupom_resgate_valor')) || 30) - descontoShadowPoints;
+                if (pontosRestantes < 0.005) {
+                    localStorage.setItem('sr_nf_cupom_resgate_ativo', 'false');
+                    localStorage.removeItem('sr_nf_cupom_resgate_valor');
+                } else {
+                    localStorage.setItem('sr_nf_cupom_resgate_valor', pontosRestantes.toFixed(2));
+                    localStorage.setItem('sr_nf_cupom_resgate_ativo', 'true');
+                }
             }
 
+            if (cupomAtivo) {
+                const usados = lerJsonSeguroSR(CONFIG_SITE_SR.chaves.cuponsUsados, []);
+                const listaUsados = Array.isArray(usados) ? usados : [];
+                if (!listaUsados.some((r) => r.cupom === cupomAtivo && String(r.email || '').toLowerCase() === usuarioAtual)) {
+                    listaUsados.push({ cupom: cupomAtivo, email: usuarioAtual, cpf: cpfAtual, data: new Date().toLocaleDateString('pt-BR'), pedido: proximoNumero });
+                    localStorage.setItem(CONFIG_SITE_SR.chaves.cuponsUsados, JSON.stringify(listaUsados));
+                }
+            }
+
+            if (coinsUtilizadas > 0) {
+                const saldoAtual = Math.max(0, Math.floor(Number(localStorage.getItem('sr_mkt_shadow_coins')) || 0));
+                localStorage.setItem('sr_mkt_shadow_coins', String(Math.max(0, saldoAtual - coinsUtilizadas)));
+            }
+            localStorage.setItem('sr_mkt_coins_aplicar', 'false');
             localStorage.setItem(CONFIG_SITE_SR.chaves.pedidos, JSON.stringify(pedidos));
             localStorage.removeItem(CONFIG_SITE_SR.chaves.carrinho);
 
@@ -1323,6 +1829,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 },
                 true
             );
+            } finally {
+                addressForm.dataset.srProcessandoCheckout = 'false';
+            }
         };
     }
 
@@ -1405,6 +1914,13 @@ function renderizarCartoesSalvos() {
     const container = document.getElementById('listaCartoesSalvos');
     if (!container) return;
 
+    const estaLogado = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioLogado) === 'true' &&
+        Boolean((localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || '').trim());
+    if (!estaLogado) {
+        container.innerHTML = '<p style="color:#ffca28;font-size:16px;">Entre na sua conta para visualizar e gerenciar seus cartões. <a href="cliente.html" style="color:#fff;text-decoration:underline;">Fazer login</a></p>';
+        return;
+    }
+
     const cartoes = lerCartoesUsuario();
 
     if (cartoes.length === 0) {
@@ -1457,6 +1973,15 @@ if (form) {
     form.addEventListener('submit', (e) => {
         e.preventDefault();
 
+        const estaLogado = localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioLogado) === 'true' &&
+            Boolean((localStorage.getItem(CONFIG_SITE_SR.chaves.usuarioAtual) || '').trim());
+        if (!estaLogado) {
+            exibirAvisoSite('Faça login antes de cadastrar um cartão. Assim, os dados ficam associados à sua conta.', '- Login Necessário -', () => {
+                window.location.href = 'cliente.html';
+            });
+            return;
+        }
+
         const cartoes = lerCartoesUsuario();
         if (cartoes.length >= 2) {
             exibirAvisoSite('Você já atingiu o limite de 2 cartões (Principal e Secundário). Remova um para cadastrar outro.', '- Limite de Cartões -');
@@ -1492,7 +2017,8 @@ if (form) {
             return;
         }
 
-        resNumero.textContent = inputNumero.value;
+        const numeroParaConfirmacao = inputNumero.value.replace(/\D/g, '');
+        resNumero.textContent = `**** **** **** ${numeroParaConfirmacao.slice(-4)}`;
         resTitular.textContent = inputTitular.value;
         resValidade.textContent = inputValidade.value;
         resCvv.textContent = '•••';

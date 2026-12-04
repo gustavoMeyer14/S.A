@@ -12,26 +12,6 @@
     };
 
     // ----------------------------------------------------------------------
-    // 0. REMOÇÃO NÃO INTRUSIVA DO COMPARADOR DE FIGURES
-    // ----------------------------------------------------------------------
-    function removerComparadorFigures() {
-        try {
-            localStorage.removeItem('comparadorShadowRealm');
-            sessionStorage.removeItem('comparadorShadowRealm');
-        } catch {}
-
-        const limparElementos = () => {
-            document.querySelectorAll('.btn-comparar-card, .sr-barra-comparacao').forEach((el) => el.remove());
-        };
-
-        limparElementos();
-        new MutationObserver(limparElementos).observe(document.documentElement, {
-            childList: true,
-            subtree: true
-        });
-    }
-
-    // ----------------------------------------------------------------------
     // 1. ESTILOS ISOLADOS (PREFIXO sr-ext-)
     // ----------------------------------------------------------------------
     function injetarEstilosExtras() {
@@ -39,14 +19,6 @@
         const style = document.createElement('style');
         style.id = 'sr-ext-estilos';
         style.textContent = `
-            /* Oculta definitivamente qualquer resquício do Comparador de Figures */
-            .btn-comparar-card,
-            .sr-barra-comparacao {
-                display: none !important;
-                visibility: hidden !important;
-                pointer-events: none !important;
-            }
-
             .sr-ext-fab {
                 width: 48px;
                 height: 48px;
@@ -69,7 +41,7 @@
                 border-color: #ffca28;
                 transform: scale(1.1);
             }
-            /* Quick Buy sobe para top: 102px ocupando o lugar vago do comparador */
+            /* Compra rápida no card: botão compacto e acessível */
             .sr-ext-quickbuy {
                 position: absolute;
                 top: 102px;
@@ -574,12 +546,10 @@
                     return;
                 }
 
-                card.usado = true;
-                localStorage.setItem(CHAVES.giftCards, JSON.stringify(lista));
-                localStorage.setItem(CHAVES.giftAplicado, JSON.stringify({ codigo: card.codigo, valor: card.valor }));
+                localStorage.setItem(CHAVES.giftAplicado, JSON.stringify({ codigo: card.codigo, valor: Number(card.valor) || 0 }));
                 aplicarDescontoGiftNoCarrinho();
                 atualizarResumoEconomiaCarrinho();
-                avisarExtra(`🎉 Vale-presente ${card.codigo} (-R$ ${card.valor},00) aplicado!`);
+                avisarExtra(`🎉 Vale-presente ${card.codigo} aplicado. Saldo: R$ ${(Number(card.valor) || 0).toFixed(2).replace('.', ',')}. Ele só será consumido após a confirmação do pedido.`);
             };
         }
 
@@ -588,27 +558,9 @@
     }
 
     function aplicarDescontoGiftNoCarrinho() {
-        const aplicado = JSON.parse(localStorage.getItem(CHAVES.giftAplicado) || 'null');
-        if (!aplicado) return;
-
-        const summaryPrices = document.getElementById('summary-prices');
-        const summaryTotal = document.getElementById('summary-total');
-        if (!summaryPrices || !summaryTotal) return;
-
-        if (!document.getElementById('sr-ext-linha-gift')) {
-            const p = document.createElement('p');
-            p.id = 'sr-ext-linha-gift';
-            p.className = 'price-item';
-            p.style.color = '#00e676';
-            p.textContent = `Vale-Presente (${aplicado.codigo}): - R$ ${Number(aplicado.valor).toFixed(2).replace('.', ',')}`;
-            summaryPrices.appendChild(p);
-
-            const spanTotal = summaryTotal.querySelector('span');
-            if (spanTotal) {
-                const atual = parseFloat(spanTotal.textContent.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
-                const novo = Math.max(0, atual - Number(aplicado.valor));
-                spanTotal.textContent = `R$ ${novo.toFixed(2).replace('.', ',')}`;
-            }
+        // O cálculo e a exibição do desconto pertencem ao checkout central (site.js).
+        if (typeof window.srAtualizarResumoCarrinho === 'function') {
+            window.srAtualizarResumoCarrinho();
         }
     }
 
@@ -619,9 +571,14 @@
         const carrinho = JSON.parse(localStorage.getItem('carrinhoShadowRealm')) || [];
         if (carrinho.length === 0) return;
 
-        const subtotal = carrinho.reduce((acc, i) => acc + (Number(i.preco) * Number(i.quantidade)), 0);
+        const resumoCentral = typeof window.srObterResumoCarrinho === 'function'
+            ? window.srObterResumoCarrinho()
+            : null;
+        const subtotal = resumoCentral
+            ? Number(resumoCentral.subtotalComDesconto) || 0
+            : carrinho.reduce((acc, i) => acc + ((Number(i.preco) || 0) * (Number(i.quantidade) || 0)), 0);
         let economia = 0;
-        if (subtotal >= 250) economia += 19.90;
+        if (subtotal >= 700) economia += 25.00;
         const gift = JSON.parse(localStorage.getItem(CHAVES.giftAplicado) || 'null');
         if (gift) economia += Number(gift.valor) || 0;
         if (localStorage.getItem('sr_nf_cupom_resgate_ativo') === 'true') economia += 30;
@@ -647,10 +604,10 @@
     // ----------------------------------------------------------------------
     function abrirAssistenteGeek() {
         const perguntas = [
-            { q: '🚚 Prazo e Frete Grátis', r: 'Frete Grátis acima de R$ 250,00! Abaixo desse valor, o frete fixo é R$ 19,90 (entrega de 5 a 8 dias úteis).' },
+            { q: '🚚 Prazo e Frete Grátis', r: 'Frete Grátis a partir de R$ 700,00, em regiões elegíveis! Abaixo desse valor, o frete padrão é R$ 25,00 (entrega de 5 a 8 dias úteis).' },
             { q: '🗿 Escala e Material', r: 'Figures em resina maciça de alto padrão, pintura artesanal e escala colecionável 1/6.' },
-            { q: '🏷️ Cupons Disponíveis', r: 'Use SHADOW26 (10% OFF), GEEK15 (15% OFF) ou gire a Roleta da Sorte (🎰) para tentar o cupom VIP SHADOW50!' },
-            { q: '💳 Formas de Pagamento', r: 'Aceitamos Pix, Boleto Bancário e Cartão de Crédito em até 12x sem juros.' }
+            { q: '🏷️ Cupons Disponíveis', r: 'Use SHADOW26 (15% OFF), GEEK15 (15% OFF) ou gire a Roleta da Sorte (🎰) para tentar o cupom VIP SHADOW50!' },
+            { q: '💳 Formas de Pagamento', r: 'Aceitamos Pix, cartão de débito e cartão de crédito em até 12x sem juros.' }
         ];
 
         const dlg = abrirModalExtra(
@@ -754,7 +711,7 @@
         const pedidos = (JSON.parse(localStorage.getItem('pedidosShadowRealm')) || [])
             .filter((p) => (p.clienteEmail || '').trim().toLowerCase() === email && p.status !== 'Cancelado');
         const favoritos = JSON.parse(localStorage.getItem('favoritosShadowRealm')) || [];
-        const isVip = localStorage.getItem('vipShadowRealm') === 'true';
+        const isVip = typeof window.srUsuarioVipAtual === 'function' && window.srUsuarioVipAtual();
         const visitas = Number(localStorage.getItem(CHAVES.visitasCatalogo)) || 1;
 
         const conquistas = [
@@ -921,14 +878,12 @@
     // INICIALIZAÇÃO AUTOMÁTICA
     // ----------------------------------------------------------------------
     injetarEstilosExtras();
-    removerComparadorFigures();
 
     document.addEventListener('DOMContentLoaded', () => {
         const visitas = (Number(localStorage.getItem(CHAVES.visitasCatalogo)) || 0) + 1;
         localStorage.setItem(CHAVES.visitasCatalogo, String(visitas));
 
-        removerComparadorFigures();
-        aplicarTemaSalvo();
+            aplicarTemaSalvo();
         acoplarBotoesNoDock();
         ativarQuickBuy();
         ativarZoomEParcelas();

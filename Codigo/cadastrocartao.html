@@ -14,7 +14,7 @@
     <script src="modais-globais.js"></script>
     <script src="favoritos.js" defer></script>
     <script src="extras-loja.js" defer></script>
-    <script src="extras-marketplace-sr.js" defer></script>
+    <script src="EXTRA.MARKETPLACE.JS" defer></script>
 </head>
 
 <body>
@@ -49,6 +49,12 @@
     <main>
         <h2 style="margin: 20px;">Explore este mundo geek apenas se cadastrando!</h2>
         <p id="statusLimiteCartoes" style="margin: 0 20px 15px 20px; color: #ffca28; font-size: 15px; font-weight: bold;"></p>
+        <p style="margin: 0 20px 15px; color: #ffca28; font-size: 13px;" role="note">
+            Projeto demonstrativo: use somente dados fictícios. Nenhum pagamento real é processado; o site guarda apenas os 4 últimos dígitos do cartão e nunca salva o CVV.
+        </p>
+        <p id="avisoLoginCartao" hidden style="margin: 0 20px 15px; color: #ff8a8a;">
+            Faça <a href="cliente.html" style="color:#ffca28; text-decoration:underline;">login</a> para cadastrar ou consultar cartões.
+        </p>
 
         <form id="formCartao" class="formLogin">
             <fieldset class="login">
@@ -144,6 +150,14 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
+            const autenticado = localStorage.getItem('usuarioLogado') === 'true' && Boolean((localStorage.getItem('usuarioAtual') || '').trim());
+            const avisoLogin = document.getElementById('avisoLoginCartao');
+            const formularioCartao = document.getElementById('formCartao');
+            if (!autenticado) {
+                if (avisoLogin) avisoLogin.hidden = false;
+                formularioCartao?.querySelectorAll('input, button[type="submit"]').forEach((campo) => { campo.disabled = true; });
+            }
+
             const inputNumero = document.getElementById('numero');
             const inputEndereco = document.getElementById('endereco');
             const dicaEndereco = document.getElementById('dicaEnderecoCartao');

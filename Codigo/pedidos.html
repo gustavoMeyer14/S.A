@@ -21,9 +21,9 @@
     <script src="extras-loja.js" defer></script>
     <link rel="stylesheet" href="ajustes-seguros.css">
     <script src="loja-turbo.js" defer></script>
-    <script src="integracao-segura.js" defer></script>
+    <script src="intregacao-segura.js" defer></script>
     <script src="novas-funcoes-sr.js" defer></script>
-    <script src="extras-marketplace-sr.js" defer></script>
+    <script src="EXTRA.MARKETPLACE.JS" defer></script>
     <script src="shadow-realm-requisitos-sr.js" defer></script>
 
 
@@ -412,6 +412,8 @@
                 }).join('');
 
                 const estaCancelado = pedidoEstaCancelado(pedido.status);
+                const statusNormalizado = String(pedido.status || '').toLowerCase();
+                const podeCancelar = !estaCancelado && !/(trânsito|saiu para entrega|entregue)/i.test(statusNormalizado);
                 const classeStatus = estaCancelado ? 'pedido-status cancelado' : 'pedido-status';
 
                 const card = document.createElement('article');
@@ -436,7 +438,7 @@
                         <span class="pedido-total">Total: R$ ${Number(pedido.total || 0).toFixed(2).replace('.', ',')}</span>
                         <div class="pedido-acoes">
                             <button type="button" class="btn-rastrear" onclick="rastrearPedido(${Number(pedido.numeroPedido)})">Rastrear Pedido</button>
-                            ${!estaCancelado ? `<button type="button" class="btn-cancelar-pedido" onclick="abrirModalCancelarPedido(${Number(pedido.numeroPedido)})">Cancelar Pedido</button>` : ''}
+                            ${podeCancelar ? `<button type="button" class="btn-cancelar-pedido" onclick="abrirModalCancelarPedido(${Number(pedido.numeroPedido)})">Cancelar Pedido</button>` : ''}
                         </div>
                     </div>
                 `;
@@ -486,17 +488,29 @@
             const todosPedidos = lerPedidosStorage();
             const indice = todosPedidos.findIndex(p => Number(p.numeroPedido) === Number(pedidoAlvoCancelamento));
             if (indice !== -1 && !pedidoEstaCancelado(todosPedidos[indice].status)) {
-                todosPedidos[indice].status = 'Pedido Cancelado';
-                localStorage.setItem('pedidosShadowRealm', JSON.stringify(todosPedidos));
-
-                if (typeof devolverAoEstoque === 'function' && Array.isArray(todosPedidos[indice].itens)) {
-                    devolverAoEstoque(todosPedidos[indice].itens);
-                } else if (typeof obterEstoque === 'function' && typeof definirEstoque === 'function' && Array.isArray(todosPedidos[indice].itens)) {
-                    todosPedidos[indice].itens.forEach(item => {
-                        const atual = obterEstoque(item.nome);
-                        definirEstoque(item.nome, atual + (Number(item.quantidade) || 1));
-                    });
+                const pedido = todosPedidos[indice];
+                const statusAtual = String(pedido.status || '').toLowerCase();
+                if (/(trânsito|saiu para entrega|entregue)/i.test(statusAtual)) {
+                    if (window.srModal?.alerta) {
+                        window.srModal.alerta('Este pedido já avançou para a etapa de envio e não pode mais ser cancelado por aqui.', '- Cancelamento indisponível -');
+                    }
+                    return;
                 }
+
+                pedido.status = 'Pedido Cancelado';
+                if (pedido.estoqueDevolvido !== true && Array.isArray(pedido.itens)) {
+                    if (typeof devolverAoEstoque === 'function') {
+                        devolverAoEstoque(pedido.itens);
+                        pedido.estoqueDevolvido = true;
+                    } else if (typeof obterEstoque === 'function' && typeof definirEstoque === 'function') {
+                        pedido.itens.forEach(item => {
+                            const atual = obterEstoque(item.nome);
+                            definirEstoque(item.nome, atual + (Number(item.quantidade) || 1));
+                        });
+                        pedido.estoqueDevolvido = true;
+                    }
+                }
+                localStorage.setItem('pedidosShadowRealm', JSON.stringify(todosPedidos));
             }
 
             const modal = document.getElementById('modalCancelarPedido');

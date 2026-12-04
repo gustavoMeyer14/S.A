@@ -15,7 +15,9 @@ body {
 
 header {
   background: linear-gradient(90deg, #4a0404 0%, #C62828 35%, #ff2a2a 50%, #C62828 65%, #4a0404 100%);
-  border-bottom: 2px solid linear-gradient(90deg, #4a0404 0%, #C62828 35%, #ff2a2a 50%, #C62828 65%, #4a0404 100%);
+  border-bottom: 2px solid #7c1515;
+  border-top: 0;
+  margin-top: 0;
   height: 100px;
   width: auto;
 }
@@ -738,7 +740,9 @@ footer a:hover {
   padding: 20px;
   display: flex;
   flex-direction: column;
-  max-height: 700px;
+  /* O resumo acompanha os descontos extras; a rolagem fica no modal pai. */
+  max-height: none;
+  overflow: visible;
 }
 
 .checkout-summary h2 {
@@ -876,10 +880,14 @@ dialog.menor>div:last-child {
   top: 0;
   left: 0;
   width: 100vw;
-  height: 100vh;
+  min-height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 12px 0;
   background-color: rgba(0, 0, 0, 0.75);
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   z-index: 999;
 
@@ -904,6 +912,11 @@ dialog.menor>div:last-child {
   padding: 25px 40px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   position: relative;
+  height: auto;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
 }
 
 /* Título Centralizado do Modal */
@@ -1622,33 +1635,21 @@ dialog .btn-fechar {
    ESTILO MARKETPLACE / SHOPEE VIBE (ADITIVO)
    ========================================================================== */
 
-/* 1. Barra Superior de Oferta Relâmpago */
+/* 1. Faixa utilitária única, discreta e sem contador de urgência */
 .shopee-topbar {
-  background: linear-gradient(90deg, #7a0c0c, #ff3d00, #7a0c0c);
+  background: #1b0909;
   color: #ffffff;
-  font-size: 14px;
-  padding: 8px 15px;
+  font-size: 12px;
+  min-height: 38px;
+  padding: 5px 18px;
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  border-bottom: 1px solid #ff7043;
+  gap: 14px;
+  flex-wrap: nowrap;
+  border-bottom: 1px solid rgba(198, 40, 40, .55);
 }
-
-.shopee-topbar>span {
-  margin: 0;
-  /* Anula o margin: 0 auto do seletor * */
-}
-
-.shopee-timer b {
-  background-color: #000000;
-  color: #ffca28;
-  padding: 2px 8px;
-  border-radius: 5px;
-  font-family: monospace;
-  font-size: 15px;
-}
+.shopee-topbar > span { margin: 0; }
 
 /* 2. Banner Principal e Cupons na Home */
 .shopee-vitrine-extras {

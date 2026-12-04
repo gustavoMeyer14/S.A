@@ -15,7 +15,7 @@
     <script src="modais-globais.js"></script>
     <script src="favoritos.js" defer></script>
     <script src="extras-loja.js" defer></script>
-    <script src="extras-marketplace-sr.js" defer></script>
+    <script src="EXTRA.MARKETPLACE.JS" defer></script>
 </head>
 
 <body>
@@ -49,7 +49,7 @@
 
     <h2 style="font-size: 35px; margin: 20px;">Cadastro</h2>
 
-    <form name="frmcadastro" method="post" class="formLogin" action="#" onsubmit="return validaCadastro()">
+    <form name="frmcadastro" method="post" class="formLogin" action="#" onsubmit="event.preventDefault(); validaCadastro(); return false;">
 
         <fieldset class="login">
             <div class="colunas">

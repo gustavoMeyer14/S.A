@@ -1,6 +1,6 @@
 /* loja-turbo.js */
 // =========================================================
-// LOJA TURBO: AUTOCOMPLETE, COMPARADOR, VISTOS RECENTEMENTE,
+// LOJA TURBO: AUTOCOMPLETE, VISTOS RECENTEMENTE,
 // PRODUTOS CUSTOMIZADOS & COMPROVANTE DE PEDIDOS
 // =========================================================
 
@@ -28,7 +28,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     renderizarProdutosCustomizadosNaVitrine(catalogo);
     injetarAutocompleteBusca(catalogo);
-    injetarComparadorFigures(catalogo);
     registrarEMostrarVistosRecentemente(catalogo);
     turbinarPaginaPedidos();
 });
@@ -183,107 +182,7 @@ function injetarAutocompleteBusca(catalogo) {
     });
 }
 
-// 3. Comparador de Figures lado a lado
-function injetarComparadorFigures(catalogo) {
-    const cards = document.querySelectorAll('.destaques > div');
-    if (!cards.length) return;
-
-    let selecionados = [];
-
-    cards.forEach(card => {
-        const nomeEl = card.querySelector('p');
-        if (!nomeEl || card.querySelector('.btn-comparar-card')) return;
-
-        const nome = nomeEl.innerText.trim();
-        const btnComp = document.createElement('button');
-        btnComp.type = 'button';
-        btnComp.className = 'btn-comparar-card';
-        btnComp.title = 'Comparar figure lado a lado';
-        btnComp.textContent = '⚖️';
-
-        btnComp.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const idx = selecionados.indexOf(nome);
-            if (idx >= 0) {
-                selecionados.splice(idx, 1);
-                btnComp.classList.remove('ativo');
-            } else {
-                if (selecionados.length >= 3) {
-                    window.srModal?.alerta('Você pode comparar no máximo <strong>3 figures</strong> por vez!', '- Comparador -', true);
-                    return;
-                }
-                selecionados.push(nome);
-                btnComp.classList.add('ativo');
-            }
-            atualizarBarraComparacao();
-        });
-
-        card.appendChild(btnComp);
-    });
-
-    const barra = document.createElement('div');
-    barra.id = 'sr-barra-comparacao';
-    barra.className = 'sr-barra-comparacao';
-    document.body.appendChild(barra);
-
-    function atualizarBarraComparacao() {
-        if (selecionados.length === 0) {
-            barra.classList.remove('visivel');
-            return;
-        }
-        barra.classList.add('visivel');
-        const nomesSeguros = selecionados.map(n => escTurboSR(n)).join(' • ');
-        barra.innerHTML = `
-            <span>⚖️ Comparando <strong>${selecionados.length}/3</strong>: ${nomesSeguros}</span>
-            <div style="display:flex; gap:8px; margin:0;">
-                <button type="button" class="sr-btn-primario" id="btnAbrirComparadorSR" style="padding:7px 16px; font-size:13px;">Comparar Agora</button>
-                <button type="button" class="sr-btn-secundario" id="btnLimparComparadorSR" style="padding:7px 12px; font-size:13px;">Limpar</button>
-            </div>
-        `;
-
-        const btnLimpar = document.getElementById('btnLimparComparadorSR');
-        if (btnLimpar) {
-            btnLimpar.onclick = () => {
-                selecionados = [];
-                document.querySelectorAll('.btn-comparar-card').forEach(b => b.classList.remove('ativo'));
-                atualizarBarraComparacao();
-            };
-        }
-
-        const btnAbrir = document.getElementById('btnAbrirComparadorSR');
-        if (btnAbrir) {
-            btnAbrir.onclick = () => {
-                const itens = selecionados
-                    .map(n => catalogo.find(p => String(p.nome || '').toLowerCase() === n.toLowerCase()))
-                    .filter(Boolean);
-
-                const html = `
-                    <div class="sr-grid-comparacao">
-                        ${itens.map(item => {
-                            const precoNum = Number(item.preco) || 0;
-                            const est = typeof obterEstoque === 'function' ? obterEstoque(item.nome) : (Number(item.estoque) || 3);
-                            const parcela = (precoNum / 12).toFixed(2).replace('.', ',');
-                            return `
-                                <div class="sr-col-comparacao">
-                                    <img src="${escTurboSR(item.imagem || 'imagens/produto.png')}" alt="${escTurboSR(item.nome)}">
-                                    <h4>${escTurboSR(item.nome)}</h4>
-                                    <p><strong>Anime:</strong> ${escTurboSR(item.categoria || 'Geek')}</p>
-                                    <p><strong>Preço:</strong> <span style="color:#ffca28;">R$ ${precoNum.toFixed(2).replace('.', ',')}</span></p>
-                                    <p><strong>Parcelas:</strong> 12x de R$ ${parcela}</p>
-                                    <p><strong>Estoque:</strong> ${est > 0 ? est + ' un.' : 'Esgotado'}</p>
-                                    <p style="font-size:12px; color:#bbb;">${escTurboSR((item.descricao || '').slice(0, 130))}...</p>
-                                </div>
-                            `;
-                        }).join('')}
-                    </div>
-                `;
-                window.srModal?.alerta(html, '- Comparação de Figures ⚖️ -', true);
-            };
-        }
-    }
-}
-
-// 4. Vistos Recentemente
+// 3. Vistos Recentemente
 function registrarEMostrarVistosRecentemente(catalogo) {
     const CHAVE_VISTOS = 'vistosRecentementeSR';
 

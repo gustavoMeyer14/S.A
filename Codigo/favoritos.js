@@ -74,7 +74,7 @@
             btn.classList.toggle('ativo', ativo);
             btn.setAttribute('aria-pressed', ativo ? 'true' : 'false');
             btn.title = ativo ? 'Remover dos Favoritos' : 'Adicionar aos Favoritos';
-            btn.innerHTML = ativo ? '❤️' : '🤍';
+            btn.innerHTML = ativo ? '⭐' : '☆';
         });
 
         atualizarBadgeFavoritos();
@@ -139,7 +139,7 @@
 
         secao.style.display = 'block';
         secao.innerHTML = `
-            <h3 style="margin:0 0 14px 0; color:#ffca28;">❤️ Seus Favoritos (${lista.length})</h3>
+            <h3 style="margin:0 0 14px 0; color:#ffca28;">⭐ Seus Favoritos (${lista.length})</h3>
             <div style="display:flex; flex-wrap:wrap; gap:12px;">
                 ${lista.map((item) => `
                     <div style="background:#1e1e1e; border:1px solid #333; border-radius:12px; padding:10px 14px; display:flex; align-items:center; gap:10px;">

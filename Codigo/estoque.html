@@ -15,8 +15,8 @@
     <script src="favoritos.js" defer></script>
     <script src="extras-loja.js" defer></script>
     <link rel="stylesheet" href="ajustes-seguros.css">
-<script src="integracao-segura.js" defer></script>
-<script src="extras-marketplace-sr.js" defer></script>
+<script src="intregacao-segura.js" defer></script>
+<script src="EXTRA.MARKETPLACE.JS" defer></script>
     <style>
         .painel-estoque {
             width: 94%;
@@ -597,6 +597,10 @@
     </footer>
 
     <script>
+        const CHAVE_ESTOQUE_SR = 'estoqueShadowRealm';
+        const CHAVE_CATALOGO_SR = 'produtosCatalogoEdicoesShadowRealm';
+        const CHAVE_CUSTOM_SR = 'produtosCustomShadowRealm';
+        const CHAVE_OCULTOS_SR = 'produtosOcultosShadowRealm';
         const formProd = document.getElementById('formGerenciarProduto');
         const inputId = document.getElementById('prod-id');
         const inputNome = document.getElementById('prod-nome');
@@ -668,9 +672,9 @@
                     <td>${statusHTML}</td>
                     <td>
                         <div class="controles-qtd">
-                            <button type="button" class="btn-est" onclick="ajustar('${prod.nome.replace(/'/g, "\\'")}', -1)">-</button>
+                            <button type="button" class="btn-est" data-ajustar-estoque data-delta="-1" data-nome="${String(prod.nome).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">-</button>
                             <strong style="min-width: 28px; text-align: center; font-size: 18px;">${qtd}</strong>
-                            <button type="button" class="btn-est" onclick="ajustar('${prod.nome.replace(/'/g, "\\'")}', 1)">+</button>
+                            <button type="button" class="btn-est" data-ajustar-estoque data-delta="1" data-nome="${String(prod.nome).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}">+</button>
                         </div>
                     </td>
                     <td>
@@ -684,9 +688,23 @@
             });
         }
 
-        function ajustar(nome, delta) {
-            definirEstoque(nome, obterEstoque(nome) + delta);
-            renderizarTabelaEstoque();
+        const corpoTabelaEstoque = document.getElementById('corpoTabelaEstoque');
+        if (corpoTabelaEstoque && corpoTabelaEstoque.dataset.ajusteDelegado !== 'true') {
+            corpoTabelaEstoque.dataset.ajusteDelegado = 'true';
+            corpoTabelaEstoque.addEventListener('click', async (event) => {
+                const botao = event.target.closest('[data-ajustar-estoque]');
+                if (!botao) return;
+                event.preventDefault();
+                event.stopPropagation();
+                const nome = botao.dataset.nome || '';
+                const delta = Number(botao.dataset.delta) || 0;
+                if (!nome || !delta) return;
+                await window.promessaEstoqueSR;
+                const atual = obterEstoque(nome);
+                if (atual + delta < 0) return;
+                definirEstoque(nome, atual + delta);
+                await renderizarTabelaEstoque();
+            });
         }
 
         window.prepararEdicaoProduto = async function (id) {
@@ -743,30 +761,41 @@
                 destaque: inputDestaque.checked
             };
 
-            if (inputId.value) {
-                await atualizarProdutoSR(inputId.value, dados);
-                if (window.srModal && typeof window.srModal.alerta === 'function') {
-                    window.srModal.alerta('Produto atualizado com sucesso!', '- Produto Atualizado -');
+            try {
+                if (inputId.value) {
+                    await atualizarProdutoSR(inputId.value, dados);
+                    if (window.srModal && typeof window.srModal.alerta === 'function') {
+                        window.srModal.alerta('Produto atualizado com sucesso! O novo preço já está disponível no catálogo da loja.', '- Produto Atualizado -');
+                    } else {
+                        alert('Produto atualizado com sucesso! O novo preço já está disponível no catálogo da loja.');
+                    }
                 } else {
-                    alert('Produto atualizado com sucesso!');
+                    await adicionarProdutoSR(dados);
+                    if (window.srModal && typeof window.srModal.alerta === 'function') {
+                        window.srModal.alerta('Novo produto adicionado com sucesso!', '- Produto Cadastrado -');
+                    } else {
+                        alert('Novo produto adicionado com sucesso!');
+                    }
                 }
-            } else {
-                await adicionarProdutoSR(dados);
+
+                resetarFormularioProduto();
+                await renderizarTabelaEstoque();
+            } catch (erro) {
+                const mensagem = erro?.message || 'Não foi possível salvar o produto. Verifique os dados e tente novamente.';
                 if (window.srModal && typeof window.srModal.alerta === 'function') {
-                    window.srModal.alerta('Novo produto adicionado com sucesso!', '- Produto Cadastrado -');
+                    window.srModal.alerta(mensagem, '- Não foi possível salvar -');
                 } else {
-                    alert('Novo produto adicionado com sucesso!');
+                    alert(mensagem);
                 }
             }
-
-            resetarFormularioProduto();
-            renderizarTabelaEstoque();
         });
 
         document.getElementById('btnResetarEstoque').addEventListener('click', () => {
             const executarReset = () => {
                 localStorage.removeItem(CHAVE_ESTOQUE_SR);
                 localStorage.removeItem(CHAVE_CATALOGO_SR);
+                localStorage.removeItem(CHAVE_CUSTOM_SR);
+                localStorage.removeItem(CHAVE_OCULTOS_SR);
                 window.location.reload();
             };
 

@@ -3,20 +3,14 @@
 // =========================================================
 
 const CONFIG_SHOPEE_SR = {
-    chaveFimOferta: 'fimOfertaShopee',
     chaveCarrinho: 'carrinhoShadowRealm',
     chaveFavoritos: 'favoritosShadowRealm',
     chaveVip: 'vipShadowRealm',
     chaveNotificacoes: 'notificacoesShadowRealm',
-    duracaoPadraoMs: (2 * 3600 + 45 * 60 + 19) * 1000,
-    duracaoRenovacaoMs: 3 * 3600 * 1000,
-    limiteFreteGratis: 150,
+    limiteFreteGratis: 700,
     cupomDestaque: 'SHADOW26',
-    descontosCard: ['15%', '20%', '25%', '30%', '10%'],
-    vendidosCard: ['420', '1,1 mil', '890', '2,3 mil', '650', '980', '1,5 mil', '3,1 mil', '510', '1,8 mil']
 };
 
-let intervaloCronometroSR = null;
 
 document.addEventListener('DOMContentLoaded', () => {
     injetarEstilosTurboShopeeSR();
@@ -64,49 +58,68 @@ function injetarEstilosTurboShopeeSR() {
             position: relative;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
+            width: 46px;
+            height: 46px;
+            margin: 0 2px;
+            flex: 0 0 auto;
+            z-index: 10020;
         }
         .sr-btn-notif {
-            background: #151515;
-            color: #ffca28;
-            border: 1px solid #ffca28;
-            border-radius: 20px;
-            padding: 6px 12px;
-            font-size: 13px;
-            font-weight: 700;
+            position: relative;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(0,0,0,.13);
+            color: #fff;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            transition: transform 0.2s, background-color 0.2s;
+            justify-content: center;
+            transition: background-color .2s ease, transform .2s ease;
         }
-        .sr-btn-notif:hover {
-            transform: scale(1.05);
-            background: #262626;
+        .sr-btn-notif:hover,
+        .sr-btn-notif:focus-visible {
+            background: rgba(255,255,255,.16);
+            transform: translateY(-1px);
+            outline: 2px solid rgba(255,255,255,.45);
+            outline-offset: 2px;
         }
+        .sr-notif-icon { font-size: 25px; line-height: 1; filter: grayscale(1) brightness(0) invert(1); }
         .sr-notif-count {
-            background: #ff3d00;
-            color: #ffffff;
+            position: absolute;
+            top: 1px;
+            right: 0;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            border: 2px solid #9d1717;
             border-radius: 999px;
-            padding: 1px 6px;
-            font-size: 11px;
+            background: #ffca28;
+            color: #1b0909;
+            font-size: 10px;
+            line-height: 13px;
             font-weight: 900;
+            text-align: center;
         }
         .sr-notif-painel {
             display: none;
-            position: fixed;
-            top: 138px;
-            right: 20px;
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
             width: 340px;
-            max-width: calc(100vw - 24px);
-            max-height: 420px;
+            max-width: min(340px, calc(100vw - 24px));
+            max-height: min(420px, calc(100vh - 130px));
             overflow-y: auto;
             background: #141414;
             color: #ffffff;
-            border: 2px solid #C62828;
+            border: 1px solid #C62828;
             border-radius: 16px;
             padding: 14px;
-            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.85);
-            z-index: 99999;
+            box-shadow: 0 14px 35px rgba(0, 0, 0, 0.65);
+            z-index: 10030;
             text-align: left;
         }
         .sr-notif-painel.aberto {
@@ -158,29 +171,6 @@ function injetarEstilosTurboShopeeSR() {
             font-size: 10px;
             color: #999999;
         }
-        .sr-beneficios-strip {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 12px;
-            margin-top: 18px;
-        }
-        .sr-beneficio-card {
-            background: #181818;
-            border: 1px solid #444;
-            border-radius: 14px;
-            padding: 12px 14px;
-            text-align: left;
-        }
-        .sr-beneficio-card strong {
-            display: block;
-            color: #ffca28;
-            font-size: 14px;
-            margin-bottom: 3px;
-        }
-        .sr-beneficio-card span {
-            color: #cccccc;
-            font-size: 12px;
-        }
     `;
     document.head.appendChild(style);
 }
@@ -210,55 +200,41 @@ function copiarPorExecCommandSR(texto) {
 }
 
 function injetarBarraTopo() {
-    const header = document.querySelector('header');
-    if (!header || document.querySelector('.shopee-topbar')) return;
-
-    const topBar = document.createElement('div');
-    topBar.className = 'shopee-topbar';
-    topBar.innerHTML = `
-        <span>⚡ <strong>OFERTA RELÂMPAGO SHADOW REALM</strong> • Frete Grátis acima de R$ ${CONFIG_SHOPEE_SR.limiteFreteGratis} •</span>
-        <span class="shopee-timer">Termina em: <b id="cronometro-shopee">02:45:19</b></span>
-        <span>• Use o cupom <strong>${CONFIG_SHOPEE_SR.cupomDestaque}</strong> (15% 1ª compra)</span>
-    `;
-    document.body.insertBefore(topBar, header);
-
-    let fimOferta = parseInt(localStorage.getItem(CONFIG_SHOPEE_SR.chaveFimOferta), 10);
-
-    if (!fimOferta || Number.isNaN(fimOferta) || fimOferta <= Date.now()) {
-        fimOferta = Date.now() + CONFIG_SHOPEE_SR.duracaoPadraoMs;
-        try {
-            localStorage.setItem(CONFIG_SHOPEE_SR.chaveFimOferta, String(fimOferta));
-        } catch {
-            // Ignora falha de escrita
-        }
-    }
-
-    function atualizarCronometro() {
-        let restanteMs = fimOferta - Date.now();
-
-        if (restanteMs <= 0) {
-            fimOferta = Date.now() + CONFIG_SHOPEE_SR.duracaoRenovacaoMs;
-            try {
-                localStorage.setItem(CONFIG_SHOPEE_SR.chaveFimOferta, String(fimOferta));
-            } catch {
-                // Ignora falha de escrita
-            }
-            restanteMs = fimOferta - Date.now();
-        }
-
-        const segundosTotais = Math.max(0, Math.floor(restanteMs / 1000));
-        const h = String(Math.floor(segundosTotais / 3600)).padStart(2, '0');
-        const m = String(Math.floor((segundosTotais % 3600) / 60)).padStart(2, '0');
-        const s = String(segundosTotais % 60).padStart(2, '0');
-
-        const el = document.getElementById('cronometro-shopee');
-        if (el) el.textContent = `${h}:${m}:${s}`;
-    }
-
-    atualizarCronometro();
-    if (intervaloCronometroSR) clearInterval(intervaloCronometroSR);
-    intervaloCronometroSR = setInterval(atualizarCronometro, 1000);
+    // Não criamos mais uma faixa acima do cabeçalho: a navegação fica em uma única linha.
+    document.getElementById('sr-mkt-top-strip')?.remove();
+    document.querySelectorAll('.shopee-topbar').forEach((el) => el.remove());
 }
+
+function obterPrimeiroNomeLogadoShopeeSR() {
+    if (localStorage.getItem('usuarioLogado') !== 'true') return 'Minha conta';
+
+    let nome = String(localStorage.getItem('usuarioNome') || '').trim();
+    if (!nome) {
+        try {
+            const cliente = JSON.parse(localStorage.getItem('clienteLogado') || '{}');
+            nome = String(cliente.nome || '').trim();
+        } catch {}
+    }
+    if (!nome) {
+        const email = String(localStorage.getItem('usuarioAtual') || '').trim();
+        nome = email.includes('@') ? email.split('@')[0].replace(/[._-]+/g, ' ') : email;
+    }
+    const primeiro = nome.split(/\s+/).filter(Boolean)[0] || 'Minha conta';
+    return primeiro.charAt(0).toLocaleUpperCase('pt-BR') + primeiro.slice(1);
+}
+
+function atualizarNomeUsuarioTooltipShopeeSR() {
+    const botao = document.querySelector('header#topo .botaoUsuario');
+    if (!botao) return;
+    const nome = obterPrimeiroNomeLogadoShopeeSR();
+    botao.setAttribute('aria-label', `Abrir conta de ${nome}`);
+    botao.setAttribute('data-tooltip', nome);
+    botao.title = nome;
+    const imagem = botao.querySelector('img');
+    if (imagem) imagem.alt = `Conta de ${nome}`;
+}
+
+window.atualizarNomeUsuarioTooltipShopeeSR = atualizarNomeUsuarioTooltipShopeeSR;
 
 function obterNotificacoesShopeeSR() {
     const lista = lerJsonShopeeSR(CONFIG_SHOPEE_SR.chaveNotificacoes, []);
@@ -311,40 +287,38 @@ function renderizarPainelNotificacoesSR() {
 }
 
 function injetarBotaoNotificacoesSR() {
-    const topBar = document.querySelector('.shopee-topbar');
-    if (!topBar || document.querySelector('.sr-notif-wrapper')) return;
+    const nav = document.querySelector('header#topo .nav nav');
+    if (!nav || document.querySelector('.sr-notif-wrapper')) return;
 
     const wrapper = document.createElement('div');
     wrapper.className = 'sr-notif-wrapper';
     wrapper.innerHTML = `
-        <button type="button" class="sr-btn-notif" id="sr-btn-notif" aria-label="Abrir notificações">
-            🔔 Avisos <span class="sr-notif-count" id="sr-notif-count">0</span>
+        <button type="button" class="sr-btn-notif" id="sr-btn-notif" aria-label="Abrir notificações" title="Notificações">
+            <span class="sr-notif-icon" aria-hidden="true">🔔</span>
+            <span class="sr-notif-count" id="sr-notif-count" style="display:none">0</span>
         </button>
-    `;
-    topBar.appendChild(wrapper);
-
-    let painel = document.getElementById('sr-notif-painel');
-    if (!painel) {
-        painel = document.createElement('div');
-        painel.id = 'sr-notif-painel';
-        painel.className = 'sr-notif-painel';
-        painel.innerHTML = `
+        <div id="sr-notif-painel" class="sr-notif-painel" aria-label="Central de notificações">
             <div class="sr-notif-topo">
-                <strong>🔔 Notificações</strong>
+                <strong>Notificações</strong>
                 <button type="button" class="sr-notif-limpar" id="sr-notif-limpar">Limpar</button>
             </div>
             <div id="sr-notif-lista"></div>
-        `;
-        document.body.appendChild(painel);
-    }
+        </div>
+    `;
 
-    const btn = document.getElementById('sr-btn-notif');
-    const btnLimpar = document.getElementById('sr-notif-limpar');
+    const botaoUsuario = nav.querySelector('.botaoUsuario');
+    if (botaoUsuario) nav.insertBefore(wrapper, botaoUsuario);
+    else nav.appendChild(wrapper);
+
+    const painel = wrapper.querySelector('#sr-notif-painel');
+    const btn = wrapper.querySelector('#sr-btn-notif');
+    const btnLimpar = wrapper.querySelector('#sr-notif-limpar');
 
     btn?.addEventListener('click', (e) => {
         e.stopPropagation();
         const vaiAbrir = !painel.classList.contains('aberto');
         painel.classList.toggle('aberto', vaiAbrir);
+        btn.setAttribute('aria-expanded', vaiAbrir ? 'true' : 'false');
         if (vaiAbrir) {
             const atual = obterNotificacoesShopeeSR().map((item) => ({ ...item, lida: true }));
             salvarJsonShopeeSR(CONFIG_SHOPEE_SR.chaveNotificacoes, atual);
@@ -361,12 +335,14 @@ function injetarBotaoNotificacoesSR() {
     });
 
     document.addEventListener('click', (e) => {
-        if (painel.classList.contains('aberto') && !painel.contains(e.target) && e.target !== btn) {
+        if (painel.classList.contains('aberto') && !wrapper.contains(e.target)) {
             painel.classList.remove('aberto');
+            btn.setAttribute('aria-expanded', 'false');
         }
     });
 
     atualizarBadgeNotificacoesSR();
+    atualizarNomeUsuarioTooltipShopeeSR();
 }
 
 function gerarAlertasInteligentesVitrineSR() {
@@ -398,90 +374,136 @@ function gerarAlertasInteligentesVitrineSR() {
 
 function injetarElementosHome() {
     const secaoDestaques = document.querySelector('.destaques');
-    const paginaAtual = window.location.pathname.split('/').pop().toLowerCase();
-    const isHome = paginaAtual === '' || paginaAtual === 'index.html';
+    // A página inicial é identificada pela própria seção de destaques; isso também funciona
+    // em pastas com nomes diferentes e em ambientes de pré-visualização local.
+    if (!secaoDestaques || document.querySelector('.shopee-vitrine-extras')) return;
 
-    if (!secaoDestaques || !isHome || document.querySelector('.shopee-vitrine-extras')) return;
-
-    const isVip = localStorage.getItem(CONFIG_SHOPEE_SR.chaveVip) === 'true';
-
+    const isVip = typeof window.srUsuarioVipAtual === 'function' && window.srUsuarioVipAtual();
     const vitrineShopee = document.createElement('section');
     vitrineShopee.className = 'shopee-vitrine-extras';
     vitrineShopee.innerHTML = `
-        <div class="shopee-hero-banner">
-            <div class="hero-texto">
-                <span class="tag-destaque">🔥 FESTIVAL GEEK 2026</span>
-                <h2>AS MELHORES FIGURES COM ATÉ <span class="destaque-amarelo">50% OFF</span></h2>
-                <p>Parcelamento em até 12x sem juros no cartão ou desconto no Pix • Frete grátis acima de R$ ${CONFIG_SHOPEE_SR.limiteFreteGratis}!</p>
-                <a href="produtos.html" class="btn-hero-shopee">VER CATÁLOGO COMPLETO ➔</a>
-            </div>
-            <div class="hero-cupons">
-                <div class="cupom-ticket">
-                    <div>
-                        <strong>15% OFF</strong>
-                        <small>1ª compra no site</small>
+        <section class="sr-festival-carousel" id="sr-festival-carousel" aria-label="Festival Geek 2026 e informações da loja">
+            <div class="sr-festival-slides" aria-live="polite">
+                <article class="sr-festival-slide ativo" data-festival-slide="0" aria-hidden="false">
+                    <div class="sr-festival-copy">
+                        <span class="tag-destaque">🔥 FESTIVAL GEEK 2026</span>
+                        <h2>FIGURES COLECIONÁVEIS COM OFERTAS ESPECIAIS</h2>
+                        <p>Parcelamento em até 12x sem juros no cartão ou desconto no Pix • Frete grátis acima de R$ ${CONFIG_SHOPEE_SR.limiteFreteGratis}!</p>
+                        <a href="produtos.html" class="btn-hero-shopee">VER CATÁLOGO COMPLETO ➔</a>
                     </div>
-                    <button type="button" onclick="copiarCupomShopee('SHADOW26', this)">SHADOW26 📋</button>
-                </div>
-                <div class="cupom-ticket">
-                    <div>
-                        <strong>15% OFF</strong>
-                        <small>Fãs de Anime</small>
-                    </div>
-                    <button type="button" onclick="copiarCupomShopee('GEEK15', this)">GEEK15 📋</button>
-                </div>
-                ${isVip ? `
-                <div class="cupom-ticket" id="ticket-vip-home" style="border-color: #ffca28;">
-                    <div>
-                        <strong>50% OFF 🔓</strong>
-                        <small>Cupom VIP: SHADOW50</small>
-                    </div>
-                    <button type="button" onclick="copiarCupomShopee('SHADOW50', this)">COPIAR</button>
-                </div>
-                ` : `
-                <div class="cupom-ticket" id="ticket-vip-home" style="border-color: #C62828;">
-                    <div>
-                        <strong>50% OFF 🔒</strong>
-                        <small>Exclusivo Clube VIP</small>
-                    </div>
-                    <button type="button" onclick="document.querySelector('.sr-newsletter')?.scrollIntoView({ behavior: 'smooth' })">
-                        DESBLOQUEAR ↓
-                    </button>
-                </div>
-                `}
-            </div>
-        </div>
+                    <aside class="sr-festival-side sr-festival-coupons" aria-label="Cupons em destaque">
+                        <div class="cupom-ticket">
+                            <div><strong>15% OFF</strong><small>1ª compra no site</small></div>
+                            <button type="button" onclick="copiarCupomShopee('SHADOW26', this)">SHADOW26 📋</button>
+                        </div>
+                        <div class="cupom-ticket">
+                            <div><strong>15% OFF</strong><small>Fãs de Anime</small></div>
+                            <button type="button" onclick="copiarCupomShopee('GEEK15', this)">GEEK15 📋</button>
+                        </div>
+                        ${isVip ? `
+                        <div class="cupom-ticket vip">
+                            <div><strong>50% OFF 🔓</strong><small>Cupom VIP: SHADOW50</small></div>
+                            <button type="button" onclick="copiarCupomShopee('SHADOW50', this)">COPIAR</button>
+                        </div>` : `
+                        <div class="cupom-ticket vip">
+                            <div><strong>50% OFF 🔒</strong><small>Exclusivo Clube VIP</small></div>
+                            <button type="button" onclick="document.querySelector('.sr-newsletter')?.scrollIntoView({behavior:'smooth'})">DESBLOQUEAR ↓</button>
+                        </div>`}
+                    </aside>
+                </article>
 
-        <div class="sr-beneficios-strip">
-            <div class="sr-beneficio-card">
-                <strong>🛡️ Originalidade Garantida</strong>
-                <span>Figures colecionáveis com embalagem reforçada para unboxing seguro.</span>
-            </div>
-            <div class="sr-beneficio-card">
-                <strong>🚚 Frete Grátis R$ ${CONFIG_SHOPEE_SR.limiteFreteGratis}+</strong>
-                <span>Concedido automaticamente para regiões elegíveis e retirada em até 15 km.</span>
-            </div>
-            <div class="sr-beneficio-card">
-                <strong>🎁 Desconto por Volume</strong>
-                <span>A partir de 15 itens no carrinho, ganhe desconto progressivo especial.</span>
-            </div>
-            <div class="sr-beneficio-card">
-                <strong>✨ Brindes & Adesivos</strong>
-                <span>Mimos temáticos da comunidade Shadow Realm nas compras elegíveis.</span>
-            </div>
-        </div>
+                <article class="sr-festival-slide" data-festival-slide="1" aria-hidden="true">
+                    <div class="sr-festival-copy">
+                        <span class="sr-festival-kicker">⚔️ EXPLORE O CATÁLOGO</span>
+                        <h2>SUA PRÓXIMA FIGURE FAVORITA ESTÁ AQUI</h2>
+                        <p>Encontre personagens de Bleach, Attack on Titan, Jujutsu Kaisen, Pokémon e Diário de uma Apotecária em um só lugar.</p>
+                        <a href="produtos.html" class="btn-hero-shopee">EXPLORAR CATEGORIAS ➔</a>
+                    </div>
+                    <aside class="sr-festival-side sr-festival-showcase" aria-label="Coleções em destaque">
+                        <div class="sr-showcase-item"><img src="imagens/Levi.png" alt="Levi Ackerman"><span>Attack on Titan</span></div>
+                        <div class="sr-showcase-item"><img src="imagens/Canva - download.png" alt="Figure Satoru Gojo"><span>Jujutsu Kaisen</span></div>
+                        <div class="sr-showcase-item"><img src="imagens/Maomao.png" alt="Figure Maomao"><span>Apotecária</span></div>
+                    </aside>
+                </article>
 
-        <div class="shopee-categorias">
-            <a href="produtos.html?busca=Bleach" class="cat-item">⚔️<span>Bleach</span></a>
-            <a href="produtos.html?busca=Attack%20on%20Titan" class="cat-item">🛡️<span>Attack on Titan</span></a>
-            <a href="produtos.html?busca=Jujutsu%20Kaisen" class="cat-item">👁️<span>Jujutsu Kaisen</span></a>
-            <a href="produtos.html?busca=Pok%C3%A9mon" class="cat-item">⚡<span>Pokémon</span></a>
-            <a href="produtos.html?busca=Apotec%C3%A1ria" class="cat-item">🧪<span>Apotecária</span></a>
+                <article class="sr-festival-slide" data-festival-slide="2" aria-hidden="true">
+                    <div class="sr-festival-copy">
+                        <span class="sr-festival-kicker">✨ UMA EXPERIÊNCIA SIMPLES</span>
+                        <h2>MONTE SEU PEDIDO DO SEU JEITO</h2>
+                        <p>Escolha suas figures, acompanhe o resumo do carrinho e consulte as opções demonstrativas de pagamento e entrega.</p>
+                        <a href="carrinho.html" class="btn-hero-shopee">ABRIR MEU CARRINHO ➔</a>
+                    </div>
+                    <aside class="sr-festival-side sr-festival-benefit-preview" aria-label="Recursos da loja">
+                        <div class="sr-festival-feature"><span>🚚</span><div><strong>Frete grátis</strong><small>Em compras a partir de R$ ${CONFIG_SHOPEE_SR.limiteFreteGratis}</small></div></div>
+                        <div class="sr-festival-feature"><span>💳</span><div><strong>Pagamento demonstrativo</strong><small>Cartão ou Pix simulado para o projeto</small></div></div>
+                        <div class="sr-festival-feature"><span>🎁</span><div><strong>Benefícios da loja</strong><small>Cupons, pontos e Shadow Coins</small></div></div>
+                    </aside>
+                </article>
+            </div>
+            <div class="sr-festival-controls" aria-label="Controles do carrossel">
+                <button type="button" class="sr-festival-arrow" data-festival-prev aria-label="Slide anterior">‹</button>
+                <div class="sr-festival-dots" role="group" aria-label="Escolher slide">
+                    <button type="button" class="ativo" data-festival-dot="0" aria-label="Mostrar Festival Geek" aria-current="true"></button>
+                    <button type="button" data-festival-dot="1" aria-label="Mostrar coleções" aria-current="false"></button>
+                    <button type="button" data-festival-dot="2" aria-label="Mostrar experiência de compra" aria-current="false"></button>
+                </div>
+                <button type="button" class="sr-festival-arrow" data-festival-next aria-label="Próximo slide">›</button>
+            </div>
+        </section>
+
+        <nav class="shopee-categorias" aria-label="Categorias de produtos">
+            <a href="produtos.html?categoria=Bleach" class="cat-item">⚔️<span>Bleach</span></a>
+            <a href="produtos.html?categoria=Attack%20on%20Titan" class="cat-item">🛡️<span>Attack on Titan</span></a>
+            <a href="produtos.html?categoria=Jujutsu%20Kaisen" class="cat-item">👁️<span>Jujutsu Kaisen</span></a>
+            <a href="produtos.html?categoria=Pok%C3%A9mon" class="cat-item">⚡<span>Pokémon</span></a>
+            <a href="produtos.html?categoria=Di%C3%A1rio%20de%20uma%20Apotec%C3%A1ria" class="cat-item">🧪<span>Apotecária</span></a>
             <a href="produtos.html" class="cat-item">🔥<span>Ver Tudo</span></a>
-        </div>
+        </nav>
     `;
 
     secaoDestaques.parentNode.insertBefore(vitrineShopee, secaoDestaques);
+    inicializarCarrosselFestivalSR(vitrineShopee.querySelector('#sr-festival-carousel'));
+}
+
+function inicializarCarrosselFestivalSR(carrossel) {
+    if (!carrossel || carrossel.dataset.inicializado === 'true') return;
+    carrossel.dataset.inicializado = 'true';
+    const slides = Array.from(carrossel.querySelectorAll('[data-festival-slide]'));
+    const dots = Array.from(carrossel.querySelectorAll('[data-festival-dot]'));
+    if (slides.length < 2) return;
+
+    let atual = 0;
+    let timer = null;
+    const movimentoReduzido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    const mostrar = (indice) => {
+        atual = (indice + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+            const ativo = i === atual;
+            slide.classList.toggle('ativo', ativo);
+            slide.setAttribute('aria-hidden', ativo ? 'false' : 'true');
+        });
+        dots.forEach((dot, i) => {
+            const ativo = i === atual;
+            dot.classList.toggle('ativo', ativo);
+            dot.setAttribute('aria-current', ativo ? 'true' : 'false');
+        });
+    };
+    const parar = () => { if (timer) clearInterval(timer); timer = null; };
+    const iniciar = () => {
+        parar();
+        if (!movimentoReduzido && !document.hidden) timer = setInterval(() => mostrar(atual + 1), 6500);
+    };
+
+    carrossel.querySelector('[data-festival-prev]')?.addEventListener('click', () => { mostrar(atual - 1); iniciar(); });
+    carrossel.querySelector('[data-festival-next]')?.addEventListener('click', () => { mostrar(atual + 1); iniciar(); });
+    dots.forEach((dot) => dot.addEventListener('click', () => { mostrar(Number(dot.dataset.festivalDot) || 0); iniciar(); }));
+    carrossel.addEventListener('mouseenter', parar);
+    carrossel.addEventListener('mouseleave', iniciar);
+    carrossel.addEventListener('focusin', parar);
+    carrossel.addEventListener('focusout', (e) => { if (!carrossel.contains(e.relatedTarget)) iniciar(); });
+    document.addEventListener('visibilitychange', () => document.hidden ? parar() : iniciar());
+    iniciar();
 }
 
 window.copiarCupomShopee = function (codigo, botao) {
@@ -506,48 +528,10 @@ window.copiarCupomShopee = function (codigo, botao) {
 window.copiarCupom = window.copiarCupomShopee;
 
 function turbinarCardsProdutos() {
-    const cards = document.querySelectorAll('.destaques > div');
-    const descontos = CONFIG_SHOPEE_SR.descontosCard;
-    const vendidos = CONFIG_SHOPEE_SR.vendidosCard;
-
-    cards.forEach((card, index) => {
+    // Mantém apenas a classe visual. Não inventa descontos, avaliações,
+    // quantidades vendidas ou percentuais de estoque que não existem nos dados.
+    document.querySelectorAll('.destaques > div').forEach((card) => {
         card.classList.add('card-shopee-style');
-
-        if (!card.querySelector('.shopee-badge-off')) {
-            const badgeOff = document.createElement('span');
-            badgeOff.className = 'shopee-badge-off';
-            badgeOff.innerHTML = `${descontos[index % descontos.length]}<br><small>OFF</small>`;
-            card.appendChild(badgeOff);
-        }
-
-        const precoEl = card.querySelector('h3');
-        if (precoEl && !card.querySelector('.shopee-card-meta')) {
-            const valorNumerico = parseFloat(precoEl.innerText.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
-            const parcela = (valorNumerico / 12).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-            const parcelamento = document.createElement('p');
-            parcelamento.className = 'shopee-parcelamento';
-            parcelamento.textContent = `ou 12x de R$ ${parcela} sem juros`;
-            precoEl.insertAdjacentElement('afterend', parcelamento);
-
-            const estoque = document.createElement('div');
-            estoque.className = 'shopee-estoque';
-            estoque.innerHTML = `
-                <div class="shopee-estoque-texto">🔥 85% vendido</div>
-                <div class="shopee-estoque-fundo">
-                    <div class="shopee-estoque-progresso"></div>
-                </div>
-            `;
-            parcelamento.insertAdjacentElement('afterend', estoque);
-
-            const metaInfo = document.createElement('div');
-            metaInfo.className = 'shopee-card-meta';
-            metaInfo.innerHTML = `
-                <span class="tag-frete">🚚 Frete Grátis</span>
-                <span class="rating-vendidos">⭐ 4.9 | ${vendidos[index % vendidos.length]} vendidos</span>
-            `;
-            estoque.insertAdjacentElement('afterend', metaInfo);
-        }
     });
 }
 
@@ -598,3 +582,5 @@ window.addEventListener('sr:carrinho-atualizado', () => {
     atualizarBadgeCarrinho();
     gerarAlertasInteligentesVitrineSR();
 });
+window.addEventListener('sr:usuario-atualizado', atualizarNomeUsuarioTooltipShopeeSR);
+window.addEventListener('storage', (e) => { if (['usuarioNome','usuarioAtual','usuarioLogado','clienteLogado'].includes(e.key)) atualizarNomeUsuarioTooltipShopeeSR(); });

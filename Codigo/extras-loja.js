@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     injetarBotoesFlutuantes();
 
     // Só mostra o Clube VIP se o usuário AINDA NÃO resgatou e não estiver no carrinho
-    const jaEhVip = localStorage.getItem('vipShadowRealm') === 'true';
+    const jaEhVip = typeof window.srUsuarioVipAtual === 'function' && window.srUsuarioVipAtual();
     if (!jaEhVip && !ehPaginaCarrinho) {
         injetarNewsletter();
     }
@@ -83,10 +83,11 @@ function injetarCalculadoraFrete() {
             }
             const cepSeguro = escaparTextoExtraSR(input.value);
             res.style.color = '#00e676';
-            if (precoProduto >= 250) {
-                res.textContent = `✔ Frete GRÁTIS para o CEP ${cepSeguro} • Entrega estimada em 3 a 5 dias úteis.`;
+            const precoUnidade = Number(precoProduto) || 0;
+            if (precoUnidade >= 700) {
+                res.textContent = `✔ Esta figure, sozinha, atinge o mínimo de R$ 700,00 para frete grátis em região elegível • CEP ${cepSeguro} • Prazo estimado de 3 a 5 dias úteis.`;
             } else {
-                res.textContent = `📦 Frete Expresso: R$ 19,90 para ${cepSeguro} • Entrega em 3 a 5 dias úteis.`;
+                res.textContent = `📦 Estimativa para uma unidade: R$ 25,00. Frete grátis a partir de R$ 700,00 no total de produtos do carrinho, em região elegível • CEP ${cepSeguro}.`;
             }
         });
 
@@ -97,65 +98,40 @@ function injetarCalculadoraFrete() {
 function injetarNewsletter() {
     const footer = document.querySelector('body > footer');
     if (!footer || document.querySelector('.sr-newsletter')) return;
+    const estaLogado = localStorage.getItem('usuarioLogado') === 'true';
+    const emailConta = String(localStorage.getItem('usuarioAtual') || '').trim().toLowerCase();
+    if (estaLogado && typeof window.srUsuarioVipAtual === 'function' && window.srUsuarioVipAtual()) return;
 
     const secao = document.createElement('section');
     secao.className = 'sr-newsletter';
     secao.id = 'clube-vip-sr';
-    secao.innerHTML = `
+    secao.innerHTML = estaLogado && emailConta.includes('@') ? `
         <h3>🔥 Clube VIP Shadow Realm</h3>
-        <p>Cadastre seu e-mail para desbloquear o cupom secreto de <strong>50% OFF</strong> e receber lançamentos exclusivos!</p>
+        <p>Desbloqueie o cupom SHADOW50 para a conta cadastrada. O e-mail será o mesmo do seu login.</p>
         <form class="sr-newsletter-form" id="sr-form-news">
-            <input type="email" id="sr-email-news" placeholder="Digite seu melhor e-mail..." required>
-            <button type="submit" class="sr-btn-primario">Desbloquear 50% OFF</button>
-        </form>
-    `;
-
+            <input type="email" id="sr-email-news" value="${escaparTextoExtraSR(emailConta)}" readonly required aria-label="E-mail da conta cadastrada">
+            <button type="submit" class="sr-btn-primario">Vincular minha conta ao Clube VIP</button>
+        </form>` : `
+        <h3>🔥 Clube VIP Shadow Realm</h3>
+        <p>Entre na sua conta para vincular o Clube VIP ao mesmo e-mail usado no cadastro.</p>
+        <a class="sr-btn-primario" href="cliente.html">Entrar na minha conta</a>`;
     footer.parentNode.insertBefore(secao, footer);
-
-    document.getElementById('sr-form-news').addEventListener('submit', (e) => {
+    const form = document.getElementById('sr-form-news');
+    form?.addEventListener('submit', (e) => {
         e.preventDefault();
-        const email = document.getElementById('sr-email-news').value.trim();
-        if (!email) return;
-
-        localStorage.setItem('vipShadowRealm', 'true');
-        localStorage.setItem('vipEmailShadowRealm', email);
-
-        // Remove o banner imediatamente da página
-        secao.remove();
-
-        // Atualiza o ticket da home se ele existir na página atual
-        const ticketVip = document.getElementById('ticket-vip-home');
-        if (ticketVip) {
-            ticketVip.innerHTML = `
-                <div>
-                    <strong>50% OFF 🔓</strong>
-                    <small>Cupom VIP: SHADOW50</small>
-                </div>
-                <button type="button" onclick="copiarCupom('SHADOW50', this)">COPIAR</button>
-            `;
+        const emailAtual = String(localStorage.getItem('usuarioAtual') || '').trim().toLowerCase();
+        if (localStorage.getItem('usuarioLogado') !== 'true' || !emailAtual || emailAtual !== emailConta) {
+            secao.querySelector('p').textContent = 'Sua sessão mudou. Atualize a página e entre com a conta correta.';
+            return;
         }
-
+        localStorage.setItem('vipShadowRealm', 'true');
+        localStorage.setItem('vipEmailShadowRealm', emailAtual);
+        secao.remove();
+        const ticketVip = document.getElementById('ticket-vip-home');
+        if (ticketVip) ticketVip.innerHTML = `<div><strong>50% OFF 🔓</strong><small>Cupom VIP: SHADOW50</small></div><button type="button" onclick="copiarCupom('SHADOW50', this)">COPIAR</button>`;
         if (window.srModal) {
-            const emailSeguro = escaparTextoExtraSR(email);
-            const htmlVip = `
-                <p>Bem-vindo ao Clube VIP, <strong>${emailSeguro}</strong>! 🎉</p>
-                <p>Seu cupom exclusivo de <strong>50% OFF</strong> foi desbloqueado:</p>
-                <div style="margin:15px auto; padding:12px; background:#0d0d0d; border:1px dashed #ffca28; border-radius:12px; display:flex; justify-content:center; align-items:center; gap:12px;">
-                    <strong style="font-size:22px; color:#ffca28; letter-spacing:2px;">SHADOW50</strong>
-                    <button type="button" class="sr-btn-primario" id="btn-copiar-vip" style="padding:6px 14px; font-size:13px;">Copiar 📋</button>
-                </div>
-                <small style="color:#bbb;">Cole este código no carrinho para aplicar metade do preço na hora!</small>
-            `;
-            window.srModal.alerta(htmlVip, '- Cupom VIP Desbloqueado 🔥 -', true);
-
-            const btnCopiar = document.getElementById('btn-copiar-vip');
-            if (btnCopiar) {
-                btnCopiar.addEventListener('click', () => {
-                    navigator.clipboard?.writeText('SHADOW50');
-                    btnCopiar.textContent = 'Copiado! ✔';
-                    btnCopiar.style.backgroundColor = '#28a745';
-                });
-            }
+            const htmlVip = `<p>Conta <strong>${escaparTextoExtraSR(emailAtual)}</strong> vinculada ao Clube VIP! 🎉</p><p>O cupom SHADOW50 está disponível para esta conta e só poderá ser utilizado uma vez.</p><strong style="font-size:22px;color:#ffca28;">SHADOW50</strong>`;
+            window.srModal.alerta(htmlVip, '- Clube VIP Desbloqueado 🔥 -', true);
         }
     });
 }
@@ -166,7 +142,7 @@ function injetarBotoesFlutuantes() {
     container.className = 'sr-botoes-flutuantes';
     container.innerHTML = `
         <button type="button" class="sr-fab" id="sr-fab-fav" title="Meus Favoritos">
-            ❤️<span class="sr-fab-badge" id="sr-badge-fav">0</span>
+            ⭐<span class="sr-fab-badge" id="sr-badge-fav">0</span>
         </button>
         <button type="button" class="sr-fab" id="sr-fab-faq" title="Dúvidas Frequentes">❓</button>
         <button type="button" class="sr-fab" id="sr-fab-topo" title="Voltar ao Topo" style="display:none;">⬆️</button>
@@ -187,7 +163,7 @@ function injetarBotoesFlutuantes() {
             </details>
             <details class="sr-faq-item">
                 <summary>Como funciona o Frete Grátis?</summary>
-                <p>Pedidos acima de R$ 250,00 têm frete grátis automático para todo o Brasil.</p>
+                <p>Frete grátis em pedidos a partir de R$ 700,00, nas regiões elegíveis. A disponibilidade é uma simulação por CEP.</p>
             </details>
             <details class="sr-faq-item">
                 <summary>Posso cancelar um pedido?</summary>
@@ -195,7 +171,7 @@ function injetarBotoesFlutuantes() {
             </details>
             <details class="sr-faq-item">
                 <summary>Quais cupons estão ativos?</summary>
-                <p>Use <strong>SHADOW26</strong> (10% OFF), <strong>GEEK15</strong> (15% OFF) ou cadastre-se no <strong>Clube VIP</strong> para desbloquear o cupom secreto de 50% OFF!</p>
+                <p>Use <strong>SHADOW26</strong> (15% OFF), <strong>GEEK15</strong> (15% OFF) ou cadastre-se no <strong>Clube VIP</strong> para desbloquear o cupom secreto de 50% OFF!</p>
             </details>
         `;
         if (window.srModal) {

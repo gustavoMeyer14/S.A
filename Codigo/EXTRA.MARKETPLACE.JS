@@ -24,19 +24,74 @@
         const style = document.createElement('style');
         style.id = 'sr-mkt-estilos';
         style.textContent = `
-            /* Barra Superior Estilo Shopee */
+            /* Faixa superior compacta: saldo + um único acesso aos benefícios */
             #sr-mkt-top-strip {
-                background: linear-gradient(90deg, #1b0707 0%, #2d0b0b 50%, #1b0707 100%);
-                border-bottom: 1px solid #C62828;
-                color: #ffffff;
-                padding: 8px 16px;
+                background: #1b0909;
+                border-bottom: 1px solid rgba(198, 40, 40, 0.55);
+                color: #f5f5f5;
+                min-height: 38px;
+                padding: 5px clamp(14px, 3vw, 34px);
                 display: flex;
-                flex-wrap: wrap;
+                flex-wrap: nowrap;
                 align-items: center;
-                justify-content: center;
-                gap: 10px;
-                font-size: 13px;
+                justify-content: space-between;
+                gap: 12px;
+                font-size: 12px;
                 z-index: 9980;
+            }
+            .sr-mkt-top-balance {
+                color: #d9d9d9;
+                font-size: 12px;
+                white-space: nowrap;
+            }
+            .sr-mkt-top-balance strong { color: #ffca28; }
+            .sr-mkt-benefits-trigger {
+                background: transparent;
+                color: #ffca28;
+                border: 1px solid #6f4a16;
+                border-radius: 18px;
+                padding: 5px 13px;
+                font-size: 12px;
+                font-weight: 700;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: background .2s ease, border-color .2s ease;
+            }
+            .sr-mkt-benefits-trigger:hover,
+            .sr-mkt-benefits-trigger:focus-visible {
+                background: #351313;
+                border-color: #ffca28;
+                outline: none;
+            }
+            .sr-mkt-benefits-grid {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 9px;
+                margin-top: 14px;
+            }
+            .sr-mkt-benefit-choice {
+                width: 100%;
+                min-height: 42px;
+                padding: 10px 12px;
+                border: 1px solid #444;
+                border-radius: 10px;
+                background: #202020;
+                color: #f5f5f5;
+                text-align: left;
+                font-weight: 600;
+                cursor: pointer;
+            }
+            .sr-mkt-benefit-choice:hover,
+            .sr-mkt-benefit-choice:focus-visible {
+                border-color: #C62828;
+                background: #2b1515;
+                outline: none;
+            }
+            @media (max-width: 560px) {
+                #sr-mkt-top-strip { min-height: 36px; padding: 5px 10px; }
+                .sr-mkt-top-balance { font-size: 11px; }
+                .sr-mkt-benefits-trigger { padding: 5px 10px; font-size: 11px; }
+                .sr-mkt-benefits-grid { grid-template-columns: 1fr; }
             }
             .sr-mkt-pill-btn {
                 background: #141414;
@@ -66,32 +121,7 @@
                 color: #000000;
             }
 
-            /* Banner Ofertas Relâmpago (Shopee Flash Sale) */
-            #sr-mkt-flash-banner {
-                width: 90%;
-                max-width: 1400px;
-                margin: 18px auto 8px auto;
-                background: linear-gradient(135deg, #2a0808 0%, #141414 100%);
-                border: 2px solid #ffca28;
-                border-radius: 16px;
-                padding: 14px 20px;
-                display: flex;
-                flex-wrap: wrap;
-                align-items: center;
-                justify-content: space-between;
-                gap: 12px;
-                box-shadow: 0 8px 24px rgba(198, 40, 40, 0.35);
-            }
-            .sr-mkt-relogio-box {
-                background: #000000;
-                color: #ffca28;
-                border: 1px solid #C62828;
-                padding: 4px 8px;
-                border-radius: 6px;
-                font-family: monospace;
-                font-weight: bold;
-                font-size: 15px;
-            }
+            
 
             /* Selos & Barra de Urgência nos Cards */
             .sr-mkt-selo-vendas {
@@ -169,7 +199,7 @@
                 margin-bottom: 6px;
             }
 
-            /* Blocos CEP, Perguntas & Avaliações nos Modais */
+            /* Blocos de CEP e perguntas nos modais */
             .sr-mkt-ml-box {
                 margin: 12px 20px;
                 padding: 12px;
@@ -185,14 +215,6 @@
                 padding: 7px 10px;
                 border-radius: 6px;
                 margin-top: 6px;
-                font-size: 12px;
-            }
-            .sr-mkt-review-item {
-                background: #1a1a1a;
-                border-left: 3px solid #ffca28;
-                padding: 8px 10px;
-                border-radius: 6px;
-                margin-top: 7px;
                 font-size: 12px;
             }
             .sr-mkt-tag-chip {
@@ -319,30 +341,6 @@
                 cursor: pointer;
             }
 
-            /* Moeda Flutuante Surpresa */
-            @keyframes srMktFlutuar {
-                0%, 100% { transform: translateY(0) rotate(0deg); }
-                50% { transform: translateY(-10px) rotate(12deg); }
-            }
-            #sr-mkt-moeda-surpresa {
-                position: fixed;
-                bottom: 95px;
-                right: 28px;
-                background: radial-gradient(circle, #ffca28 0%, #d49400 100%);
-                color: #000000;
-                border: 2px solid #ffffff;
-                border-radius: 50px;
-                padding: 8px 14px;
-                font-size: 13px;
-                font-weight: 900;
-                cursor: pointer;
-                box-shadow: 0 8px 25px rgba(255, 202, 40, 0.75);
-                z-index: 9998;
-                animation: srMktFlutuar 1.2s infinite ease-in-out;
-                display: flex;
-                align-items: center;
-                gap: 6px;
-            }
         `;
         document.head.appendChild(style);
     }
@@ -354,6 +352,7 @@
     function addCoins(qtd) {
         const novo = getCoins() + qtd;
         localStorage.setItem(CHAVES_MKT.coins, String(novo));
+        window.dispatchEvent(new CustomEvent('sr:coins-atualizadas', { detail: { saldo: novo } }));
         atualizarBarraSuperior();
         return novo;
     }
@@ -400,46 +399,51 @@
     // 2. BARRA SUPERIOR UNIFICADA (MOEDAS + CHECK-IN + CUPONS + MISSÃO + BAÚ + RANKING)
     // ----------------------------------------------------------------------
     function atualizarBarraSuperior() {
-        let strip = document.getElementById('sr-mkt-top-strip');
-        if (!strip) {
-            injetarEstilosMarketplace();
-            strip = document.createElement('div');
-            strip.id = 'sr-mkt-top-strip';
-            document.body.prepend(strip);
-        }
-
-        const coins = getCoins();
-        const hoje = new Date().toDateString();
-        const jaFezCheckin = localStorage.getItem(CHAVES_MKT.ultimoCheckin) === hoje;
-        const jaAbriuBau = localStorage.getItem(CHAVES_MKT.bauUltimoDia) === hoje;
-        const vistosCount = (JSON.parse(localStorage.getItem(CHAVES_MKT.missaoVistos) || '[]')).length;
-        const missaoFeita = localStorage.getItem(CHAVES_MKT.missaoResgatada) === 'true';
-
-        strip.innerHTML = `
-            <span>🪙 Saldo: <strong style="color:#ffca28;">${coins} Shadow Coins</strong> (= R$ ${(coins * 0.10).toFixed(2).replace('.', ',')})</span>
-            <button type="button" class="sr-mkt-pill-btn" id="sr-mkt-open-checkin">
-                ${jaFezCheckin ? '✅ Check-in Feito' : '🪙 Moedas Diárias'}
-            </button>
-            <button type="button" class="sr-mkt-pill-btn destaque-verde" id="sr-mkt-open-bau">
-                ${jaAbriuBau ? '📭 Baú Aberto' : '🎁 Baú Misterioso'}
-            </button>
-            <button type="button" class="sr-mkt-pill-btn" id="sr-mkt-open-cupons">
-                🎟️ Cupons
-            </button>
-            <button type="button" class="sr-mkt-pill-btn" id="sr-mkt-open-missao">
-                🎯 Missão (${Math.min(3, vistosCount)}/3) ${missaoFeita ? '✔' : '+30 🪙'}
-            </button>
-            <button type="button" class="sr-mkt-pill-btn destaque-verde" id="sr-mkt-open-rank">
-                🏆 Arena Ranking
-            </button>
-        `;
-
-        strip.querySelector('#sr-mkt-open-checkin').onclick = abrirModalCheckinDiario;
-        strip.querySelector('#sr-mkt-open-bau').onclick = abrirBauMisterioso;
-        strip.querySelector('#sr-mkt-open-cupons').onclick = abrirCentralCupons;
-        strip.querySelector('#sr-mkt-open-missao').onclick = abrirModalMissao;
-        strip.querySelector('#sr-mkt-open-rank').onclick = abrirRankingColecionadores;
+        // A faixa antiga foi removida para manter o cabeçalho visualmente limpo.
+        document.getElementById('sr-mkt-top-strip')?.remove();
     }
+
+    function abrirMenuBeneficios() {
+        const coins = getCoins();
+        const valorCoins = (coins * 0.10).toFixed(2).replace('.', ',');
+        const dlg = abrirDialogMkt(
+            'Benefícios Shadow Realm',
+            `
+                <p style="color:#ccc; margin:0 0 12px;">Seus recursos e recompensas ficam reunidos aqui.</p>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;margin-bottom:12px;border:1px solid #6f4a16;border-radius:12px;background:#211a0c;">
+                    <span style="color:#ffdf80;font-weight:700;">🪙 Saldo Shadow Coins</span>
+                    <strong style="color:#00e676;">${coins} coins · R$ ${valorCoins}</strong>
+                </div>
+                <div class="sr-mkt-benefits-grid">
+                    <button type="button" class="sr-mkt-benefit-choice" id="sr-benefit-checkin">🪙 Check-in diário</button>
+                    <button type="button" class="sr-mkt-benefit-choice" id="sr-benefit-bau">🎁 Baú misterioso</button>
+                    <button type="button" class="sr-mkt-benefit-choice" id="sr-benefit-cupons">🎟️ Central de cupons</button>
+                    <button type="button" class="sr-mkt-benefit-choice" id="sr-benefit-missao">🎯 Missões</button>
+                    <button type="button" class="sr-mkt-benefit-choice" id="sr-benefit-ranking">🏆 Arena e ranking</button>
+                    <button type="button" class="sr-mkt-benefit-choice" id="sr-benefit-roleta">🎰 Roleta da sorte</button>
+                </div>
+            `,
+            `<button type="button" class="sr-mkt-btn-sec" id="sr-benefit-close">Fechar</button>`
+        );
+
+        const abrir = (seletor, acao) => {
+            const botao = dlg.querySelector(seletor);
+            if (!botao) return;
+            botao.addEventListener('click', () => {
+                dlg.close();
+                acao();
+            });
+        };
+        dlg.querySelector('#sr-benefit-close')?.addEventListener('click', () => dlg.close());
+        abrir('#sr-benefit-checkin', abrirModalCheckinDiario);
+        abrir('#sr-benefit-bau', abrirBauMisterioso);
+        abrir('#sr-benefit-cupons', abrirCentralCupons);
+        abrir('#sr-benefit-missao', abrirModalMissao);
+        abrir('#sr-benefit-ranking', abrirRankingColecionadores);
+        abrir('#sr-benefit-roleta', () => window.dispatchEvent(new CustomEvent('sr:abrir-roleta')));
+    }
+
+    window.abrirMenuBeneficiosSR = abrirMenuBeneficios;
 
     // ----------------------------------------------------------------------
     // 3. CHECK-IN DIÁRIO DE 7 DIAS (ESTILO SHOPEE)
@@ -591,21 +595,25 @@
     function abrirCentralCupons() {
         const coletados = JSON.parse(localStorage.getItem(CHAVES_MKT.cuponsColetados) || '[]');
         const listaCupons = [
-            { codigo: 'SHADOW26', titulo: '10% OFF em Toda a Loja', regra: 'Válido para qualquer figure do catálogo' },
+            { codigo: 'SHADOW26', titulo: '15% OFF na primeira compra', regra: 'Válido para qualquer figure do catálogo' },
             { codigo: 'GEEK15', titulo: '15% OFF Colecionador', regra: 'Desconto especial para fãs de anime' },
             { codigo: 'SHADOW50', titulo: '50% OFF VIP Relâmpago', regra: 'Super desconto exclusivo Shadow Realm' }
         ];
 
+        const emailAtual = String(localStorage.getItem('usuarioAtual') || '').trim().toLowerCase();
+        let cuponsUsados = [];
+        try { cuponsUsados = JSON.parse(localStorage.getItem('cuponsUsadosShadowRealm') || '[]'); } catch {}
         const cardsHtml = listaCupons.map((c) => {
             const pego = coletados.includes(c.codigo);
+            const usado = Array.isArray(cuponsUsados) && cuponsUsados.some((r) => r.cupom === c.codigo && String(r.email || '').toLowerCase() === emailAtual);
             return `
                 <div class="sr-mkt-cupom-ticket">
                     <div>
                         <strong style="color:#ffca28; font-size:15px;">${c.titulo}</strong><br>
                         <small style="color:#ccc;">${c.regra} • Código: <strong>${c.codigo}</strong></small>
                     </div>
-                    <button type="button" class="${pego ? 'sr-mkt-btn-sec' : 'sr-mkt-btn'}" data-pegar-cupom="${c.codigo}">
-                        ${pego ? '✔ Coletado' : 'Pegar'}
+                    <button type="button" class="${usado || pego ? 'sr-mkt-btn-sec' : 'sr-mkt-btn'}" data-pegar-cupom="${c.codigo}" ${usado ? 'disabled' : ''}>
+                        ${usado ? 'Já utilizado nesta conta' : pego ? '✔ Coletado' : 'Pegar'}
                     </button>
                 </div>
             `;
@@ -674,85 +682,23 @@
     function iniciarOfertasRelampagoESelos() {
         const vitrine = document.querySelector('.destaques');
         if (!vitrine) return;
-
         injetarEstilosMarketplace();
-
-        if (!document.getElementById('sr-mkt-flash-banner')) {
-            const banner = document.createElement('div');
-            banner.id = 'sr-mkt-flash-banner';
-            banner.innerHTML = `
-                <div style="display:flex; align-items:center; gap:10px;">
-                    <span style="font-size:22px;">⚡</span>
-                    <div>
-                        <strong style="color:#ffca28; font-size:16px; letter-spacing:0.5px;">OFERTAS RELÂMPAGO SHADOW REALM</strong>
-                        <div style="font-size:12px; color:#ccc;">Garanta sua figure antes que o lote promocional acabe!</div>
-                    </div>
-                </div>
-                <div style="display:flex; align-items:center; gap:6px;">
-                    <span style="font-size:12px; color:#aaa;">Termina em:</span>
-                    <span class="sr-mkt-relogio-box" id="sr-mkt-hh">02</span>:
-                    <span class="sr-mkt-relogio-box" id="sr-mkt-mm">45</span>:
-                    <span class="sr-mkt-relogio-box" id="sr-mkt-ss">00</span>
-                </div>
-            `;
-            vitrine.parentNode.insertBefore(banner, vitrine);
-
-            setInterval(() => {
-                const agora = new Date();
-                const fimCiclo = new Date();
-                fimCiclo.setHours(23, 59, 59, 999);
-                const diff = Math.max(0, fimCiclo - agora);
-                const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
-                const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
-                const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
-
-                const elH = document.getElementById('sr-mkt-hh');
-                const elM = document.getElementById('sr-mkt-mm');
-                const elS = document.getElementById('sr-mkt-ss');
-                if (elH) elH.textContent = h;
-                if (elM) elM.textContent = m;
-                if (elS) elS.textContent = s;
-            }, 1000);
-        }
-
-        function decorarCards() {
-            const cards = Array.from(vitrine.children).filter((el) => el.tagName === 'DIV');
-            cards.forEach((card, idx) => {
-                if (card.dataset.srMktDecorado) return;
-                card.dataset.srMktDecorado = 'true';
-
-                const nome = card.querySelector('p')?.innerText.trim() || 'Figure';
-                const imagem = card.querySelector('img')?.getAttribute('src') || 'imagens/produto.png';
-                const precoTxt = card.querySelector('h3')?.innerText || 'R$ 0,00';
-
+        // A barra de oferta principal já é injetada por shopee.js. Aqui só registramos
+        // visualizações reais, sem criar um segundo banner ou números fictícios.
+        const trackCards = () => {
+            vitrine.querySelectorAll('.sr-card-vitrine').forEach((card) => {
+                if (card.dataset.srMktTrack === '1') return;
+                card.dataset.srMktTrack = '1';
                 card.addEventListener('click', () => {
+                    const nome = card.getAttribute('data-nome') || card.querySelector('p')?.textContent?.trim() || 'Figure';
+                    const imagem = card.querySelector('img')?.getAttribute('src') || 'imagens/produto.png';
+                    const precoTxt = card.querySelector('h3')?.textContent || '';
                     registarVistoRecentemente({ nome, imagem, precoTxt });
                 });
-
-                const vendidos = 18 + ((idx * 13) % 65);
-                const pctLote = Math.min(94, 55 + ((idx * 11) % 38));
-
-                const selo = document.createElement('div');
-                selo.className = 'sr-mkt-selo-vendas';
-                selo.textContent = `🔥 +${vendidos} vendidos este mês`;
-
-                const barra = document.createElement('div');
-                barra.className = 'sr-mkt-barra-fogo-wrap';
-                barra.innerHTML = `
-                    <div class="sr-mkt-barra-fogo-fill" style="width:${pctLote}%;"></div>
-                    <span class="sr-mkt-barra-fogo-txt">${pctLote}% DO LOTE GARANTIDO</span>
-                `;
-
-                const h3 = card.querySelector('h3');
-                if (h3) {
-                    h3.insertAdjacentElement('afterend', selo);
-                    selo.insertAdjacentElement('afterend', barra);
-                }
             });
-        }
-
-        decorarCards();
-        new MutationObserver(decorarCards).observe(vitrine, { childList: true });
+        };
+        trackCards();
+        new MutationObserver(trackCards).observe(vitrine, { childList: true, subtree: true });
     }
 
     // ----------------------------------------------------------------------
@@ -822,43 +768,12 @@
                 const box = document.createElement('div');
                 box.className = 'sr-mkt-ml-box';
                 box.innerHTML = `
-                    <!-- Calculadora de CEP -->
-                    <div style="margin-bottom:10px;">
-                        <strong style="color:#00e676;">🚚 Calcular Frete & Prazo (CEP):</strong>
-                        <div style="display:flex; gap:6px; margin-top:6px;">
-                            <input type="text" class="sr-mkt-cep-input" maxlength="9" placeholder="00000-000" style="width:130px; padding:6px 10px; border-radius:8px; background:#0d0d0d; color:#fff; border:1px solid #C62828; font-size:12px; margin:0;">
-                            <button type="button" class="sr-mkt-btn sr-mkt-calc-cep">Calcular</button>
-                            <button type="button" class="sr-mkt-btn-sec sr-mkt-btn-alerta" style="margin-left:auto; font-size:11px;">
-                                ${jaAlertado ? '🔔 Alerta Ativo' : '🔔 Avise-me se Baixar'}
-                            </button>
-                        </div>
-                        <div class="sr-mkt-cep-res" style="margin-top:6px; font-size:12px; color:#ffca28;"></div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+                        <span style="color:#ccc; font-size:12px;">🔔 Acompanhe alterações no preço desta figure</span>
+                        <button type="button" class="sr-mkt-btn-sec sr-mkt-btn-alerta" style="font-size:11px;">
+                            ${jaAlertado ? '🔔 Alerta Ativo' : 'Avise-me se baixar'}
+                        </button>
                     </div>
-
-                    <hr style="border-color:#2b2b2b; margin:10px 0;">
-
-                    <!-- Avaliações com Estrelas (+15 Coins) -->
-                    <div style="margin-bottom:10px;">
-                        <strong style="color:#ffca28;">⭐ Avaliações de Quem Comprou:</strong>
-                        <div style="margin-top:6px;">
-                            <select class="sr-mkt-nota-sel" style="padding:5px 8px; border-radius:8px; background:#0d0d0d; color:#ffca28; border:1px solid #C62828; font-size:12px;">
-                                <option value="5">★★★★★ (5.0 - Perfeita)</option>
-                                <option value="4">★★★★☆ (4.0 - Muito Boa)</option>
-                                <option value="3">★★★☆☆ (3.0 - Boa)</option>
-                            </select>
-                            <div style="margin-top:4px;">
-                                <span class="sr-mkt-tag-chip" data-tag="Pintura impecável">Pintura impecável</span>
-                                <span class="sr-mkt-tag-chip" data-tag="Caixa super protegida">Caixa super protegida</span>
-                                <span class="sr-mkt-tag-chip" data-tag="Entrega rápida">Entrega rápida</span>
-                            </div>
-                            <div style="display:flex; gap:6px; margin-top:6px;">
-                                <input type="text" class="sr-mkt-review-input" placeholder="Avalie esta figure e ganhe +15 Shadow Coins..." style="flex:1; padding:6px 10px; border-radius:8px; background:#0d0d0d; color:#fff; border:1px solid #C62828; font-size:12px; margin:0;">
-                                <button type="button" class="sr-mkt-btn sr-mkt-enviar-review">Avaliar</button>
-                            </div>
-                        </div>
-                        <div class="sr-mkt-reviews-lista"></div>
-                    </div>
-
                     <hr style="border-color:#2b2b2b; margin:10px 0;">
 
                     <!-- Pergunte ao Vendedor -->
@@ -874,20 +789,6 @@
 
                 footer.insertAdjacentElement('beforebegin', box);
 
-                // CEP
-                const inpCep = box.querySelector('.sr-mkt-cep-input');
-                const resCep = box.querySelector('.sr-mkt-cep-res');
-                box.querySelector('.sr-mkt-calc-cep').onclick = () => {
-                    const digitos = inpCep.value.replace(/\D/g, '');
-                    if (digitos.length !== 8) {
-                        resCep.textContent = '⚠️ Digite um CEP válido com 8 números.';
-                        return;
-                    }
-                    const prefixo = Number(digitos.charAt(0));
-                    const prazo = (prefixo >= 8 || prefixo <= 3) ? '3 a 5 dias úteis' : '6 a 9 dias úteis';
-                    resCep.innerHTML = `✅ Chegará em <strong>${prazo}</strong> • Frete Grátis acima de R$ 250,00!`;
-                };
-
                 // Alerta de Preço
                 const btnAlerta = box.querySelector('.sr-mkt-btn-alerta');
                 btnAlerta.onclick = () => {
@@ -898,50 +799,6 @@
                         btnAlerta.textContent = '🔔 Alerta Ativo';
                         avisarMkt(`🔔 Você será avisado se "${titulo}" baixar de preço!`);
                     }
-                };
-
-                // Tags e Avaliações
-                box.querySelectorAll('.sr-mkt-tag-chip').forEach((chip) => {
-                    chip.onclick = () => chip.classList.toggle('ativa');
-                });
-
-                const listaReviews = box.querySelector('.sr-mkt-reviews-lista');
-                const renderReviews = () => {
-                    const todas = JSON.parse(localStorage.getItem(CHAVES_MKT.avaliacoesProdutos) || '{}');
-                    const itens = todas[titulo] || [
-                        { autor: 'Lucas M.', estrelas: 5, tag: 'Pintura impecável', texto: 'Detalhes absurdos na resina, chegou super protegida!' }
-                    ];
-                    listaReviews.innerHTML = itens.map((r) => `
-                        <div class="sr-mkt-review-item">
-                            <div style="display:flex; justify-content:space-between;">
-                                <strong style="color:#fff;">${r.autor}</strong>
-                                <span style="color:#ffca28;">${'★'.repeat(r.estrelas)}</span>
-                            </div>
-                            ${r.tag ? `<small style="color:#00e676;">✔ ${r.tag}</small><br>` : ''}
-                            <span style="color:#ddd;">${r.texto}</span>
-                        </div>
-                    `).join('');
-                };
-                renderReviews();
-
-                box.querySelector('.sr-mkt-enviar-review').onclick = () => {
-                    const inp = box.querySelector('.sr-mkt-review-input');
-                    const texto = inp.value.trim();
-                    if (!texto) return;
-
-                    const estrelas = Number(box.querySelector('.sr-mkt-nota-sel').value) || 5;
-                    const tagsAtivas = Array.from(box.querySelectorAll('.sr-mkt-tag-chip.ativa')).map((t) => t.dataset.tag).join(' • ');
-                    const autor = (localStorage.getItem('usuarioAtual') || 'Colecionador').split('@')[0];
-
-                    const todas = JSON.parse(localStorage.getItem(CHAVES_MKT.avaliacoesProdutos) || '{}');
-                    if (!todas[titulo]) todas[titulo] = [];
-                    todas[titulo].unshift({ autor, estrelas, tag: tagsAtivas, texto });
-                    localStorage.setItem(CHAVES_MKT.avaliacoesProdutos, JSON.stringify(todas));
-
-                    inp.value = '';
-                    addCoins(15);
-                    renderReviews();
-                    avisarMkt('⭐ Avaliação publicada! +15 Shadow Coins ganhas!');
                 };
 
                 // Pergunte ao Vendedor
@@ -992,112 +849,82 @@
         const resumo = document.querySelector('.checkout-summary');
         if (!resumo) return;
 
-        // A) Resgate de Shadow Coins
-        const coins = getCoins();
-        if (coins > 0 && !document.getElementById('sr-mkt-coins-checkout')) {
-            const descontoReais = coins * 0.10;
-            const box = document.createElement('div');
-            box.id = 'sr-mkt-coins-checkout';
-            box.style.cssText = 'background:#1c1608; border:1px solid #ffca28; border-radius:10px; padding:10px; margin:10px 0; font-size:12px; text-align:center;';
-            box.innerHTML = `
-                <label style="display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; color:#ffca28; font-weight:bold;">
-                    <input type="checkbox" id="sr-mkt-chk-coins" style="width:16px; height:16px; accent-color:#ffca28; margin:0;">
-                    <span>🪙 Usar ${coins} Shadow Coins (-R$ ${descontoReais.toFixed(2).replace('.', ',')})</span>
-                </label>
-            `;
-            resumo.prepend(box);
-
-            document.getElementById('sr-mkt-chk-coins').onchange = (e) => {
-                const summaryPrices = document.getElementById('summary-prices');
-                const summaryTotal = document.getElementById('summary-total');
-                if (!summaryPrices || !summaryTotal) return;
-
-                const spanTotal = summaryTotal.querySelector('span');
-                const atual = parseFloat(spanTotal.textContent.replace(/[^\d,]/g, '').replace(',', '.')) || 0;
-
-                if (e.target.checked) {
-                    const p = document.createElement('p');
-                    p.id = 'sr-mkt-linha-coins';
-                    p.className = 'price-item';
-                    p.style.color = '#ffca28';
-                    p.textContent = `Desconto Shadow Coins (${coins}): - R$ ${descontoReais.toFixed(2).replace('.', ',')}`;
-                    summaryPrices.appendChild(p);
-                    spanTotal.textContent = `R$ ${Math.max(0, atual - descontoReais).toFixed(2).replace('.', ',')}`;
-                } else {
-                    document.getElementById('sr-mkt-linha-coins')?.remove();
-                    spanTotal.textContent = `R$ ${(atual + descontoReais).toFixed(2).replace('.', ',')}`;
-                }
-            };
-        }
-
-        // B) Combo Compre Junto (+10% OFF na 2ª peça)
-        const carrinho = JSON.parse(localStorage.getItem('carrinhoShadowRealm')) || [];
-        if (carrinho.length > 0 && !document.getElementById('sr-mkt-combo-box')) {
-            const sugestoes = [
-                { nome: 'Satoru Gojo', preco: 289.90, imagem: 'imagens/gojo.png' },
-                { nome: 'Levi Ackerman', preco: 269.90, imagem: 'imagens/levi.png' },
-                { nome: 'Monkey D. Luffy', preco: 249.90, imagem: 'imagens/luffy.png' }
-            ];
-            const sugestao = sugestoes.find((s) => !carrinho.some((c) => c.nome.toLowerCase().includes(s.nome.toLowerCase())));
-            if (sugestao) {
-                const precoCombo = (sugestao.preco * 0.90).toFixed(2).replace('.', ',');
-                const boxCombo = document.createElement('div');
-                boxCombo.id = 'sr-mkt-combo-box';
-                boxCombo.style.cssText = 'background:linear-gradient(135deg, #240b0b, #141414); border:1px dashed #00e676; border-radius:12px; padding:10px; margin:10px 0; font-size:12px; text-align:center;';
-                boxCombo.innerHTML = `
-                    <strong style="color:#00e676; display:block; margin-bottom:4px;">⚡ COMPRE JUNTO (+10% OFF NA 2ª PEÇA)</strong>
-                    <span style="color:#eee;">Leve também <strong>${sugestao.nome}</strong> por apenas <strong style="color:#ffca28;">R$ ${precoCombo}</strong>!</span><br>
-                    <button type="button" id="sr-mkt-add-combo" class="sr-mkt-btn" style="padding:5px 12px; font-size:11px; margin-top:6px;">+ Adicionar ao Combo</button>
-                `;
-                resumo.appendChild(boxCombo);
-
-                document.getElementById('sr-mkt-add-combo').onclick = () => {
-                    const atual = JSON.parse(localStorage.getItem('carrinhoShadowRealm')) || [];
-                    atual.push({
-                        nome: `${sugestao.nome} (Combo 10% OFF)`,
-                        preco: Number((sugestao.preco * 0.90).toFixed(2)),
-                        imagem: sugestao.imagem,
-                        quantidade: 1
-                    });
-                    localStorage.setItem('carrinhoShadowRealm', JSON.stringify(atual));
-                    avisarMkt(`🔥 ${sugestao.nome} adicionado ao combo com 10% OFF!`);
-                    setTimeout(() => window.location.reload(), 700);
-                };
+        function atualizarBoxMoedasCarrinho() {
+            const saldo = getCoins();
+            let box = document.getElementById('sr-mkt-coins-checkout');
+            if (saldo <= 0) {
+                box?.remove();
+                localStorage.setItem('sr_mkt_coins_aplicar', 'false');
+                if (typeof window.srAtualizarResumoCarrinho === 'function') window.srAtualizarResumoCarrinho();
+                return;
             }
-        }
-    }
-
-    // ----------------------------------------------------------------------
-    // 12. CHUVA DE MOEDAS SURPRESA (CLIQUE RÁPIDO NA TELA PARA GANHAR +5 COINS)
-    // ----------------------------------------------------------------------
-    function iniciarChuvaDeMoedasSurpresa() {
-        const pagina = window.location.pathname.toLowerCase();
-        if (pagina.includes('admin') || pagina.includes('estoque')) return;
-
-        injetarEstilosMarketplace();
-
-        function lancarMoeda() {
-            if (document.getElementById('sr-mkt-moeda-surpresa')) return;
-            const moeda = document.createElement('button');
-            moeda.id = 'sr-mkt-moeda-surpresa';
-            moeda.type = 'button';
-            moeda.innerHTML = '🪙 +5 Coins! Clique!';
-            document.body.appendChild(moeda);
-
-            const removerTimer = setTimeout(() => moeda.remove(), 7500);
-
-            moeda.onclick = () => {
-                clearTimeout(removerTimer);
-                moeda.remove();
-                addCoins(5);
-                avisarMkt('🪙 Rápido no gatilho! +5 Shadow Coins coletadas!');
-            };
+            const descontoMaximo = (saldo * 0.10).toFixed(2).replace('.', ',');
+            if (!box) {
+                box = document.createElement('div');
+                box.id = 'sr-mkt-coins-checkout';
+                box.style.cssText = 'background:#1c1608;border:1px solid #ffca28;border-radius:10px;padding:10px;margin:10px 0;font-size:12px;text-align:center;';
+                box.innerHTML = `
+                    <label for="sr-mkt-chk-coins" style="display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;color:#ffca28;font-weight:bold;">
+                        <input type="checkbox" id="sr-mkt-chk-coins" style="width:16px;height:16px;accent-color:#ffca28;margin:0;">
+                        <span class="sr-mkt-coins-label"></span>
+                    </label>
+                    <small style="display:block;color:#bbb;margin-top:4px;">Cada moeda vale R$ 0,10. O saldo só é descontado após a confirmação do pedido.</small>`;
+                resumo.prepend(box);
+                box.querySelector('#sr-mkt-chk-coins').addEventListener('change', (event) => {
+                    localStorage.setItem('sr_mkt_coins_aplicar', event.target.checked ? 'true' : 'false');
+                    if (typeof window.srAtualizarResumoCarrinho === 'function') window.srAtualizarResumoCarrinho();
+                });
+            }
+            box.querySelector('.sr-mkt-coins-label').textContent = `🪙 Usar Shadow Coins (até R$ ${descontoMaximo})`;
+            const checkbox = box.querySelector('#sr-mkt-chk-coins');
+            checkbox.checked = localStorage.getItem('sr_mkt_coins_aplicar') === 'true';
         }
 
-        setTimeout(() => {
-            lancarMoeda();
-            setInterval(lancarMoeda, 45000);
-        }, 14000);
+        function atualizarComboCarrinho() {
+            document.getElementById('sr-mkt-combo-box')?.remove();
+            const carrinho = (() => { try { return JSON.parse(localStorage.getItem('carrinhoShadowRealm') || '[]'); } catch { return []; } })();
+            if (!Array.isArray(carrinho) || carrinho.length === 0) return;
+            const sugestoes = [
+                { id: '6', nome: 'Levi Ackerman', preco: 250.00, imagem: 'imagens/Levi.png' },
+                { id: '1', nome: 'Ichigo Kurosaki', preco: 340.00, imagem: 'imagens/bleach.png' },
+                { id: '2', nome: 'Kisuke Urahara', preco: 460.00, imagem: 'imagens/kisuke.png' },
+                { id: '4', nome: 'Rukia Kuchiki', preco: 430.00, imagem: 'imagens/rukia.png' }
+            ];
+            const sugestao = sugestoes.find((item) => !carrinho.some((c) => String(c.id || '') === item.id || String(c.nome || '').trim().toLowerCase() === item.nome.toLowerCase()));
+            if (!sugestao) return;
+            const precoCombo = (sugestao.preco * 0.90).toFixed(2).replace('.', ',');
+            const boxCombo = document.createElement('div');
+            boxCombo.id = 'sr-mkt-combo-box';
+            boxCombo.style.cssText = 'background:linear-gradient(135deg,#240b0b,#141414);border:1px dashed #00e676;border-radius:12px;padding:10px;margin:10px 0;font-size:12px;text-align:center;';
+            boxCombo.innerHTML = `
+                <strong style="color:#00e676;display:block;margin-bottom:4px;">⚡ COMPRE JUNTO (+10% OFF NA 2ª PEÇA)</strong>
+                <span style="color:#eee;">Leve também <strong>${sugestao.nome}</strong> por apenas <strong style="color:#ffca28;">R$ ${precoCombo}</strong>!</span><br>
+                <button type="button" id="sr-mkt-add-combo" class="sr-mkt-btn" style="padding:5px 12px;font-size:11px;margin-top:6px;">+ Adicionar ao Combo</button>`;
+            resumo.appendChild(boxCombo);
+            boxCombo.querySelector('#sr-mkt-add-combo').addEventListener('click', () => {
+                const atual = (() => { try { return JSON.parse(localStorage.getItem('carrinhoShadowRealm') || '[]'); } catch { return []; } })();
+                if (atual.some((item) => String(item.id || '') === sugestao.id || String(item.nome || '').trim().toLowerCase() === sugestao.nome.toLowerCase())) {
+                    avisarMkt(`${sugestao.nome} já está no carrinho.`);
+                    atualizarComboCarrinho();
+                    return;
+                }
+                atual.push({ id: sugestao.id, nome: sugestao.nome, preco: Number((sugestao.preco * 0.90).toFixed(2)), precoOriginal: sugestao.preco, descontoCombo: 0.10, imagem: sugestao.imagem, quantidade: 1 });
+                localStorage.setItem('carrinhoShadowRealm', JSON.stringify(atual));
+                if (typeof window.reRenderizarCarrinhoSemReload === 'function') window.reRenderizarCarrinhoSemReload();
+                if (typeof window.atualizarBadgeCarrinho === 'function') window.atualizarBadgeCarrinho();
+                atualizarBoxMoedasCarrinho();
+                atualizarComboCarrinho();
+                avisarMkt(`🔥 ${sugestao.nome} adicionado com 10% OFF!`);
+            });
+        }
+
+        atualizarBoxMoedasCarrinho();
+        atualizarComboCarrinho();
+        window.addEventListener('sr:coins-atualizadas', atualizarBoxMoedasCarrinho);
+        window.addEventListener('sr:carrinho-atualizado', () => {
+            atualizarBoxMoedasCarrinho();
+            atualizarComboCarrinho();
+        });
     }
 
     // ----------------------------------------------------------------------
@@ -1109,6 +936,5 @@
         renderizarVistosRecentemente();
         enriquecerModaisUnificados();
         integrarExtrasNoCarrinho();
-        iniciarChuvaDeMoedasSurpresa();
     });
 })();

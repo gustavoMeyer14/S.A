@@ -7,7 +7,8 @@
     <title>Shadow Realm Store - Administração</title>
 
     <link rel="stylesheet" href="site.css">
-    <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="melhorias.css">
+    <link rel="stylesheet" href="ajustes-seguros.css">
     <script src="modais-globais.js" defer></script>
     <script src="admin.js" defer></script>
     <script src="site.js" defer></script>
@@ -141,23 +142,24 @@
     </footer>
 
     <script>
-        if (
-            localStorage.getItem("usuarioLogado") !== "true" ||
-            localStorage.getItem("tipoUsuario") !== "admin"
-        ) {
-            alert("Acesso restrito! Faça login como administrador.");
-            window.location.replace("loginAdmin.html");
-        }
+        (() => {
+            "use strict";
+            // Modo demonstrativo: esta validação no navegador não protege rotas nem dados.
+            const autenticado = localStorage.getItem("usuarioLogado") === "true" &&
+                localStorage.getItem("tipoUsuario") === "admin";
 
-        function sairAdmin() {
-            localStorage.removeItem("usuarioLogado");
-            localStorage.removeItem("usuarioAtual");
-            localStorage.removeItem("usuarioNome");
-            localStorage.removeItem("clienteLogado");
-            localStorage.removeItem("tipoUsuario");
+            if (!autenticado) {
+                alert("Acesso restrito! Entre como administrador.");
+                window.location.replace("loginAdmin.html");
+                return;
+            }
 
-            window.location.href = "loginAdmin.html";
-        }
+            window.sairAdmin = function () {
+                ["usuarioLogado", "usuarioAtual", "usuarioNome", "clienteLogado", "tipoUsuario"]
+                    .forEach((chave) => localStorage.removeItem(chave));
+                window.location.replace("loginAdmin.html");
+            };
+        })();
     </script>
 
 </body>

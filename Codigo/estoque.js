@@ -288,8 +288,7 @@
         const candidatas = [
             document.getElementById('tbodyProdutosCadastrados'),
             document.getElementById('tabelaProdutosCadastrados'),
-            document.getElementById('listaProdutosCadastrados'),
-            document.querySelector('table tbody')
+            document.getElementById('listaProdutosCadastrados')
         ];
 
         for (const el of candidatas) {

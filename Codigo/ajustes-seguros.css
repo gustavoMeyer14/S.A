@@ -1,4 +1,4 @@
-/* 1. Alinhamento vertical dos 3 botões nos cards sem sobreposição */
+/* 1. Alinhamento vertical dos botões de compra e favoritos */
 .destaques > div .btn-compra-rapida {
     top: 10px !important;
     left: 10px !important;
@@ -9,34 +9,7 @@
     left: 10px !important;
 }
 
-.destaques > div .btn-comparar-card {
-    position: absolute;
-    top: 102px;
-    left: 10px;
-    width: 36px !important;
-    height: 36px !important;
-    border-radius: 50% !important;
-    background-color: rgba(21, 21, 21, 0.88) !important;
-    border: 1px solid #C62828 !important;
-    color: #ffffff;
-    font-size: 15px !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 5;
-    padding: 0;
-    transition: transform 0.2s ease, background-color 0.2s ease;
-}
-
-.destaques > div .btn-comparar-card:hover,
-.destaques > div .btn-comparar-card.ativo {
-    background-color: #ffca28 !important;
-    color: #000000 !important;
-    border-color: #ffca28 !important;
-    transform: scale(1.12);
-}
-
+/* Espaçamento dos botões de ação dos cards: compra rápida e favoritos. */
 /* 2. Autocomplete da Barra de Pesquisa */
 .sr-autocomplete-wrapper {
     position: relative;
@@ -118,60 +91,6 @@
     text-align: center;
 }
 
-/* 3. Barra Flutuante e Modal do Comparador de Figures */
-.sr-barra-comparacao {
-    position: fixed;
-    bottom: -120px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: #141414;
-    border: 2px solid #ffca28;
-    border-radius: 16px;
-    padding: 12px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-    width: 92%;
-    max-width: 780px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
-    z-index: 9995;
-    transition: bottom 0.3s ease;
-}
-
-.sr-barra-comparacao.visivel {
-    bottom: 20px;
-}
-
-.sr-grid-comparacao {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 12px;
-    margin-top: 10px;
-    text-align: left;
-}
-
-.sr-col-comparacao {
-    background: #1b1b1b;
-    border: 1px solid #C62828;
-    border-radius: 12px;
-    padding: 12px;
-}
-
-.sr-col-comparacao img {
-    width: 100%;
-    height: 120px;
-    object-fit: cover;
-    border-radius: 8px;
-    margin-bottom: 8px;
-}
-
-.sr-col-comparacao h4 {
-    color: #ffca28;
-    margin-bottom: 6px;
-}
-
 /* 4. Secção Vistos Recentemente */
 .sr-vistos-box {
     width: 90%;
@@ -242,5 +161,163 @@
     .sr-autocomplete-wrapper {
         width: 90%;
         margin-bottom: 10px;
+    }
+}
+
+/* Modal de acesso: compacto e com botões no padrão visual usado no restante da loja. */
+dialog.modal-acesso-login[open] {
+    box-sizing: border-box;
+    width: min(500px, 92vw);
+    max-width: calc(100vw - 24px);
+    min-width: 0;
+    max-height: min(72vh, 220px);
+    height: auto;
+    min-height: 0;
+    margin: auto;
+    padding: 15px 18px 16px;
+    border: 1px solid #C62828;
+    border-radius: 20px;
+    background: #202020;
+    color: #fff;
+    gap: 0;
+    justify-content: flex-start;
+    align-items: stretch;
+    text-align: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, .58);
+}
+
+dialog.modal-acesso-login > h2 {
+    margin: 0 0 5px;
+    color: #fff;
+    font-size: 19px;
+    line-height: 1.2;
+    text-align: center;
+}
+
+dialog.modal-acesso-login > p {
+    margin: 0;
+    padding: 0 0 10px;
+    color: #eee;
+    font-size: 12.5px;
+    line-height: 1.4;
+    text-align: center;
+    border-bottom: 1px solid rgba(198, 40, 40, .75);
+}
+
+dialog.modal-acesso-login .acoes-acesso-modal {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin: 12px 0 0;
+    padding: 0;
+}
+
+dialog.modal-acesso-login .btn-acesso-modal {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    width: 0;
+    min-width: 0;
+    max-width: none;
+    height: 42px;
+    min-height: 42px;
+    margin: 0;
+    padding: 0 10px;
+    border: 1px solid #C62828;
+    border-radius: 20px;
+    background: #C62828;
+    color: #fff;
+    font: 700 13.5px/1.2 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+dialog.modal-acesso-login .btn-acesso-cancelar {
+    background: transparent;
+    color: #ffb6b6;
+}
+
+dialog.modal-acesso-login .btn-acesso-entrar,
+dialog.modal-acesso-login .btn-acesso-cadastrar {
+    background: #C62828;
+    color: #fff;
+}
+
+dialog.modal-acesso-login .btn-acesso-modal:hover {
+    transform: translateY(-1px);
+    background: #151515;
+    border-color: #C62828;
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(198, 40, 40, .28);
+}
+
+dialog.modal-acesso-login .btn-acesso-modal:focus-visible {
+    outline: 2px solid #ffca28;
+    outline-offset: 3px;
+}
+
+@media (max-width: 540px) {
+    dialog.modal-acesso-login[open] {
+        width: 92vw;
+        padding: 16px 14px 17px;
+    }
+
+    dialog.modal-acesso-login .acoes-acesso-modal {
+        gap: 7px;
+    }
+
+    dialog.modal-acesso-login .btn-acesso-modal {
+        flex: 1 1 0;
+        width: 0;
+        min-width: 0;
+        height: 42px;
+        min-height: 42px;
+        padding: 0 5px;
+        font-size: 12.5px;
+    }
+}
+
+
+/* Centralização isolada do modal de acesso: evita o conflito com a animação global dos dialogs. */
+dialog.modal-acesso-login[open] {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    translate: -50% -50%;
+    animation: srModalAcessoFade 180ms ease-out both !important;
+    width: min(460px, calc(100vw - 32px)) !important;
+    max-width: calc(100vw - 32px) !important;
+    max-height: min(220px, calc(100dvh - 32px)) !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+}
+
+@keyframes srModalAcessoFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+dialog.modal-acesso-login::backdrop {
+    background: rgba(0, 0, 0, .78);
+    backdrop-filter: blur(4px);
+}
+
+@media (max-width: 540px) {
+    dialog.modal-acesso-login[open] {
+        width: min(420px, calc(100vw - 28px)) !important;
+        max-width: calc(100vw - 28px) !important;
+        max-height: calc(100dvh - 28px) !important;
     }
 }

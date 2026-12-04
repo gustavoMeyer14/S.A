@@ -1,3 +1,12 @@
+function escaparHtmlCheckoutSR(valor) {
+    return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const formEndereco = document.querySelector('.address-column');
     if (!formEndereco) return;
@@ -21,7 +30,9 @@ function lerCartoesCheckout() {
         if (Array.isArray(viaSite)) return viaSite;
     }
 
+    const usuarioAtual = (localStorage.getItem('usuarioAtual') || '').trim().toLowerCase();
     const chaveUsuario = obterChaveCartoesCheckout();
+
     try {
         const dadosUsuario = JSON.parse(localStorage.getItem(chaveUsuario));
         if (Array.isArray(dadosUsuario) && dadosUsuario.length > 0) return dadosUsuario;
@@ -29,7 +40,9 @@ function lerCartoesCheckout() {
 
     try {
         const legado = JSON.parse(localStorage.getItem('cartoesShadowRealm'));
-        return Array.isArray(legado) ? legado : [];
+        if (!Array.isArray(legado)) return [];
+        if (!usuarioAtual) return legado;
+        return legado.filter((c) => !c.usuarioEmail || String(c.usuarioEmail).trim().toLowerCase() === usuarioAtual);
     } catch {
         return [];
     }
@@ -38,8 +51,10 @@ function lerCartoesCheckout() {
 function montarHtmlOpcoesCartoes(cartoes) {
     return cartoes.map((c, idx) => {
         const rotulo = idx === 0 ? 'Principal' : 'Secundário';
-        const numero = c.numeroMascarado || (c.final ? `**** **** **** ${c.final}` : 'Cartão');
-        const titular = c.titular ? ` (${c.titular})` : '';
+        const numero = escaparHtmlCheckoutSR(
+            c.numeroMascarado || (c.final ? `**** **** **** ${c.final}` : 'Cartão')
+        );
+        const titular = c.titular ? ` (${escaparHtmlCheckoutSR(c.titular)})` : '';
         return `<option value="${idx}">${rotulo} - ${numero}${titular}</option>`;
     }).join('');
 }
@@ -85,6 +100,8 @@ function injetarSelecaoCartoes(cartoesSalvos) {
 function configurarSincronizacaoMetodosPagamento() {
     const radiosPagamento = document.querySelectorAll('input[name="payment-group"]');
     radiosPagamento.forEach((radio) => {
+        if (radio.dataset.srCheckoutSync === 'true') return;
+        radio.dataset.srCheckoutSync = 'true';
         radio.addEventListener('change', atualizarVisibilidadeCartaoCheckout);
     });
 }
@@ -95,6 +112,13 @@ function injetarEnderecoAutomatico(formEndereco, cartoesSalvos) {
     const inputCidade = document.getElementById('input-cidade');
     const primeiroGrupo = formEndereco.querySelector('.form-group');
     if (!inputRua || !primeiroGrupo) return;
+
+    if (inputEstado && inputEstado.dataset.srUfBound !== 'true') {
+        inputEstado.dataset.srUfBound = 'true';
+        inputEstado.addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 2);
+        });
+    }
 
     const cartaoComEndereco = cartoesSalvos.find((c) => c.endereco && c.endereco.trim() !== '');
     if (cartaoComEndereco && !document.getElementById('btn-usar-endereco-cartao')) {
@@ -121,9 +145,9 @@ function injetarEnderecoAutomatico(formEndereco, cartoesSalvos) {
                 const partes = cartaoAlvo.endereco.split(',').map((p) => p.trim()).filter(Boolean);
                 inputRua.value = partes[0] || cartaoAlvo.endereco;
                 if (partes[1] && inputCidade) inputCidade.value = partes[1];
-                if (partes[2] && inputEstado) inputEstado.value = partes[2];
+                if (partes[2] && inputEstado) inputEstado.value = partes[2].toUpperCase().slice(0, 2);
 
-                const statusEl = document.getElementById('status-cep');
+                const statusEl = document.getElementById('status-cep-endereco') || document.getElementById('status-cep-lookup');
                 if (statusEl) {
                     statusEl.style.color = '#00e676';
                     statusEl.textContent = '✔ Endereço importado do cartão!';
@@ -134,67 +158,81 @@ function injetarEnderecoAutomatico(formEndereco, cartoesSalvos) {
         formEndereco.insertBefore(btnEndereco, primeiroGrupo);
     }
 
-    if (!document.getElementById('input-cep')) {
+    let inputCep = document.getElementById('input-cep-sr') || document.getElementById('input-cep');
+    if (!inputCep) {
         const grupoCep = document.createElement('div');
         grupoCep.className = 'form-group';
         grupoCep.innerHTML = `
-            <label for="input-cep">CEP:</label>
-            <div style="width: 100%;">
-                <input type="text" id="input-cep" maxlength="9" inputmode="numeric" placeholder="Ex: 89201-000">
-                <small id="status-cep" style="display:block; font-size:12px; margin-top:4px; color:#bbb;"></small>
-            </div>
+            <label for="input-cep-sr">CEP:</label>
+            <input type="text" id="input-cep-sr" maxlength="9" inputmode="numeric" autocomplete="postal-code" placeholder="Ex: 89201-000" required>
         `;
         formEndereco.insertBefore(grupoCep, primeiroGrupo);
-
-        const inputCep = document.getElementById('input-cep');
-        const statusCep = document.getElementById('status-cep');
-        let ultimoCepConsultado = '';
-
-        inputCep.addEventListener('input', async (e) => {
-            const cepLimpo = e.target.value.replace(/\D/g, '').slice(0, 8);
-            e.target.value = cepLimpo.length > 5
-                ? `${cepLimpo.slice(0, 5)}-${cepLimpo.slice(5)}`
-                : cepLimpo;
-
-            if (cepLimpo.length < 8) {
-                statusCep.style.color = '#bbb';
-                statusCep.textContent = cepLimpo.length > 0 ? 'Digite os 8 dígitos do CEP...' : '';
-                return;
-            }
-
-            if (cepLimpo === ultimoCepConsultado) return;
-            ultimoCepConsultado = cepLimpo;
-
-            statusCep.style.color = '#ffca28';
-            statusCep.textContent = 'Buscando CEP...';
-
-            try {
-                const resp = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
-                if (!resp.ok) throw new Error('Falha na resposta do CEP');
-
-                const dados = await resp.json();
-                if (dados.erro) {
-                    statusCep.style.color = '#ff4d4d';
-                    statusCep.textContent = 'CEP não encontrado.';
-                } else {
-                    inputRua.value = dados.logradouro ? `${dados.logradouro}, ` : '';
-                    if (inputCidade) inputCidade.value = dados.localidade || '';
-                    if (inputEstado) inputEstado.value = dados.uf || '';
-                    statusCep.style.color = '#00e676';
-                    statusCep.textContent = '✔ Endereço encontrado! Informe o número.';
-                    inputRua.focus();
-                }
-            } catch {
-                statusCep.style.color = '#ff4d4d';
-                statusCep.textContent = 'Erro ao consultar o CEP.';
-            }
-        });
+        inputCep = grupoCep.querySelector('input');
     }
+
+    inputCep.required = true;
+    inputCep.maxLength = 9;
+    inputCep.inputMode = 'numeric';
+    inputCep.autocomplete = 'postal-code';
+
+    let statusCep = document.getElementById('status-cep-lookup');
+    if (!statusCep) {
+        statusCep = document.createElement('small');
+        statusCep.id = 'status-cep-lookup';
+        statusCep.style.cssText = 'display:block; font-size:12px; margin-top:4px; color:#bbb;';
+        inputCep.insertAdjacentElement('afterend', statusCep);
+    }
+
+    let ultimoCepConsultado = '';
+    let requisicaoAtual = 0;
+    inputCep.addEventListener('input', async (e) => {
+        const cepLimpo = e.target.value.replace(/\D/g, '').slice(0, 8);
+        e.target.value = cepLimpo.length > 5
+            ? `${cepLimpo.slice(0, 5)}-${cepLimpo.slice(5)}`
+            : cepLimpo;
+
+        if (cepLimpo.length < 8) {
+            ultimoCepConsultado = '';
+            statusCep.style.color = '#bbb';
+            statusCep.textContent = cepLimpo.length > 0 ? 'Digite os 8 dígitos do CEP para preencher o endereço automaticamente.' : '';
+            return;
+        }
+
+        if (cepLimpo === ultimoCepConsultado) return;
+        ultimoCepConsultado = cepLimpo;
+        const idRequisicao = ++requisicaoAtual;
+        statusCep.style.color = '#ffca28';
+        statusCep.textContent = 'Consultando CEP…';
+
+        try {
+            const resp = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
+            if (!resp.ok) throw new Error('Falha na resposta do CEP');
+            const dados = await resp.json();
+            if (idRequisicao !== requisicaoAtual) return;
+            if (dados.erro) {
+                statusCep.style.color = '#ff4d4d';
+                statusCep.textContent = 'CEP não encontrado. Confira os números ou preencha o endereço manualmente.';
+            } else {
+                inputRua.value = dados.logradouro || inputRua.value;
+                if (inputCidade) inputCidade.value = dados.localidade || '';
+                if (inputEstado) inputEstado.value = (dados.uf || '').toUpperCase().slice(0, 2);
+                statusCep.style.color = '#00e676';
+                statusCep.textContent = 'Endereço localizado. Confira os dados e complete o número da residência.';
+                if (dados.logradouro) inputRua.focus();
+            }
+        } catch {
+            if (idRequisicao !== requisicaoAtual) return;
+            statusCep.style.color = '#ffca28';
+            statusCep.textContent = 'Consulta automática indisponível. Você pode preencher o endereço manualmente.';
+        }
+    });
+
 }
 
 function configurarFechamentoModalPagamento() {
     const telaPagamento = document.getElementById('tela-pagamento');
-    if (!telaPagamento) return;
+    if (!telaPagamento || telaPagamento.dataset.srModalBound === 'true') return;
+    telaPagamento.dataset.srModalBound = 'true';
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && window.location.hash === '#tela-pagamento') {
@@ -214,4 +252,5 @@ window.atualizarCartoesCheckoutSR = function () {
     if (!formEndereco) return;
     const cartoes = lerCartoesCheckout();
     injetarSelecaoCartoes(cartoes);
+    injetarEnderecoAutomatico(formEndereco, cartoes);
 };

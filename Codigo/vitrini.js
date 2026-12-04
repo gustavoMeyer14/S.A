@@ -237,7 +237,7 @@ function configurarFavoritosGlobal() {
         const btnFavMenu = document.createElement('a');
         btnFavMenu.href = '#';
         btnFavMenu.id = 'link-meus-favoritos';
-        btnFavMenu.textContent = '❤️ Meus Favoritos';
+        btnFavMenu.textContent = '⭐ Meus Favoritos';
         btnFavMenu.addEventListener('click', (e) => {
             e.preventDefault();
             if (typeof fechaModalCliente === 'function') fechaModalCliente();
@@ -252,7 +252,7 @@ function configurarFavoritosGlobal() {
         const dialogFav = document.createElement('dialog');
         dialogFav.id = 'modalFavoritosSR';
         dialogFav.innerHTML = `
-            <h2 style="text-align:center; margin-bottom:15px;">❤️ Meus Favoritos</h2>
+            <h2 style="text-align:center; margin-bottom:15px;">⭐ Meus Favoritos</h2>
             <div id="conteudoFavoritosSR"></div>
             <div style="text-align:right; margin-top:15px;">
                 <button type="button" onclick="document.getElementById('modalFavoritosSR').close()"
@@ -309,7 +309,7 @@ window.removerFavoritoModal = function (nome) {
     salvarFavoritos(atualizados);
     window.abrirModalFavoritos();
     document.querySelectorAll('.btn-favorito-card').forEach(btn => {
-        if (btn.getAttribute('data-nome') === nome) btn.innerHTML = '🤍';
+        if (btn.getAttribute('data-nome') === nome) btn.innerHTML = '☆';
     });
 };
 
@@ -337,7 +337,7 @@ function processarCardsVitrine(produtosOriginais) {
             btnFav.className = 'btn-favorito-card';
             btnFav.setAttribute('data-nome', nomeProduto);
             btnFav.title = 'Adicionar aos Favoritos';
-            btnFav.innerHTML = jaFavorito ? '❤️' : '🤍';
+            btnFav.innerHTML = jaFavorito ? '⭐' : '☆';
 
             btnFav.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -345,10 +345,10 @@ function processarCardsVitrine(produtosOriginais) {
                 const idx = lista.findIndex(f => f.nome === nomeProduto);
                 if (idx >= 0) {
                     lista.splice(idx, 1);
-                    btnFav.innerHTML = '🤍';
+                    btnFav.innerHTML = '☆';
                 } else {
                     lista.push({ nome: nomeProduto, preco: precoNum, imagem: imagemProduto });
-                    btnFav.innerHTML = '❤️';
+                    btnFav.innerHTML = '⭐';
                     if (typeof window.adicionarNotificacaoSR === 'function') {
                         window.adicionarNotificacaoSR(
                             `Favorito salvo: ${nomeProduto}`,
@@ -382,177 +382,132 @@ function processarCardsVitrine(produtosOriginais) {
     });
 }
 
-const comentariosIniciaisPadrao = [
-    { autorId: 'seed1', autor: 'Lucas Kenji', nota: 5, texto: 'Acabamento absurdo! A pintura da resina e os efeitos translúcidos superaram todas as expectativas.', data: '12/10/2026' },
-    { autorId: 'seed2', autor: 'Mariana Souza', nota: 5, texto: 'Chegou super bem embalado na caixa original e sem nenhum arranhão. Recomendo demais a loja!', data: '28/10/2026' },
-    { autorId: 'seed3', autor: 'Rafael Costa', nota: 4, texto: 'Escultura muito fiel ao anime, base diorama bem pesada e firme na estante.', data: '05/11/2026' }
-];
+const comentariosIniciaisPadrao = [];
 
 function inicializarComentariosHTML() {
     const estaLogado = localStorage.getItem('usuarioLogado') === 'true';
-    const usuarioAtual = (localStorage.getItem('usuarioAtual') || '').trim();
+    const usuarioAtual = (localStorage.getItem('usuarioAtual') || '').trim().toLowerCase();
     const nomeSalvo = (localStorage.getItem('usuarioNome') || '').trim();
     const nomeUsuario = nomeSalvo || (usuarioAtual.includes('@') ? usuarioAtual.split('@')[0] : usuarioAtual);
     const rotuloAutorSeguro = escVitriniSR(nomeUsuario || 'Visitante');
 
-    document.querySelectorAll('.modalProduto').forEach(modal => {
+    document.querySelectorAll('.modalProduto').forEach((modal) => {
         const tituloEl = modal.querySelector('.modalProduto-conteudo h2');
         const container = modal.querySelector('.modalProduto-comentarios');
         if (!tituloEl || !container) return;
-
-        const nomeProduto = tituloEl.innerText.replace(/^-\s*/, '').trim();
+        const nomeProduto = tituloEl.innerText.replace(/^[-–]\s*/, '').trim();
         const nomeProdutoSeguro = escVitriniSR(nomeProduto);
         const produtoSlug = nomeProduto.toLowerCase();
-        container.setAttribute('data-produto', produtoSlug);
-
+        container.dataset.produto = produtoSlug;
         if (!container.querySelector('.lista-novos-comentarios')) {
             container.innerHTML = `
-                <h3 class="titulo-avaliacoes-sr" style="color:#ffffff; font-size:22px; border-bottom:1px solid #C62828; padding-bottom:8px;">
-                    💬 Avaliações e Comentários (${nomeProdutoSeguro}) <span class="media-avaliacoes-sr" style="color:#ffca28; font-size:16px;"></span>
+                <h3 class="titulo-avaliacoes-sr" style="color:#ffffff;font-size:22px;border-bottom:1px solid #C62828;padding-bottom:8px;">
+                    💬 Avaliações e Comentários (${nomeProdutoSeguro}) <span class="media-avaliacoes-sr" style="color:#ffca28;font-size:16px;"></span>
                 </h3>
-                <form class="form-comentario-html">
+                <form class="form-comentario-html" style="display:none;">
                     <div class="form-comentario-linha">
-                        <label style="font-size:15px; font-weight:bold; color:#eee;">Sua nota:</label>
+                        <label style="font-size:15px;font-weight:bold;color:#eee;">Sua nota:</label>
                         <select aria-label="Nota da avaliação">
-                            <option value="5">★★★★★ (5 - Excelente)</option>
-                            <option value="4">★★★★☆ (4 - Muito bom)</option>
-                            <option value="3">★★★☆☆ (3 - Bom)</option>
-                            <option value="2">★★☆☆☆ (2 - Regular)</option>
-                            <option value="1">★☆☆☆☆ (1 - Ruim)</option>
+                            <option value="5">★★★★★ (5 - Excelente)</option><option value="4">★★★★☆ (4 - Muito bom)</option>
+                            <option value="3">★★★☆☆ (3 - Bom)</option><option value="2">★★☆☆☆ (2 - Regular)</option><option value="1">★☆☆☆☆ (1 - Ruim)</option>
                         </select>
-                        <span style="font-size:13px; color:#bbb;">Comentando como <strong style="color:#ffca28;">${rotuloAutorSeguro}</strong></span>
+                        <span style="font-size:13px;color:#bbb;">Comentando como <strong style="color:#ffca28;">${rotuloAutorSeguro}</strong></span>
                     </div>
                     <textarea placeholder="Conte o que achou dos detalhes, pintura e acabamento desta figure..." required></textarea>
-                    <div class="acoes-comentario-sr">
-                        <button type="submit" class="btn-enviar-comentario">Enviar</button>
-                        <button type="button" class="btn-limpar-comentario">Limpar</button>
-                    </div>
+                    <div class="acoes-comentario-sr"><button type="submit" class="btn-enviar-comentario">Enviar</button><button type="button" class="btn-limpar-comentario">Limpar</button></div>
                 </form>
-                <div class="aviso-nao-logado">
-                    Quer avaliar esta figure? <a href="cliente.html">Faça login</a> ou <a href="cadastro.html">cadastre-se</a> para comentar!
-                </div>
-                <div class="lista-novos-comentarios"></div>
-            `;
+                <p class="aviso-elegibilidade-avaliacao" style="color:#ffca28;font-size:13px;margin:10px 0;"></p>
+                <div class="lista-novos-comentarios"></div>`;
         }
 
         const chave = `comentarios_${produtoSlug}`;
         const form = container.querySelector('.form-comentario-html');
-        const aviso = container.querySelector('.aviso-nao-logado');
+        const aviso = container.querySelector('.aviso-elegibilidade-avaliacao');
         const lista = container.querySelector('.lista-novos-comentarios');
         const mediaEl = container.querySelector('.media-avaliacoes-sr');
-
-        if (!estaLogado || !usuarioAtual) {
-            if (form) form.style.display = 'none';
-            if (aviso) aviso.style.display = 'block';
-        } else {
-            if (form) form.style.display = 'block';
-            if (aviso) aviso.style.display = 'none';
+        const normalizar = (v) => String(v || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        function obterIdentidade() {
+            let cpf = '';
+            try { cpf = String(JSON.parse(localStorage.getItem('clienteLogado') || '{}')?.cpf || '').replace(/\D/g, ''); } catch {}
+            return { email: usuarioAtual, cpf };
         }
-
+        function jaComprouProduto() {
+            if (!estaLogado || !usuarioAtual) return false;
+            const id = obterIdentidade();
+            let pedidos = [];
+            try { pedidos = JSON.parse(localStorage.getItem('pedidosShadowRealm') || '[]'); } catch {}
+            return Array.isArray(pedidos) && pedidos.some((pedido) => {
+                const emailOk = id.email && String(pedido.clienteEmail || '').toLowerCase() === id.email;
+                const cpfOk = id.cpf && String(pedido.clienteCpf || '').replace(/\D/g, '') === id.cpf;
+                const status = normalizar(pedido.status);
+                if (!(emailOk || cpfOk) || status.includes('cancel')) return false;
+                return Array.isArray(pedido.itens) && pedido.itens.some((item) => normalizar(item.nome || item.titulo || item.produto) === normalizar(nomeProduto));
+            });
+        }
+        function jaAvaliou(salvos) {
+            let mapa = {};
+            try { mapa = JSON.parse(localStorage.getItem('avaliacoesFeitasShadowRealm') || '{}'); } catch {}
+            const listaUser = Array.isArray(mapa[usuarioAtual]) ? mapa[usuarioAtual] : [];
+            return listaUser.includes(produtoSlug) || salvos.some((item) => String(item.autorId || '').toLowerCase() === usuarioAtual);
+        }
         function obterListaComentarios() {
-            let salvos = lerJsonVitriniSR(chave, null);
-
-            if (!Array.isArray(salvos)) {
-                salvos = [...comentariosIniciaisPadrao];
-                localStorage.setItem(chave, JSON.stringify(salvos));
-            }
+            let salvos = lerJsonVitriniSR(chave, []);
+            if (!Array.isArray(salvos)) salvos = [];
+            // Remove os comentários demonstrativos que existiam no protótipo anterior.
+            salvos = salvos.filter((item) => !String(item.autorId || '').startsWith('seed'));
             return salvos;
         }
-
-        function atualizarMedia(salvos) {
-            if (!mediaEl) return;
-            if (!Array.isArray(salvos) || salvos.length === 0) {
-                mediaEl.textContent = '';
-                return;
-            }
-            const soma = salvos.reduce((acc, item) => acc + (Number(item.nota) || 5), 0);
-            const media = (soma / salvos.length).toFixed(1).replace('.', ',');
-            mediaEl.textContent = `• ★ ${media} (${salvos.length} avaliações)`;
+        function atualizarPermissao(salvos) {
+            const comprou = jaComprouProduto();
+            const avaliou = jaAvaliou(salvos);
+            if (form) form.style.display = comprou && !avaliou ? 'block' : 'none';
+            if (!estaLogado || !usuarioAtual) aviso.textContent = 'Para avaliar, entre na sua conta e compre esta figure.';
+            else if (!comprou) aviso.textContent = 'A avaliação fica disponível somente após uma compra desta figure.';
+            else if (avaliou) aviso.textContent = 'Você já avaliou esta figure. É permitida apenas uma avaliação por produto.';
+            else aviso.textContent = 'Compra identificada! Você pode avaliar esta figure uma única vez.';
         }
-
         function renderizar() {
             if (!lista) return;
             const salvos = obterListaComentarios();
-            atualizarMedia(salvos);
+            localStorage.setItem(chave, JSON.stringify(salvos));
+            const soma = salvos.reduce((acc, item) => acc + (Number(item.nota) || 5), 0);
+            mediaEl.textContent = salvos.length ? `• ★ ${(soma / salvos.length).toFixed(1).replace('.', ',')} (${salvos.length} avaliações)` : '';
             lista.innerHTML = '';
-
-            if (salvos.length === 0) {
-                lista.innerHTML = '<p style="color:#aaa; font-size:15px;">Ainda não há avaliações para esta figure. Seja o primeiro a comentar!</p>';
-                return;
-            }
-
-            salvos.slice().reverse().forEach((item, idxRev) => {
-                const idxReal = salvos.length - 1 - idxRev;
-                const dono = estaLogado && item.autorId === usuarioAtual.toLowerCase();
-                const notaNum = Math.min(5, Math.max(1, Number(item.nota) || 5));
-                const autorSeguro = escVitriniSR(item.autor || 'Colecionador');
-                const textoSeguro = escVitriniSR(item.texto || '');
-                const dataSegura = escVitriniSR(item.data || '');
-
+            if (!salvos.length) lista.innerHTML = '<p style="color:#aaa;font-size:15px;">Ainda não há avaliações verificadas para esta figure.</p>';
+            salvos.slice().reverse().forEach((item) => {
+                const nota = Math.min(5, Math.max(1, Number(item.nota) || 5));
                 const div = document.createElement('div');
                 div.className = 'comentarios';
-
-                div.innerHTML = `
-                    <h2>
-                        <span>${autorSeguro}</span>
-                        <span style="color:#ffca28; font-size:15px;">${'★'.repeat(notaNum)}${'☆'.repeat(5 - notaNum)}</span>
-                    </h2>
-                    <p>${textoSeguro}</p>
-                    <div style="display:flex; align-items:center; justify-content:space-between; margin-top:10px;">
-                        <small style="font-size:12px; color:#888;">${dataSegura}</small>
-                        ${dono ? `<button type="button" class="btn-del" style="width:auto; height:auto; padding:4px 10px; margin:0; font-size:12px; background:transparent; border:1px solid #C62828; color:#ff4d4d; border-radius:10px; cursor:pointer;">Excluir</button>` : ''}
-                    </div>
-                `;
-
-                if (dono && div.querySelector('.btn-del')) {
-                    div.querySelector('.btn-del').addEventListener('click', () => {
-                        const atual = obterListaComentarios();
-                        atual.splice(idxReal, 1);
-                        localStorage.setItem(chave, JSON.stringify(atual));
-                        renderizar();
-                    });
-                }
-
+                div.innerHTML = `<h2><span>${escVitriniSR(item.autor || 'Colecionador')}</span><span style="color:#ffca28;font-size:15px;">${'★'.repeat(nota)}${'☆'.repeat(5-nota)}</span></h2><p>${escVitriniSR(item.texto || '')}</p><small style="color:#888;">${escVitriniSR(item.data || '')} • Compra verificada no protótipo</small>`;
                 lista.appendChild(div);
             });
+            atualizarPermissao(salvos);
         }
-
-        if (form && estaLogado && usuarioAtual && form.dataset.listenerAtivo !== 'true') {
+        if (form && form.dataset.listenerAtivo !== 'true') {
             form.dataset.listenerAtivo = 'true';
-
-            const btnLimpar = form.querySelector('.btn-limpar-comentario');
-            if (btnLimpar) {
-                btnLimpar.addEventListener('click', () => {
-                    const textarea = form.querySelector('textarea');
-                    const selectNota = form.querySelector('select');
-                    if (textarea) textarea.value = '';
-                    if (selectNota) selectNota.value = '5';
-                });
-            }
-
+            form.querySelector('.btn-limpar-comentario')?.addEventListener('click', () => form.reset());
             form.addEventListener('submit', (e) => {
                 e.preventDefault();
-                const textarea = form.querySelector('textarea');
-                const selectNota = form.querySelector('select');
-                const texto = textarea ? textarea.value.trim() : '';
-                const nota = parseInt(selectNota ? selectNota.value : '5', 10) || 5;
-                if (!texto) return;
-
                 const salvos = obterListaComentarios();
-                salvos.push({
-                    autorId: usuarioAtual.toLowerCase(),
-                    autor: nomeUsuario,
-                    nota,
-                    texto,
-                    data: new Date().toLocaleDateString('pt-BR')
-                });
-
+                if (!jaComprouProduto()) { atualizarPermissao(salvos); return; }
+                if (jaAvaliou(salvos)) { atualizarPermissao(salvos); return; }
+                const texto = form.querySelector('textarea')?.value.trim() || '';
+                const nota = Math.min(5, Math.max(1, Number(form.querySelector('select')?.value) || 5));
+                if (!texto) return;
+                salvos.push({ autorId: usuarioAtual, autor: nomeUsuario, nota, texto, data: new Date().toLocaleDateString('pt-BR') });
                 localStorage.setItem(chave, JSON.stringify(salvos));
+                let mapa = {};
+                try { mapa = JSON.parse(localStorage.getItem('avaliacoesFeitasShadowRealm') || '{}'); } catch {}
+                if (!Array.isArray(mapa[usuarioAtual])) mapa[usuarioAtual] = [];
+                mapa[usuarioAtual].push(produtoSlug);
+                localStorage.setItem('avaliacoesFeitasShadowRealm', JSON.stringify(mapa));
+                const coins = Math.max(0, Number(localStorage.getItem('sr_mkt_shadow_coins')) || 0);
+                localStorage.setItem('sr_mkt_shadow_coins', String(coins + 15));
+                window.dispatchEvent(new CustomEvent('sr:coins-atualizadas', { detail: { saldo: coins + 15 } }));
                 form.reset();
                 renderizar();
             });
         }
-
         renderizar();
     });
 }

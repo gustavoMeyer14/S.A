@@ -597,7 +597,7 @@
         if (carrinho.length === 0) return;
 
         const subtotal = carrinho.reduce((acc, i) => acc + (Number(i.preco) * Number(i.quantidade)), 0);
-        const meta = 250;
+        const meta = 700;
         const pct = Math.min(100, Math.round((subtotal / meta) * 100));
         const falta = Math.max(0, meta - subtotal);
 
