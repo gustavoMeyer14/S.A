@@ -1,59 +1,77 @@
-<!-- produtos.html -->
+<!-- Declaração do tipo de documento (HTML5) -->
 <!DOCTYPE html>
+<!-- Elemento raiz da página com idioma definido como Português do Brasil -->
 <html lang="pt-BR">
 
 <head>
+    <!-- Define a codificação de caracteres para UTF-8 (suporta acentos, ç, símbolos e emojis) -->
     <meta charset="UTF-8">
+    <!-- Configura a viewport para garantir que o layout seja responsivo em telemóveis e tablets -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Palavras-chave para indexação em motores de busca (SEO) -->
     <meta name="Keywords" content="Loja geek, figures, Shadow Realm Store">
+    <!-- Define o autor/proprietário do projeto -->
     <meta name="author" content="Shadow Realm">
+    <!-- Título exibido na aba do navegador -->
     <title>Shadow Realm Store - Produtos</title>
+
+    <!-- Folha de estilos principal do site -->
     <link rel="stylesheet" href="site.css">
-    <script src="site.js" defer></script>
-    <script src="admin.js" defer></script>
-    <script src="conta.js" defer></script>
-    <script src="shopee.js" defer></script>
-    <script src="vitrini.js" defer></script>
-    <script src="estoque.js" defer></script>
+    <!-- Folhas de estilos complementares e correções visuais -->
     <link rel="stylesheet" href="melhorias.css">
-    <script src="modais-globais.js"></script>
-    <script src="favoritos.js" defer></script>
-    <script src="extras-loja.js" defer></script>
     <link rel="stylesheet" href="ajustes-seguros.css">
-    <script src="loja-turbo.js" defer></script>
-    <script src="intregacao-segura.js" defer></script>
-    <script src="novas-funcoes-sr.js" defer></script>
-    <script src="EXTRA.MARKETPLACE.JS" defer></script>
-    <script src="shadow-realm-requisitos-sr.js" defer></script>
 
+    <!-- Scripts externos da loja:
+         O atributo "defer" faz com que o navegador baixe o JS em paralelo, mas só o execute
+         depois de todo o HTML ser analisado (parsed), mantendo a ordem de declaração. -->
+    <script src="site.js" defer></script> <!-- Funções gerais de navegação e modais do cabeçalho -->
+    <script src="admin.js" defer></script> <!-- Lógica administrativa e gestão de catálogo -->
+    <script src="conta.js" defer></script> <!-- Controlo de sessão e dados do utilizador -->
+    <script src="shopee.js" defer></script> <!-- Integrações/funcionalidades inspiradas em marketplace -->
+    <script src="vitrini.js" defer></script> <!-- Auxiliares de exibição da vitrine -->
+    <script src="estoque.js" defer></script> <!-- Gestão de quantidades disponíveis em stock -->
+    <script src="modais-globais.js"></script> <!-- Carregado de forma síncrona para disponibilizar modais globais cedo -->
+    <script src="favoritos.js" defer></script> <!-- Sistema de lista de desejos / favoritos -->
+    <script src="extras-loja.js" defer></script> <!-- Funcionalidades adicionais da interface -->
+    <script src="loja-turbo.js" defer></script> <!-- Otimizações e melhorias dinâmicas nos cards -->
+    <script src="intregacao-segura.js" defer></script> <!-- Camada de integração e validação entre módulos -->
+    <script src="novas-funcoes-sr.js" defer></script> <!-- Recursos recentes da Shadow Realm -->
+    <script src="EXTRA.MARKETPLACE.JS" defer></script> <!-- Recursos extras de marketplace -->
+    <script src="shadow-realm-requisitos-sr.js" defer></script> <!-- Regras de negócio e requisitos específicos -->
+
+    <!-- Bloco de estilos internos específicos desta página -->
     <style>
+        /* Seletor [open] aplica-se apenas quando o elemento nativo <dialog> está aberto via .showModal() */
         .modalRastreio[open] {
-            position: fixed !important;
-            top: 50% !important;
-            left: 50% !important;
-            transform: translate(-50%, -50%) !important;
-            margin: 0 !important;
-            background-color: #1a1a1a;
-            color: #ffffff;
-            border: 2px solid #b82929;
-            border-radius: 15px;
-            padding: 25px;
-            max-width: 500px;
-            width: 90%;
-            text-align: center;
+            position: fixed !important; /* Fixa o modal em relação à janela do navegador */
+            top: 50% !important; /* Posiciona a borda superior a 50% da altura da tela */
+            left: 50% !important; /* Posiciona a borda esquerda a 50% da largura da tela */
+            transform: translate(-50%, -50%) !important; /* Desloca metade da própria largura/altura para centralizar perfeitamente */
+            margin: 0 !important; /* Remove margens padrão do navegador para <dialog> */
+            background-color: #1a1a1a; /* Fundo escuro */
+            color: #ffffff; /* Texto branco */
+            border: 2px solid #b82929; /* Borda vermelha temática */
+            border-radius: 15px; /* Cantos arredondados */
+            padding: 25px; /* Espaçamento interno */
+            max-width: 500px; /* Largura máxima em ecrãs grandes */
+            width: 90%; /* Largura adaptável em ecrãs pequenos */
+            text-align: center; /* Centraliza o texto */
         }
 
+        /* Pseudo-elemento ::backdrop estiliza a camada de fundo escurecida atrás do <dialog> aberto */
         .modalRastreio::backdrop {
-            background-color: rgba(0, 0, 0, 0.75);
+            background-color: rgba(0, 0, 0, 0.75); /* Preto com 75% de opacidade */
         }
 
+        /* Contentor flexível para alinhar os botões lado a lado no rodapé do modal */
         .acoes-modal-cancelar {
             display: flex;
             justify-content: center;
-            gap: 15px;
+            gap: 15px; /* Espaço entre os botões */
             margin-top: 25px;
         }
 
+        /* Estilo do botão de ação primária (Ver Carrinho) */
         .btn-rastrear {
             background-color: #b82929;
             color: #ffffff;
@@ -67,13 +85,15 @@
             margin: 0;
         }
 
+        /* Efeito visual ao passar o rato sobre o botão primário */
         .btn-rastrear:hover {
             background-color: #151515;
-            scale: 110%;
-            transition: 0.3s;
-            box-shadow: 0 10px 25px #c62828;
+            scale: 110%; /* Aumenta o botão em 10% */
+            transition: 0.3s; /* Suaviza a animação em 0.3 segundos */
+            box-shadow: 0 10px 25px #c62828; /* Adiciona brilho/sombra vermelha */
         }
 
+        /* Estilo do botão de ação secundária (Continuar / Fechar) */
         .btn-cancelar-pedido {
             background-color: transparent;
             color: #ff4d4d;
@@ -87,6 +107,7 @@
             margin: 0;
         }
 
+        /* Efeito visual ao passar o rato sobre o botão secundário */
         .btn-cancelar-pedido:hover {
             background-color: #ff4d4d;
             color: #ffffff;
@@ -95,14 +116,16 @@
             box-shadow: 0 10px 25px #c62828;
         }
 
+        /* Etiqueta amarela que exibe o número de unidades em stock dentro do card */
         .badge-estoque-card {
             font-size: 12px;
             color: #ffca28;
             font-weight: 600;
-            display: block;
+            display: block; /* Ocupa uma linha inteira */
             margin-top: 4px;
         }
 
+        /* Etiqueta verde que exibe o valor dividido em 12x sem juros no card */
         .badge-parcela-card {
             font-size: 12px;
             color: #00e676;
@@ -114,22 +137,28 @@
 </head>
 
 <body>
+    <!-- Cabeçalho principal do site (o id="topo" serve de âncora para o link "Voltar ao topo" no rodapé) -->
     <header id="topo">
+        <!-- Logotipo clicável que redireciona para a página inicial -->
         <a href="index.html"><img src="imagens/logo.png" class="logo" alt="Logo Shadow Realm Store"></a>
+        <!-- Título principal da loja -->
         <h1>- Shadow Realm Store -</h1>
+        <!-- Barra de navegação com ícones para as páginas principais -->
         <div class="nav">
             <nav>
                 <a href="index.html" class="link"><img src="imagens/Casinha-removebg-preview.png" alt="Início"></a>
                 <a href="produtos.html" class="link"><img src="imagens/produto.png" alt="Produtos"></a>
                 <a href="contato.html" class="link"><img src="imagens/contato.png" alt="Contato"></a>
-                <a href="carrinho.html" class="link"><img src="imagens/carrinho-removebg-preview.png"
-                        alt="Carrinho"></a>
-                <button type="button" class="botaoUsuario" onclick="abreModalCliente()"
-                    aria-label="Menu do usuário"><img src="imagens/Usuario.png" alt="Usuário"></button>
+                <a href="carrinho.html" class="link"><img src="imagens/carrinho-removebg-preview.png" alt="Carrinho"></a>
+                <!-- Botão que aciona a função global abreModalCliente() (definida em site.js/conta.js) -->
+                <button type="button" class="botaoUsuario" onclick="abreModalCliente()" aria-label="Menu do usuário">
+                    <img src="imagens/Usuario.png" alt="Usuário">
+                </button>
             </nav>
         </div>
     </header>
 
+    <!-- Menu suspenso/modal do utilizador (controlado pelas funções abreModalCliente e fechaModalCliente) -->
     <div class="modalCliente" id="modalCliente">
         <div class="modalCliente-conteudo">
             <h2>- Menu do usuário -</h2>
@@ -143,13 +172,19 @@
         </div>
     </div>
 
+    <!-- Secção de pesquisa por texto e painel de filtros avançados -->
     <div class="pesquisa">
         <h2>Procure o que deseja.</h2>
+        <!-- Campo de texto para busca em tempo real ou ao pressionar Enter -->
         <input type="text" name="txtpesquisa" id="barraPesquisa" placeholder="Ex.: Bleach, Satoru Gojo, Snorlax...">
+        <!-- Botão que dispara a pesquisa e regista no histórico -->
         <button type="button" id="enviarPesquisa">Pesquisar</button>
+
+        <!-- Contentor flexível que agrupa os seletores de filtro e o botão de limpeza -->
         <div class="painel-filtros"
             style="max-width: 900px; margin: 15px auto 30px auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 15px;">
 
+            <!-- Filtro 1: Categoria / Anime (as opções iniciais são substituídas dinamicamente pelo JS) -->
             <div style="display: flex; align-items: center; gap: 8px; width: auto;">
                 <label for="filtroCategoria" style="color: white; font-weight: bold;">Anime:</label>
                 <select id="filtroCategoria"
@@ -163,6 +198,7 @@
                 </select>
             </div>
 
+            <!-- Filtro 2: Faixa de Preço -->
             <div style="display: flex; align-items: center; gap: 8px; width: auto;">
                 <label for="filtroPreco" style="color: white; font-weight: bold;">Preço:</label>
                 <select id="filtroPreco"
@@ -174,6 +210,7 @@
                 </select>
             </div>
 
+            <!-- Filtro 3: Critério de Ordenação (Padrão, Menor Preço ou Maior Preço) -->
             <div style="display: flex; align-items: center; gap: 8px; width: auto;">
                 <label for="ordenarPreco" style="color: white; font-weight: bold;">Ordenar:</label>
                 <select id="ordenarPreco"
@@ -184,6 +221,7 @@
                 </select>
             </div>
 
+            <!-- Botão para redefinir todos os filtros para os valores originais -->
             <button type="button" id="btnLimparFiltros"
                 style="width: auto; padding: 10px 20px; border-radius: 20px; background: #b82929; color: white; border: none; font-weight: bold; cursor: pointer;">
                 Limpar Filtros
@@ -191,15 +229,21 @@
         </div>
     </div>
 
+    <!-- Vitrine principal de produtos:
+         O título tem style="order: -1;" para permanecer sempre no topo do layout Flexbox,
+         mesmo quando os cards têm a sua propriedade CSS `order` alterada pela ordenação de preço. -->
     <section class="destaques">
         <h2 style="order: -1;"> - Produtos - </h2>
     </section>
 
+    <!-- Rodapé institucional com direitos de autor e âncora para o topo da página -->
     <footer>
         <p>&copy; Copyright. Shadow Realm 2026. Todos os direitos reservados.</p>
         <a href="#topo">Voltar ao topo</a>
     </footer>
 
+    <!-- Modal nativo <dialog> de bloqueio caso o utilizador não esteja logado ao tentar comprar.
+         Inclui atributos ARIA para acessibilidade de leitores de ecrã. -->
     <dialog id="modalAvisoLogin" class="modal-acesso-login" aria-labelledby="tituloAcessoNecessario" aria-describedby="descricaoAcessoNecessario">
         <h2 id="tituloAcessoNecessario">Acesso Necessário</h2>
         <p id="descricaoAcessoNecessario">Você precisa estar logado ou cadastrado em sua conta para adicionar produtos ao carrinho.</p>
@@ -210,6 +254,7 @@
         </div>
     </dialog>
 
+    <!-- Modal nativo <dialog> de feedback dinâmico (produto adicionado, esgotado ou limite de stock) -->
     <dialog id="modalAvisoCarrinho" class="modalRastreio">
         <h2 id="tituloAvisoCarrinho" style="text-align: center; margin-bottom: 15px;">- Produto Adicionado -</h2>
         <p id="textoAvisoCarrinho" style="color: #ddd; font-size: 15px; line-height: 1.5; text-align: center;"></p>
@@ -221,13 +266,22 @@
     </dialog>
 
     <script>
+        // Expressão de Função Invocada Imediatamente (IIFE): cria um escopo fechado para que
+        // as funções e variáveis internas não colidam com os outros 14 scripts carregados no <head>.
         (function () {
+            // Ativa o modo estrito do JavaScript para evitar erros silenciosos (ex.: variáveis não declaradas)
             'use strict';
 
+            // Armazena em memória a lista de produtos carregados para consultas rápidas nos filtros
             let catalogoAtualProdutos = [];
+            // Flags de controlo para evitar renderizações duplicadas ou simultâneas da vitrine
             let renderizacaoEmAndamento = false;
             let vitrineMontadaComSucesso = false;
 
+            /**
+             * Sanitiza strings antes de as inserir via `innerHTML`, substituindo caracteres
+             * reservados do HTML (&, <, >, ", ') pelas suas entidades seguras. Previne ataques XSS.
+             */
             function escProd(str) {
                 return String(str ?? '')
                     .replace(/&/g, '&amp;')
@@ -237,6 +291,13 @@
                     .replace(/'/g, '&#39;');
             }
 
+            /**
+             * Padroniza strings para comparação e pesquisa:
+             * 1. Converte para minúsculas (.toLowerCase())
+             * 2. Decompõe caracteres acentuados (.normalize('NFD'))
+             * 3. Remove os diacríticos/acentos via regex (/[̀-ͯ]/g)
+             * 4. Substitui múltiplos espaços por um único espaço e remove espaços nas pontas.
+             */
             function normalizarChaveNome(nome) {
                 return String(nome || '')
                     .toLowerCase()
@@ -246,6 +307,10 @@
                     .trim();
             }
 
+            /**
+             * Recupera e desserializa o carrinho salvo no `localStorage`.
+             * Usa try/catch para evitar que a página quebre caso o JSON guardado esteja corrompido.
+             */
             function lerCarrinhoProdutos() {
                 try {
                     const dados = JSON.parse(localStorage.getItem('carrinhoShadowRealm'));
@@ -255,6 +320,11 @@
                 }
             }
 
+            /**
+             * Obtém a quantidade disponível em stock para um determinado produto.
+             * Prioriza a função global `window.obterEstoque` (de estoque.js); caso não exista,
+             * procura o valor no array `catalogoAtualProdutos` ou assume 10 como padrão.
+             */
             function obterEstoqueSeguro(nomeProduto) {
                 if (typeof window.obterEstoque === 'function') {
                     const qtd = Number(window.obterEstoque(nomeProduto));
@@ -267,6 +337,10 @@
                 return Number.isFinite(fallback) ? fallback : 10;
             }
 
+            /**
+             * Obtém a lista de produtos de forma assíncrona a partir das fontes globais
+             * disponíveis (promessa de stock, função `carregarProdutosSR` ou array `produtosShadowRealm`).
+             */
             async function obterCatalogoVitrine() {
                 if (window.promessaEstoqueSR) {
                     try {
@@ -283,18 +357,25 @@
                 return [];
             }
 
+            /**
+             * Aplica simultaneamente os filtros de categoria, faixa de preço e busca textual,
+             * além de reordenar os cards na tela sem precisar recriar elementos no DOM.
+             * @param {boolean} salvarHistorico - Indica se a busca deve ser registada no histórico do utilizador.
+             */
             function aplicarFiltrosEOrdenacao(salvarHistorico = false) {
                 const selectCategoria = document.getElementById('filtroCategoria');
                 const selectPreco = document.getElementById('filtroPreco');
                 const selectOrdem = document.getElementById('ordenarPreco');
                 const inputPesquisa = document.getElementById('barraPesquisa');
 
+                // Lê os valores atuais de cada controlo de filtro
                 const catEscolhida = selectCategoria ? selectCategoria.value : 'Todos';
                 const precoEscolhido = selectPreco ? selectPreco.value : 'todos';
                 const ordemEscolhida = selectOrdem ? selectOrdem.value : 'padrao';
                 const termoBruto = inputPesquisa ? inputPesquisa.value.trim() : '';
                 const termoBusca = normalizarChaveNome(termoBruto);
 
+                // Se solicitado e disponível, guarda o termo pesquisado no histórico (novas-funcoes-sr.js)
                 if (salvarHistorico && typeof window.srRegistrarPesquisa === 'function') {
                     window.srRegistrarPesquisa(termoBruto, {
                         categoria: catEscolhida,
@@ -305,11 +386,14 @@
                 const secao = document.querySelector('.destaques');
                 if (!secao) return;
 
+                // Seleciona todos os cards já renderizados na vitrine
                 const cards = Array.from(secao.querySelectorAll('.sr-card-vitrine'));
                 let visiveis = 0;
 
+                // Percorre cada card para decidir se deve ser mostrado ou ocultado
                 cards.forEach(card => {
                     const nomeCard = card.getAttribute('data-nome') || '';
+                    // Localiza os dados completos do produto no catálogo em memória
                     const dados = catalogoAtualProdutos.find(
                         p => normalizarChaveNome(p.nome) === normalizarChaveNome(nomeCard)
                     );
@@ -319,18 +403,22 @@
                     const catVal = String(dados.categoria || '');
                     const descVal = String(dados.descricao || '');
 
+                    // Verifica correspondência com a categoria selecionada
                     const passaCategoria = (catEscolhida === 'Todos') || (normalizarChaveNome(catVal) === normalizarChaveNome(catEscolhida));
 
+                    // Verifica correspondência com a faixa de preço selecionada
                     let passaPreco = true;
                     if (precoEscolhido === 'ate300') passaPreco = precoVal <= 300;
                     if (precoEscolhido === '300a400') passaPreco = precoVal > 300 && precoVal <= 400;
                     if (precoEscolhido === 'acima400') passaPreco = precoVal > 400;
 
+                    // Verifica se o termo digitado aparece no nome, categoria ou descrição do produto
                     const passaBusca = termoBusca === '' ||
                         normalizarChaveNome(dados.nome).includes(termoBusca) ||
                         normalizarChaveNome(catVal).includes(termoBusca) ||
                         normalizarChaveNome(descVal).includes(termoBusca);
 
+                    // Alterna a visibilidade do card via propriedade CSS `display`
                     if (passaCategoria && passaPreco && passaBusca) {
                         card.style.display = '';
                         visiveis++;
@@ -339,6 +427,8 @@
                     }
                 });
 
+                // Ordenação visual: ordena uma cópia do array de cards e atribui índices crescentes
+                // à propriedade CSS `order` (funciona porque `.destaques` usa `display: flex`).
                 if (ordemEscolhida !== 'padrao') {
                     const ordenados = [...cards].sort((a, b) => {
                         const precoA = Number(a.getAttribute('data-preco')) || 0;
@@ -349,11 +439,13 @@
                         card.style.order = String(idx + 1);
                     });
                 } else {
+                    // Restaura a ordem natural do HTML
                     cards.forEach(card => {
                         card.style.order = '';
                     });
                 }
 
+                // Cria ou atualiza um parágrafo de aviso caso nenhum produto passe nos filtros
                 let aviso = document.getElementById('aviso-pesquisa');
                 if (!aviso) {
                     aviso = document.createElement('p');
@@ -364,6 +456,10 @@
                 aviso.textContent = visiveis === 0 ? 'Nenhuma figure encontrada com esses filtros.' : '';
             }
 
+            /**
+             * Configura os ouvintes de eventos (listeners) para todos os controlos de filtro
+             * e verifica se a página foi aberta com parâmetros na URL (ex.: produtos.html?categoria=Bleach).
+             */
             function configurarFiltrosProdutos() {
                 const selectCategoria = document.getElementById('filtroCategoria');
                 const selectPreco = document.getElementById('filtroPreco');
@@ -372,6 +468,8 @@
                 const inputPesquisa = document.getElementById('barraPesquisa');
                 const btnPesquisa = document.getElementById('enviarPesquisa');
 
+                // O atributo `dataset.srBind = '1'` funciona como guarda para impedir que os
+                // mesmos event listeners sejam registados mais de uma vez.
                 if (selectCategoria && !selectCategoria.dataset.srBind) {
                     selectCategoria.dataset.srBind = '1';
                     selectCategoria.addEventListener('change', () => aplicarFiltrosEOrdenacao(true));
@@ -386,7 +484,9 @@
                 }
                 if (inputPesquisa && !inputPesquisa.dataset.srBind) {
                     inputPesquisa.dataset.srBind = '1';
+                    // Filtra em tempo real a cada letra digitada
                     inputPesquisa.addEventListener('input', () => aplicarFiltrosEOrdenacao(false));
+                    // Salva no histórico apenas quando o utilizador confirma com Enter
                     inputPesquisa.addEventListener('keydown', (e) => {
                         if (e.key === 'Enter') aplicarFiltrosEOrdenacao(true);
                     });
@@ -406,18 +506,22 @@
                     });
                 }
 
+                // Lê parâmetros de consulta da barra de endereços (?busca=...&categoria=...)
                 const paramsURL = new URLSearchParams(window.location.search);
                 const buscaURL = paramsURL.get('busca');
                 const categoriaURL = paramsURL.get('categoria');
+
+                // Seleciona automaticamente a categoria vinda da URL, ignorando acentos e maiúsculas
                 if (categoriaURL && selectCategoria) {
                     const comparar = (v) => normalizarChaveNome(v).replace(/\s+/g, ' ').trim();
                     const opcao = Array.from(selectCategoria.options).find((o) => comparar(o.value) === comparar(categoriaURL));
                     if (opcao) selectCategoria.value = opcao.value;
                 }
+                // Preenche a barra de pesquisa com o termo vindo da URL
                 if (buscaURL && inputPesquisa && !inputPesquisa.value) inputPesquisa.value = buscaURL;
+
+                // Agenda a aplicação do filtro inicial para o próximo frame de renderização do navegador
                 if (categoriaURL || buscaURL) {
-                    // A vitrine é criada de forma assíncrona; aplica o filtro no próximo quadro,
-                    // depois que todos os cards e as opções do select já estão no DOM.
                     const aplicarFiltroInicial = () => aplicarFiltrosEOrdenacao(Boolean(buscaURL));
                     if (typeof window.requestAnimationFrame === 'function') {
                         window.requestAnimationFrame(aplicarFiltroInicial);
@@ -427,7 +531,15 @@
                 }
             }
 
+            /**
+             * Função principal de construção da vitrine:
+             * - Carrega o catálogo;
+             * - Preenche o dropdown de categorias;
+             * - Gera o HTML de cada card e de cada modal <dialog> individual;
+             * - Conecta botões de compra e invoca hooks de módulos externos.
+             */
             async function renderizarVitrineProdutos() {
+                // Evita execuções concorrentes ou repetidas
                 if (renderizacaoEmAndamento || vitrineMontadaComSucesso) return;
                 renderizacaoEmAndamento = true;
 
@@ -438,8 +550,10 @@
                         return;
                     }
 
+                    // Limpa a secção mantendo apenas o título com order: -1
                     secao.innerHTML = '<h2 style="order: -1;"> - Produtos - </h2>';
 
+                    // Extrai categorias únicas do catálogo usando Set e popula o <select>
                     const selectCategoria = document.getElementById('filtroCategoria');
                     if (selectCategoria) {
                         const categoriasUnicas = [...new Set(catalogoAtualProdutos.map(p => p.categoria).filter(Boolean))];
@@ -447,32 +561,41 @@
                             categoriasUnicas.map(cat => `<option value="${escProd(cat)}">${escProd(cat)}</option>`).join('');
                     }
 
+                    // Itera sobre cada produto para gerar o seu card e o seu modal de detalhes
                     catalogoAtualProdutos.forEach((prod, idx) => {
                         const num = idx + 1;
                         const precoNum = Number(prod.preco) || 0;
                         const estoqueNum = obterEstoqueSeguro(prod.nome);
                         const parcela12x = precoNum / 12;
+
+                        // Formata valores numéricos para o padrão monetário brasileiro (ex.: 349,90)
                         const precoFormatado = precoNum.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                         const parcelaFormatada = parcela12x.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                        // Sanitiza URL da imagem e nome do produto antes de interpolar no HTML
                         const imgSegura = escProd(prod.imagem || 'imagens/produto.png');
                         const nomeSeguro = escProd(prod.nome);
 
+                        // 1. Criação do Card do Produto
                         const card = document.createElement('div');
                         card.className = 'sr-card-vitrine';
                         card.setAttribute('data-nome', prod.nome);
                         card.setAttribute('data-preco', String(precoNum));
                         card.innerHTML = `
+                            <!-- Botão flutuante de compra rápida (1 clique) -->
                             <button type="button" class="btn-compra-rapida" title="Adicionar rapidamente ao carrinho"
                                 aria-label="Adicionar ${nomeSeguro} rapidamente ao carrinho"
                                 data-nome="${nomeSeguro}" data-preco="${precoNum}" data-imagem="${imgSegura}">🛒</button>
                             <img src="${imgSegura}" alt="${nomeSeguro}">
                             <p>${nomeSeguro}</p>
+                            <!-- Badge dinâmica de stock (pode ser atualizada em tempo real por estoque.js) -->
                             <span class="badge-estoque-card" data-estoque-nome="${nomeSeguro}">${estoqueNum > 0 ? `Estoque: ${estoqueNum} un.` : 'Esgotado'}</span>
                             <h3><strong>R$ ${precoFormatado}</strong></h3>
                             <span class="badge-parcela-card">12x de R$ ${parcelaFormatada} sem juros</span>
                             <button type="button" id="card${num}">Ver mais</button>
                         `;
 
+                        // 2. Criação do Modal <dialog> de Detalhes do Produto
                         const modal = document.createElement('dialog');
                         modal.id = `modal-card${num}`;
                         modal.className = 'modalProduto';
@@ -486,6 +609,7 @@
                                     <p style="color:#00e676; font-size:15px;"><strong>Parcelamento:</strong> até 12x de R$ ${parcelaFormatada} sem juros</p>
                                 </div>
                             </div>
+                            <!-- Contentor onde o script externo injeta a secção de avaliações/comentários -->
                             <div class="modalProduto-comentarios"></div>
                             <footer class="modal-footer">
                                 <button type="button" id="fechar-card${num}" class="btn-fechar">Fechar</button>
@@ -496,14 +620,17 @@
                             </footer>
                         `;
 
+                        // Anexa o card e o modal à secção principal
                         secao.appendChild(card);
                         secao.appendChild(modal);
 
+                        // Configura abertura e fecho deste modal específico
                         const btnVerMais = card.querySelector(`#card${num}`);
                         const btnFechar = modal.querySelector(`#fechar-card${num}`);
 
                         btnVerMais.addEventListener('click', () => {
                             modal.showModal();
+                            // Carrega comentários do produto ao abrir o modal, se a função existir
                             if (typeof window.inicializarComentariosHTML === 'function') {
                                 window.inicializarComentariosHTML();
                             }
@@ -511,6 +638,8 @@
 
                         btnFechar.addEventListener('click', () => modal.close());
 
+                        // Permite fechar o modal clicando fora dele (no ::backdrop):
+                        // Compara as coordenadas do clique (clientX/clientY) com a caixa delimitadora do modal.
                         modal.addEventListener('click', (e) => {
                             const rect = modal.getBoundingClientRect();
                             const clicouFora =
@@ -522,12 +651,14 @@
                         });
                     });
 
+                    // Liga os botões "+ Carrinho" dentro dos modais
                     secao.querySelectorAll('.btn-carrinho').forEach(btn => {
                         btn.addEventListener('click', function () {
                             processarCompra(this, false);
                         });
                     });
 
+                    // Liga os botões flutuantes "🛒" nos cards (usa stopPropagation para não disparar cliques no card pai)
                     secao.querySelectorAll('.btn-compra-rapida').forEach(btn => {
                         btn.addEventListener('click', function (e) {
                             e.stopPropagation();
@@ -535,12 +666,14 @@
                         });
                     });
 
+                    // Liga os botões "Comprar Agora" (passa `true` para redirecionar diretamente ao pagamento)
                     secao.querySelectorAll('.btn-comprar-agora').forEach(btn => {
                         btn.addEventListener('click', function () {
                             processarCompra(this, true);
                         });
                     });
 
+                    // Invoca funções complementares dos outros scripts JS, verificando antes se existem
                     if (typeof window.turbinarCardsProdutos === 'function') window.turbinarCardsProdutos();
                     if (typeof window.processarCardsVitrine === 'function') {
                         window.processarCardsVitrine(['ichigo kurosaki', 'kisuke urahara', 'renji abarai', 'rukia kuchiki', 'toshiro hitsugaya']);
@@ -550,13 +683,16 @@
                     if (typeof window.atualizarInterfaceEstoque === 'function') window.atualizarInterfaceEstoque();
                     if (typeof window.atualizarBadgeCarrinho === 'function') window.atualizarBadgeCarrinho();
 
+                    // Ativa os filtros e marca a vitrine como concluída
                     configurarFiltrosProdutos();
                     vitrineMontadaComSucesso = true;
                 } finally {
+                    // Garante que a flag de execução em andamento seja libertada mesmo se ocorrer um erro
                     renderizacaoEmAndamento = false;
                 }
             }
 
+            // --- Configuração de eventos do Modal de Aviso de Login ---
             const modalAvisoLogin = document.getElementById('modalAvisoLogin');
             const btnFecharAviso = document.getElementById('fecharAvisoLogin');
 
@@ -573,12 +709,19 @@
                 });
             }
 
+            // --- Configuração de eventos do Modal de Aviso do Carrinho ---
             const modalAvisoCarrinho = document.getElementById('modalAvisoCarrinho');
             const tituloAvisoCarrinho = document.getElementById('tituloAvisoCarrinho');
             const textoAvisoCarrinho = document.getElementById('textoAvisoCarrinho');
             const btnFecharAvisoCarrinho = document.getElementById('fecharAvisoCarrinho');
             const btnIrCarrinho = document.getElementById('btnIrCarrinho');
 
+            /**
+             * Configura o conteúdo dinâmico e abre o modal de aviso do carrinho.
+             * @param {string} titulo - Título exibido no topo do modal.
+             * @param {string} mensagemHTML - Mensagem formatada em HTML.
+             * @param {boolean} mostrarBotaoCarrinho - Define se o botão "Ver Carrinho" deve aparecer.
+             */
             function abrirModalAviso(titulo, mensagemHTML, mostrarBotaoCarrinho = true) {
                 if (!modalAvisoCarrinho) return;
                 tituloAvisoCarrinho.textContent = titulo;
@@ -601,57 +744,78 @@
                 });
             }
 
+            /**
+             * Processa a intenção de compra a partir de qualquer botão de ação:
+             * - Verifica se o utilizador está autenticado (`usuarioLogado === 'true'`);
+             * - Extrai os metadados do produto dos atributos `data-*` do botão clicado;
+             * - Valida se há stock suficiente considerando os itens já adicionados ao carrinho;
+             * - Salva o carrinho atualizado no `localStorage`;
+             * - Executa a resposta visual adequada (redirecionar, abrir modal ou transformar botão em "✔").
+             */
             function processarCompra(botao, irParaPagamento = false) {
                 const estaLogado = localStorage.getItem('usuarioLogado') === 'true';
+                // Verifica se o clique veio de dentro de um modal <dialog>
                 const modalAtual = botao.closest('dialog');
 
+                // Bloqueia a ação e pede login caso o utilizador não esteja autenticado
                 if (!estaLogado) {
                     if (modalAtual) modalAtual.close();
                     if (modalAvisoLogin) modalAvisoLogin.showModal();
                     return;
                 }
 
+                // Lê os dados do produto armazenados nos atributos HTML data-* do botão
                 const nome = botao.getAttribute('data-nome');
                 const preco = parseFloat(botao.getAttribute('data-preco')) || 0;
                 const imagem = botao.getAttribute('data-imagem');
 
+                // Procura se o produto já existe no carrinho atual
                 const carrinho = lerCarrinhoProdutos();
                 const produtoExistente = carrinho.find(
                     item => normalizarChaveNome(item.nome) === normalizarChaveNome(nome)
                 );
 
+                // Calcula disponibilidade real em stock
                 const disponivel = obterEstoqueSeguro(nome);
                 const qtdNoCarrinho = produtoExistente ? (Number(produtoExistente.quantidade) || 0) : 0;
 
+                // Caso 1: Produto completamente esgotado
                 if (disponivel <= 0) {
                     if (modalAtual) modalAtual.close();
                     abrirModalAviso('- Produto Esgotado -', `Desculpe, <strong>${escProd(nome)}</strong> está esgotado no momento!`, false);
                     return;
                 }
+                // Caso 2: Utilizador tenta adicionar mais unidades do que existem em stock
                 if (qtdNoCarrinho + 1 > disponivel) {
                     if (modalAtual) modalAtual.close();
                     abrirModalAviso('- Estoque Insuficiente -', `Você já tem <strong>${qtdNoCarrinho}</strong> no carrinho e só restam <strong>${disponivel}</strong> unidade(s) disponíveis.`, true);
                     return;
                 }
 
+                // Atualiza a quantidade do item existente ou adiciona um novo objeto ao array do carrinho
                 if (produtoExistente) {
                     produtoExistente.quantidade = (Number(produtoExistente.quantidade) || 1) + 1;
                 } else {
                     carrinho.push({ nome, preco, imagem, quantidade: 1 });
                 }
 
+                // Persiste o carrinho atualizado no navegador e dispara notificações/contadores globais
                 localStorage.setItem('carrinhoShadowRealm', JSON.stringify(carrinho));
                 if (typeof window.atualizarBadgeCarrinho === 'function') window.atualizarBadgeCarrinho();
                 if (typeof window.srNotificar === 'function') {
                     window.srNotificar('Produto adicionado', `${nome} foi adicionado ao seu carrinho.`, 'carrinho');
                 }
 
+                // Define o comportamento pós-adição conforme a origem do clique:
                 if (irParaPagamento) {
+                    // Botão "Comprar Agora": leva direto para a secção de pagamento do carrinho
                     window.location.href = 'carrinho.html#tela-pagamento';
                 } else if (modalAtual) {
+                    // Botão "+ Carrinho" dentro do modal: fecha o modal do produto e abre o modal de confirmação
                     modalAtual.close();
                     abrirModalAviso('- Produto Adicionado -', `O produto <strong>${escProd(nome)}</strong> foi adicionado ao seu carrinho!`, true);
                 } else {
+                    // Botão rápido "🛒" no card: dá feedback visual temporário (ícone verde "✔" por 1.5s)
                     const iconeAnterior = botao.innerHTML;
                     botao.innerHTML = '✔';
                     botao.style.backgroundColor = '#28a745';
@@ -665,6 +829,9 @@
                 }
             }
 
+            // Ponto de entrada do script:
+            // Se o DOM ainda estiver a ser carregado, aguarda o evento `DOMContentLoaded`;
+            // caso contrário, executa `renderizarVitrineProdutos` imediatamente.
             if (document.readyState === 'loading') {
                 document.addEventListener('DOMContentLoaded', renderizarVitrineProdutos);
             } else {
