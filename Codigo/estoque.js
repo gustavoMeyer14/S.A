@@ -4,9 +4,11 @@
 // =========================================================
 
 (function () {
+    // Chaves de armazenamento no localStorage
     const CHAVE_ESTOQUE_SR = 'estoqueShadowRealm';
     const CHAVE_PRODUTOS_CUSTOM_SR = 'produtosCustomShadowRealm';
 
+    // Quantidades padrão iniciais para os produtos do catálogo base
     const ESTOQUE_INICIAL_SR = {
         'Ichigo Kurosaki': 5,
         'Kisuke Urahara': 3,
@@ -20,6 +22,7 @@
         'Snorlax': 1
     };
 
+    // Escapa caracteres especiais para evitar injeção de HTML (XSS) ao renderizar textos
     function escaparHTMLEstoqueSR(texto) {
         return String(texto ?? '')
             .replace(/&/g, '&amp;')
@@ -29,6 +32,7 @@
             .replace(/'/g, '&#39;');
     }
 
+    // Lê o objeto de estoque salvo no localStorage de forma segura
     function lerEstoqueSeguroSR() {
         try {
             const bruto = localStorage.getItem(CHAVE_ESTOQUE_SR);
@@ -40,12 +44,14 @@
         }
     }
 
+    // Salva o mapa de estoque no localStorage ignorando eventuais erros de cota/acesso
     function salvarEstoqueSeguroSR(mapa) {
         try {
             localStorage.setItem(CHAVE_ESTOQUE_SR, JSON.stringify(mapa && typeof mapa === 'object' ? mapa : {}));
         } catch {}
     }
 
+    // Lê a lista de produtos personalizados cadastrados no localStorage
     function lerProdutosCustomSR() {
         try {
             const bruto = localStorage.getItem(CHAVE_PRODUTOS_CUSTOM_SR);
@@ -57,12 +63,14 @@
         }
     }
 
+    // Salva a lista de produtos personalizados no localStorage
     function salvarProdutosCustomSR(lista) {
         try {
             localStorage.setItem(CHAVE_PRODUTOS_CUSTOM_SR, JSON.stringify(Array.isArray(lista) ? lista : []));
         } catch {}
     }
 
+    // Formata um valor numérico para o padrão monetário brasileiro (ex: 320,00)
     function formatarMoedaEstoqueSR(valor) {
         return (Number(valor) || 0).toLocaleString('pt-BR', {
             minimumFractionDigits: 2,
@@ -70,6 +78,7 @@
         });
     }
 
+    // Inicializa o estoque combinando dados salvos, catálogo inicial, produtos.json e produtos customizados
     async function inicializarEstoqueSR() {
         let estoqueAtual = lerEstoqueSeguroSR();
         let alterou = false;
@@ -79,6 +88,7 @@
             alterou = true;
         }
 
+        // Busca produtos do arquivo JSON base para garantir que todos tenham entrada no estoque
         try {
             const resp = await fetch('produtos.json');
             if (resp.ok) {
@@ -96,6 +106,7 @@
             }
         } catch {}
 
+        // Garante que produtos customizados também estejam registrados no mapa de estoque
         const custom = lerProdutosCustomSR();
         custom.forEach((prod) => {
             if (!prod || !prod.nome) return;
@@ -113,8 +124,10 @@
         return estoqueAtual;
     }
 
+    // Expõe globalmente a promessa de inicialização do estoque para sincronização em outras páginas
     window.promessaEstoqueSR = inicializarEstoqueSR();
 
+    // Retorna a quantidade disponível em estoque de um produto pelo nome
     function obterEstoque(nomeProduto) {
         if (!nomeProduto) return 0;
         const estoqueAtual = lerEstoqueSeguroSR();
@@ -140,6 +153,7 @@
         return 0;
     }
 
+    // Define uma nova quantidade em estoque para um produto e atualiza a interface
     function definirEstoque(nomeProduto, novaQuantidade) {
         if (!nomeProduto) return 0;
         const qtdLimpa = Math.max(0, parseInt(novaQuantidade, 10) || 0);
@@ -147,6 +161,7 @@
         estoqueAtual[nomeProduto] = qtdLimpa;
         salvarEstoqueSeguroSR(estoqueAtual);
 
+        // Sincroniza também o campo de estoque caso o produto esteja na lista customizada
         const custom = lerProdutosCustomSR();
         let mudouCustom = false;
         custom.forEach((item) => {
@@ -164,10 +179,12 @@
         return qtdLimpa;
     }
 
+    // Valida disponibilidade e subtrai do estoque os itens comprados no carrinho
     function darBaixaNoEstoque(itensCarrinho) {
         const itens = Array.isArray(itensCarrinho) ? itensCarrinho : [];
         const estoqueAtual = lerEstoqueSeguroSR() || { ...ESTOQUE_INICIAL_SR };
 
+        // Primeiro verifica se todos os itens têm estoque suficiente
         for (const item of itens) {
             if (!item || !item.nome) continue;
             const qtdSolicitada = Math.max(1, parseInt(item.quantidade, 10) || 1);
@@ -181,6 +198,7 @@
             }
         }
 
+        // Efetua a baixa de cada item após a validação completa
         for (const item of itens) {
             if (!item || !item.nome) continue;
             const qtdSolicitada = Math.max(1, parseInt(item.quantidade, 10) || 1);
@@ -194,6 +212,7 @@
         return { sucesso: true };
     }
 
+    // Devolve ao estoque as quantidades de itens de um pedido cancelado/estornado
     function devolverAoEstoque(itensPedido) {
         const itens = Array.isArray(itensPedido) ? itensPedido : [];
         const estoqueAtual = lerEstoqueSeguroSR() || { ...ESTOQUE_INICIAL_SR };
@@ -210,6 +229,7 @@
         atualizarInterfaceEstoque();
     }
 
+    // Retorna o texto e as cores de estilo conforme a quantidade disponível em estoque
     function obterStatusEstoqueSR(qtd) {
         if (qtd <= 0) {
             return {
@@ -235,6 +255,7 @@
         };
     }
 
+    // Atualiza os badges de estoque e desabilita botões de compra nos cards/modais da loja
     function atualizarInterfaceEstoque() {
         const cards = document.querySelectorAll('.destaques > div');
         cards.forEach((card) => {
@@ -245,6 +266,7 @@
             const qtd = obterEstoque(nomeProduto);
             const st = obterStatusEstoqueSR(qtd);
 
+            // Cria ou reutiliza o badge de estoque dentro do card
             let badge = card.querySelector('.badge-estoque-sr');
             if (!badge) {
                 badge = document.createElement('span');
@@ -263,6 +285,7 @@
             badge.style.color = st.cor;
             badge.style.border = `1px solid ${st.borda}`;
 
+            // Bloqueia ou libera os botões de compra no modal correspondente ao card
             const modalId = card.querySelector('button[id^="card"]')?.id;
             if (modalId) {
                 const modal = document.getElementById(`modal-${modalId}`);
@@ -284,6 +307,7 @@
         });
     }
 
+    // Localiza o elemento <tbody> da tabela alternativa de produtos cadastrados, se existir na página
     function encontrarCorpoTabelaEstoque() {
         const candidatas = [
             document.getElementById('tbodyProdutosCadastrados'),
@@ -301,6 +325,7 @@
         return null;
     }
 
+    // Consolida os produtos do catálogo inicial e os produtos customizados para exibição em tabela
     function coletarProdutosParaTabela() {
         const custom = lerProdutosCustomSR();
         const mapa = new Map();
@@ -333,6 +358,7 @@
         return Array.from(mapa.values());
     }
 
+    // Renderiza a tabela de produtos cadastrados com campos editáveis de quantidade e botão de exclusão
     function renderizarTabelaProdutosCadastrados() {
         const corpo = encontrarCorpoTabelaEstoque();
         if (!corpo) return;
@@ -383,6 +409,7 @@
             `;
         }).join('');
 
+        // Associa o evento de salvar a nova quantidade digitada em cada linha
         corpo.querySelectorAll('.btn-salvar-qtd-estoque').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const nomeAlvo = btn.getAttribute('data-nome-prod') || '';
@@ -395,6 +422,7 @@
             });
         });
 
+        // Associa o evento de remoção para produtos customizados
         corpo.querySelectorAll('.btn-remover-prod-estoque').forEach((btn) => {
             btn.addEventListener('click', () => {
                 const nomeAlvo = btn.getAttribute('data-nome-prod') || '';
@@ -410,6 +438,7 @@
         });
     }
 
+    // Conecta automaticamente um formulário de cadastro de estoque encontrado na página
     function conectarFormularioEstoque() {
         const forms = Array.from(document.querySelectorAll('form'));
         const formEstoque = forms.find((f) => {
@@ -458,6 +487,7 @@
                 exibirHome
             };
 
+            // Atualiza se já existir um produto com o mesmo nome ou adiciona um novo
             if (idxExistente >= 0) {
                 listaCustom[idxExistente] = novoRegistro;
             } else {
@@ -475,6 +505,7 @@
         });
     }
 
+    // Expõe as funções principais no escopo global (window) para uso em outros scripts
     window.obterEstoque = obterEstoque;
     window.definirEstoque = definirEstoque;
     window.darBaixaNoEstoque = darBaixaNoEstoque;
@@ -482,6 +513,7 @@
     window.atualizarInterfaceEstoque = atualizarInterfaceEstoque;
     window.renderizarTabelaProdutosCadastrados = renderizarTabelaProdutosCadastrados;
 
+    // Inicializa os vínculos e a interface assim que o documento HTML estiver carregado
     document.addEventListener('DOMContentLoaded', async () => {
         if (window.promessaEstoqueSR) {
             await window.promessaEstoqueSR;
