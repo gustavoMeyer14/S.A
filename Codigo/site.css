@@ -1,11 +1,14 @@
+/* Define a codificação de caracteres do arquivo como UTF-8 para suportar acentuação */
 @charset "UTF-8";
 
+/* Reset básico: remove margens/espaçamentos padrão do navegador e inclui bordas no cálculo de largura/altura */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+/* Configuração geral da página: fundo escuro, texto branco centralizado e fonte padrão */
 body {
   background-color: #151515;
   color: #ffffff;
@@ -13,6 +16,7 @@ body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+/* Cabeçalho principal com degradê horizontal em tons de vermelho */
 header {
   background: linear-gradient(90deg, #4a0404 0%, #C62828 35%, #ff2a2a 50%, #C62828 65%, #4a0404 100%);
   border-bottom: 2px solid #7c1515;
@@ -22,6 +26,7 @@ header {
   width: auto;
 }
 
+/* Título principal alinhado à esquerda dentro do cabeçalho */
 h1 {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   float: left;
@@ -33,6 +38,7 @@ h1 {
   cursor: default;
 }
 
+/* Rodapé com espaçamento interno e linha divisória superior */
 footer {
   margin: 20px;
   border-top: 1px solid #C62828;
@@ -49,62 +55,60 @@ footer a:hover {
   transition: 0.3s;
 }
 
+/* ==========================================================================
+   VITRINE DE PRODUTOS EM DESTAQUE
+   ========================================================================== */
+
+/* Container flexível que organiza e centraliza os cards de produtos */
 .destaques {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  /* Centraliza os cards automaticamente */
   gap: 20px;
-  /* Substitui os margins manuais entre cards */
-
   margin: 50px auto;
-  /* Centraliza a caixa preta na tela */
   width: 90%;
-  /* Se adapta a qualquer monitor */
   max-width: 1500px;
-  /* Limite máximo igual ao que você usava */
   min-height: 450px;
-  /* Altura mínima caso sobre só 1 card no filtro */
   padding: 40px 20px 60px 20px;
-  /* Espaço interno para os cards não encostarem na borda */
-
   background-color: #000000;
   border: 1px solid #C62828;
   border-radius: 20px;
 }
 
+/* Título da seção ocupando 100% da largura superior */
 .destaques>h2 {
   font-size: 30px;
   width: 100%;
-  /* Faz o título ocupar a linha inteira no topo */
   text-align: center;
   margin-bottom: 10px;
 }
 
+/* Card individual de produto com alinhamento vertical distribuído */
 .destaques>div {
   width: 250px;
   height: 350px;
   border: 1px solid #C62828;
   border-radius: 20px;
   background-color: #2b2b2b;
-
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
   padding: 15px 10px;
   box-sizing: border-box;
+  position: relative; /* Referência para elementos posicionados absolutamente (como selos/botões) */
 }
 
+/* Imagem do produto recortada proporcionalmente sem distorcer */
 .destaques>div>img {
   width: 175px;
   height: 175px;
   object-fit: cover;
-  /* Evita que a imagem fique esticada/distorcida */
   border: 1px solid #C62828;
   border-radius: 20px;
 }
 
+/* Botão de ação do card com animação suave */
 .destaques>div>button {
   width: 200px;
   height: 50px;
@@ -115,15 +119,19 @@ footer a:hover {
   font-size: 20px;
   cursor: pointer;
   transition: 0.3s;
-  /* Colocado aqui para suavizar tanto a entrada quanto a saída do hover */
 }
 
+/* Efeito padrão de destaque ao passar o mouse (escala, sombra e inversão de fundo) */
 .destaques>div>button:hover {
   background-color: #151515;
   border: 1px solid #C62828;
   scale: 110%;
   box-shadow: 0 10px 25px #C62828;
 }
+
+/* ==========================================================================
+   BARRA DE PESQUISA E NAVEGAÇÃO DO CABEÇALHO
+   ========================================================================== */
 
 .pesquisa {
   margin: 20px;
@@ -166,6 +174,7 @@ footer a:hover {
   font-size: 20px;
 }
 
+/* Logotipo posicionado à esquerda no header */
 .logo {
   float: left;
   width: 100px;
@@ -178,6 +187,7 @@ footer a:hover {
   transition: 0.2s;
 }
 
+/* Container dos ícones de navegação alinhado à direita do header */
 .nav {
   float: right;
   height: 100px;
@@ -192,6 +202,7 @@ footer a:hover {
   gap: 10px;
 }
 
+/* Botões circulares/arredondados de navegação e perfil do usuário */
 .link,
 .botaoUsuario {
   width: 78px;
@@ -220,7 +231,7 @@ footer a:hover {
   object-fit: contain;
 }
 
-/* Ajuste fino para compensar a margem transparente interna de cada PNG */
+/* Compensação visual de escala para equilibrar margens internas diferentes dos arquivos PNG */
 .link img[src*="Casinha"],
 .link img[src*="contato"] {
   transform: scale(1.24);
@@ -237,6 +248,11 @@ footer a:hover {
   object-fit: contain;
 }
 
+/* ==========================================================================
+   MODAL DO MENU DO CLIENTE E MENSAGENS DE ALERTA
+   ========================================================================== */
+
+/* Fundo escuro com desfoque (overlay) que cobre toda a tela */
 .modalCliente {
   position: fixed;
   top: 0;
@@ -251,22 +267,20 @@ footer a:hover {
   z-index: 99999;
 }
 
+/* Caixa interna do modal com altura adaptável e limite de viewport */
 .modalCliente-conteudo {
   background-color: #262626;
   color: #ffffff;
   width: 90%;
   max-width: 450px;
   height: auto;
-  /* Ajusta a altura conforme os itens */
   max-height: 85vh;
-  /* Limita à altura da tela se houver muitos itens */
   padding: 25px 30px;
   border-radius: 20px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
   border: 1px solid #C62828;
   display: flex;
   flex-direction: column;
-  /* Organiza título, lista e botão em coluna */
   overflow: hidden;
 }
 
@@ -276,13 +290,14 @@ footer a:hover {
   padding-bottom: 12px;
   margin: 0;
   flex-shrink: 0;
-  /* Impede o título de encolher */
 }
 
+/* Classe utilitária acionada via JS para exibir modais ocultos */
 .aberto {
   display: flex;
 }
 
+/* Lista vertical de links do usuário com rolagem interna e barra oculta */
 .nav-usuario {
   width: 100%;
   height: auto;
@@ -292,7 +307,6 @@ footer a:hover {
   gap: 15px;
   margin: 20px 0;
   overflow-y: auto;
-  /* Rola apenas os links se a tela for muito baixa */
   scrollbar-width: none;
 }
 
@@ -326,6 +340,7 @@ footer a:hover {
   box-shadow: 0 0 18px rgba(198, 40, 40, 0.55);
 }
 
+/* Botão de fechar ancorado na base do modal */
 .botaoFecharCliente {
   width: 100%;
   max-width: 280px;
@@ -335,11 +350,9 @@ footer a:hover {
   border: 1px solid #C62828;
   color: #ffffff;
   margin: auto auto 0 auto;
-  /* Empurra e fixa o botão sempre na parte inferior */
   font-size: 22px;
   cursor: pointer;
   flex-shrink: 0;
-  /* Mantém o botão fixo sem ser esmagado */
 }
 
 .botaoFecharCliente:hover {
@@ -349,23 +362,21 @@ footer a:hover {
   box-shadow: 0 10px 25px #C62828;
 }
 
+/* Sobreposição centralizada para exibição de mensagens/avisos */
 .mensagem {
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 99999;
-
   width: 100%;
   height: 100%;
   padding: 35px 30px;
-
   background-color: rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(4px);
   color: #ffffff;
   border-radius: 20px;
   box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.75), 0 10px 30px rgba(0, 0, 0, 0.9);
-
   font-size: 18px;
   line-height: 1.5;
   text-align: center;
@@ -404,34 +415,36 @@ footer a:hover {
   box-shadow: 0 10px 25px #C62828;
 }
 
+/* Classe utilitária para ocultar elementos */
 .escondida {
   display: none;
 }
 
-
-
+/* Importação das fontes externas Poppins e Rajdhani do Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Rajdhani:wght@300;400;500;600;700&display=swap');
 
-/* Seletor Universal (*): Aplica regras básicas a TODOS os elementos da página */
+/* Sobrescreve o reset para centralizar blocos automaticamente com margin: 0 auto */
 * {
   padding: 0;
   margin: 0 auto;
   box-sizing: border-box;
 }
 
-/* Código de Estilização principal do Login e Cadastro */
+/* ==========================================================================
+   FORMULÁRIOS DE LOGIN E CADASTRO
+   ========================================================================== */
 
 .formLogin {
   width: 1470px;
   height: 350px;
   background-color: #000000;
   border-radius: 20px;
-  border: #C62828;
   border: 2px solid #C62828;
   margin-top: 50px;
   font-size: 30px;
 }
 
+/* Blocos em coluna dentro dos formulários de autenticação */
 .colunas {
   float: left;
   width: 500px;
@@ -475,11 +488,16 @@ footer a:hover {
   border: 1px solid #ffffff;
 }
 
+/* Espaçamento extra à direita para não sobrepor o ícone de visualizar senha */
+.login input[type="password"],
+.login input[name="txtsenha"] {
+  padding-right: 45px;
+}
+
 .cadastrar-se {
   margin: 20px;
 }
 
-/* Botões do formulário */
 .login button {
   width: 200px;
   height: 50px;
@@ -506,6 +524,10 @@ footer a:hover {
   margin-right: 4%;
 }
 
+/* ==========================================================================
+   MODAL GENÉRICO DE CONFIRMAÇÃO DE DADOS
+   ========================================================================== */
+
 .modal {
   display: none !important;
   position: fixed !important;
@@ -520,14 +542,12 @@ footer a:hover {
   backdrop-filter: blur(4px);
 }
 
-/* Classe ativada via JavaScript para abrir o modal */
 .modal.aberto {
   display: flex !important;
   justify-content: center;
   align-items: center;
 }
 
-/* A caixinha branca centralizada que contém o conteúdo da modal */
 .modal-conteudo {
   background-color: #000000;
   border: 1px solid #C62828;
@@ -541,7 +561,6 @@ footer a:hover {
   font-family: Arial, sans-serif;
 }
 
-/* Título dentro do modal */
 .modal-conteudo h2 {
   margin-top: 0;
   color: #ffffff;
@@ -549,21 +568,19 @@ footer a:hover {
   padding-bottom: 10px;
 }
 
-/* Lista de dados mostrada dentro do modal */
 .modal-conteudo ul {
   list-style-type: none;
   padding: 0;
   margin: 20px 0;
 }
 
-/* Itens individuais da lista no modal */
 .modal-conteudo li {
   margin-bottom: 12px;
   font-size: 15px;
   color: #ffffff;
 }
 
-/* Container flexbox para alinhar os botões do modal lado a lado */
+/* Alinha os botões de ação do modal à direita */
 .modal-botoes {
   display: flex;
   justify-content: flex-end;
@@ -571,7 +588,6 @@ footer a:hover {
   margin-top: 25px;
 }
 
-/* Estilo padrão para todos os botões no modal */
 .modal-botoes button {
   padding: 10px 20px;
   border: 1px solid #C62828;
@@ -582,28 +598,17 @@ footer a:hover {
   transition: background-color 0.2s;
 }
 
-/* Estilo do botão "Corrigir" (Primeiro botão do grupo) */
 .modal-botoes button:first-child {
   background-color: #C62828;
   color: #ffffff;
 }
 
-/* Efeito de hover para o botão "Corrigir" */
-.modal-botoes button:first-child:hover {
-  background-color: #151515;
-  scale: 110%;
-  transition: 0.3s;
-  box-shadow: 0 10px 25px #C62828;
-}
-
-/* Estilo do botão "Confirmar Envio" (Último botão do grupo) */
 .modal-botoes button:last-child {
   background-color: #b52121;
   color: white;
 }
 
-
-/* Efeito de hover para o botão "Confirmar Envio" */
+.modal-botoes button:first-child:hover,
 .modal-botoes button:last-child:hover {
   background-color: #151515;
   scale: 110%;
@@ -611,37 +616,28 @@ footer a:hover {
   box-shadow: 0 10px 25px #C62828;
 }
 
-#modalDadosLogin {
-  display: none;
-}
-
-/* Quando o JavaScript adiciona a classe "aberto", ele aparece */
-#modalDadosLogin.aberto {
-  display: block;
-}
-
+/* Controle de exibição específico para os modais de revisão de login e cadastro */
+#modalDadosLogin,
 #modalDadosCadastro {
   display: none;
 }
 
-/* Quando o JavaScript adiciona a classe "aberto", ele aparece */
+#modalDadosLogin.aberto,
 #modalDadosCadastro.aberto {
   display: block;
 }
 
-.linkcadastro {
-  color: red;
-  text-decoration: underline;
-}
-
+.linkcadastro,
 .linklogin {
   color: red;
   text-decoration: underline;
 }
 
 /* ==========================================================================
-   3. CONTAINER PRINCIPAL DO CARRINHO (BORDA GROSSA VERMELHA)
+   PÁGINA DO CARRINHO DE COMPRAS
    ========================================================================== */
+
+/* Layout em grid de duas colunas: lista de itens à esquerda e resumo à direita */
 .cart-content {
   background-color: #000000;
   border: 1px solid #C62828;
@@ -654,7 +650,6 @@ footer a:hover {
   gap: 30px;
 }
 
-/* Lista de Produtos */
 .products-list {
   display: flex;
   flex-direction: column;
@@ -662,6 +657,7 @@ footer a:hover {
   justify-content: center;
 }
 
+/* Card horizontal de cada produto adicionado ao carrinho */
 .product-card {
   display: flex;
   align-items: center;
@@ -678,7 +674,6 @@ footer a:hover {
   width: 75px;
   height: 75px;
   object-fit: cover;
-  border-radius: 4px;
   background-color: #fff;
   border-radius: 20px;
   border: 1px solid #C62828;
@@ -692,7 +687,7 @@ footer a:hover {
   font-weight: normal;
 }
 
-/* Controles de Quantidade Inline */
+/* Controles circulares (+ e -) para alterar quantidade do item */
 .quantity-controls {
   display: flex;
   align-items: center;
@@ -703,7 +698,6 @@ footer a:hover {
   background: none;
   border: 1px solid #C62828;
   color: #C62828;
-  font-size: 1.3rem;
   font-weight: bold;
   cursor: pointer;
   width: 50px;
@@ -730,9 +724,39 @@ footer a:hover {
   text-align: center;
 }
 
+/* Botão quadrado para excluir o item do carrinho */
+.btn-remove {
+  background: none;
+  border: 2px solid #5a0d0d;
+  color: #C62828;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  margin-left: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.btn-remove:hover {
+  background-color: #C62828;
+  border-color: #C62828;
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+.empty-cart-msg {
+  color: #ffffff;
+  text-align: center;
+  font-size: 1.1rem;
+}
+
 /* ==========================================================================
-   4. LATERAL DE RESUMO (TOTAL E CUPOM)
+   COLUNA DE RESUMO DO PEDIDO E CUPOM DE DESCONTO
    ========================================================================== */
+
 .checkout-summary {
   background-color: #1e1e1e;
   border: 1px solid #C62828;
@@ -740,7 +764,6 @@ footer a:hover {
   padding: 20px;
   display: flex;
   flex-direction: column;
-  /* O resumo acompanha os descontos extras; a rolagem fica no modal pai. */
   max-height: none;
   overflow: visible;
 }
@@ -786,13 +809,13 @@ footer a:hover {
   font-weight: bold;
 }
 
-/* Campo de Cupom */
+/* Área de inserção e aplicação de código promocional */
 .coupon-field {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
   margin-bottom: 10px;
 }
 
@@ -811,10 +834,25 @@ footer a:hover {
   width: 160px;
   text-align: center;
   outline: none;
-  transition: 0.3;
+  transition: 0.3s;
 }
 
-/* Botão Vermelho Redondo (Pílula) */
+.coupon-field button {
+  width: 125px;
+  height: 40px;
+  background-color: #C62828;
+  border-radius: 20px;
+  border: 1px solid #C62828;
+  color: #ffffff;
+}
+
+.coupon-field button:hover {
+  transition: 0.3s;
+  scale: 110%;
+  background-color: #000000;
+  box-shadow: 0 10px 25px #C62828;
+}
+
 .btn-buy {
   width: 250px;
   height: 50px;
@@ -833,48 +871,11 @@ footer a:hover {
   box-shadow: 0 10px 25px #C62822;
 }
 
-/* 3. Modal de Confirmação do Cartão (cadastrocartao.html) */
-dialog.menor[open] {
-  width: 92%;
-  max-width: 650px;
-  min-height: 360px;
-  padding: 35px 40px;
-  font-size: 20px;
-  gap: 20px;
-}
-
-dialog.menor>div:last-child {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
-  width: 100%;
-  margin: 0;
-}
-
-.btnCartão {
-  flex: 1;
-  max-width: 240px;
-  height: 52px;
-  margin: 0;
-  border-radius: 25px;
-  border: 1px solid #C62828;
-  background-color: #C62828;
-  color: #ffffff;
-  font-size: 18px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.btnCartão:hover {
-  transition: 0.3s;
-  background-color: #000000;
-  box-shadow: 0 10px 25px #C62828;
-  scale: 105%;
-}
-
 /* ==========================================================================
-   5. TELA 2: MODAL DE PAGAMENTO E FRETE
+   MODAL DE PAGAMENTO E ENDEREÇO (ATIVADO VIA :target)
    ========================================================================== */
+
+/* Inicia transparente e sem eventos de clique; aparece quando a URL aponta para seu ID */
 .payment-screen-container {
   position: fixed;
   top: 0;
@@ -890,14 +891,11 @@ dialog.menor>div:last-child {
   align-items: flex-start;
   justify-content: center;
   z-index: 999;
-
-  /* Estado inicial fechado */
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s ease;
 }
 
-/* Ativação via hash (#tela-pagamento) */
 .payment-screen-container:target {
   opacity: 1;
   pointer-events: auto;
@@ -919,7 +917,6 @@ dialog.menor>div:last-child {
   box-sizing: border-box;
 }
 
-/* Título Centralizado do Modal */
 .modal-header {
   text-align: center;
   margin-bottom: 25px;
@@ -951,7 +948,7 @@ dialog.menor>div:last-child {
   color: #fff;
 }
 
-/* Grid de duas colunas com divisor */
+/* Divide o modal de checkout em pagamento (esquerda), linha divisória e endereço (direita) */
 .modal-content {
   display: grid;
   grid-template-columns: 1fr 2px 1fr;
@@ -959,7 +956,6 @@ dialog.menor>div:last-child {
   align-items: start;
 }
 
-/* Linha divisória vertical vermelha */
 .vertical-divider {
   background-color: #5a0d0d;
   width: 2px;
@@ -967,7 +963,6 @@ dialog.menor>div:last-child {
   min-height: 220px;
 }
 
-/* Coluna Esquerda: Formas de Pagamento */
 .payment-column {
   display: flex;
   flex-direction: column;
@@ -997,7 +992,7 @@ dialog.menor>div:last-child {
   text-decoration: underline;
 }
 
-/* Botões Customizados de Seleção de Pagamento */
+/* Botões estilizados que substituem visualmente os radio buttons nativos */
 .method-option {
   display: flex;
   align-items: center;
@@ -1012,7 +1007,7 @@ dialog.menor>div:last-child {
   width: 350px;
 }
 
-/* Ocultando o input radio padrão */
+/* Esconde o seletor circular padrão mantendo a acessibilidade e o clique */
 .method-option input[type="radio"] {
   position: absolute;
   opacity: 0;
@@ -1028,13 +1023,12 @@ dialog.menor>div:last-child {
   line-height: 1.3;
 }
 
-/* Efeito visual quando o radio estiver selecionado */
+/* Destaca o botão quando o input radio interno está marcado */
 .method-option:has(input:checked) {
   background-color: #3a1010;
   border-color: #cc2222;
 }
 
-/* Coluna Direita: Endereço */
 .address-column {
   display: flex;
   flex-direction: column;
@@ -1048,6 +1042,7 @@ dialog.menor>div:last-child {
   margin-bottom: 10px;
 }
 
+/* Linha de formulário com rótulo à direita e campo expansível à esquerda */
 .form-group {
   display: grid;
   grid-template-columns: 70px 1fr;
@@ -1076,7 +1071,6 @@ dialog.menor>div:last-child {
   color: #444444;
 }
 
-/* Botão Confirmar Pagamento Pílula */
 .btn-confirm-payment {
   background-color: #cc2222;
   color: #ffffff;
@@ -1096,9 +1090,8 @@ dialog.menor>div:last-child {
   background-color: #aa1111;
 }
 
-/* Responsive para telas mobile */
+/* Adapta o carrinho e o modal de pagamento para coluna única em telas menores */
 @media (max-width: 768px) {
-
   .cart-content,
   .modal-content {
     grid-template-columns: 1fr;
@@ -1108,6 +1101,10 @@ dialog.menor>div:last-child {
     display: none;
   }
 }
+
+/* ==========================================================================
+   PÁGINA DE CONTATO E PERGUNTAS FREQUENTES (FAQ)
+   ========================================================================== */
 
 .contato-container {
   width: 95%;
@@ -1185,12 +1182,12 @@ option:hover {
   background-color: #151515;
 }
 
+/* Grade de 5 colunas iguais para exibir os cards de perguntas frequentes lado a lado */
 .faq-container {
   margin-top: 35px;
   padding: 20px 25px;
   display: grid;
   grid-template-columns: repeat(5, 1fr);
-  /* Força os 5 itens na mesma linha */
   gap: 14px;
   align-items: stretch;
   clear: both;
@@ -1206,7 +1203,6 @@ option:hover {
 .faq-item {
   width: 100%;
   min-width: 0;
-  /* Impede que o conteúdo estoure a coluna */
   height: auto;
   float: none;
   margin: 0;
@@ -1245,24 +1241,20 @@ option:hover {
   cursor: default;
 }
 
-.empty-cart-msg {
-  color: #ffffff;
-  text-align: center;
-  font-size: 1.1rem;
-}
+/* ==========================================================================
+   ELEMENTOS <dialog> NATIVOS (DETALHES DO PRODUTO E CONFIRMAÇÃO DE CARTÃO)
+   ========================================================================== */
 
-/* Estilo base comum para qualquer <dialog> aberto */
+/* Centralização absoluta na tela para qualquer tag <dialog> no estado aberto */
 dialog[open] {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
   margin: 0;
-
   background-color: #1e1e1e;
   color: #ffffff;
   border: 1px solid #C62828;
@@ -1271,12 +1263,52 @@ dialog[open] {
   box-sizing: border-box;
 }
 
+/* Camada de fundo escuro atrás do elemento <dialog> */
 dialog::backdrop {
   background-color: rgba(0, 0, 0, 0.75);
   backdrop-filter: blur(4px);
 }
 
-/* 1. Modal de Descrição do Produto e Carrinho */
+/* Variação compacta usada na confirmação de cadastro de cartão */
+dialog.menor[open] {
+  width: 92%;
+  max-width: 650px;
+  min-height: 360px;
+  padding: 35px 40px;
+  font-size: 20px;
+  gap: 20px;
+}
+
+dialog.menor>div:last-child {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  margin: 0;
+}
+
+.btnCartão {
+  flex: 1;
+  max-width: 240px;
+  height: 52px;
+  margin: 0;
+  border-radius: 25px;
+  border: 1px solid #C62828;
+  background-color: #C62828;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btnCartão:hover {
+  transition: 0.3s;
+  background-color: #000000;
+  box-shadow: 0 10px 25px #C62828;
+  scale: 105%;
+}
+
+/* Modal ampliado para detalhes do produto e avaliações de clientes */
 .modalProduto[open] {
   display: flex;
   flex-direction: column;
@@ -1296,7 +1328,6 @@ dialog::backdrop {
   scrollbar-color: #C62828 #151515;
 }
 
-/* Barra de rolagem estilizada no tema escuro */
 .modalProduto::-webkit-scrollbar {
   width: 8px;
 }
@@ -1311,10 +1342,10 @@ dialog::backdrop {
   border-radius: 10px;
 }
 
+/* Seção superior do modal contendo imagem e especificações do produto */
 .modalProduto-conteudo {
   width: 100%;
   flex-shrink: 0;
-  /* IMPEDE que a caixa da foto e descrição seja esmagada! */
   border-radius: 20px;
   background-color: #262626;
   border: 1px solid #C62828;
@@ -1332,7 +1363,6 @@ dialog::backdrop {
   border-radius: 20px;
   flex-shrink: 0;
   margin: 0;
-  /* Remove o float: left antigo */
 }
 
 .modalProduto-texto {
@@ -1358,7 +1388,6 @@ dialog::backdrop {
 .modalProduto-comentarios {
   width: 100%;
   flex-shrink: 0;
-  /* Garante que os comentários também não sejam cortados */
   height: auto;
   border-radius: 20px;
   background-color: #262626;
@@ -1366,7 +1395,7 @@ dialog::backdrop {
   padding: 20px;
 }
 
-/* Grid uniforme para TODOS os cards de comentários terem a exata mesma altura */
+/* Grade responsiva que mantém todos os cards de avaliação com a mesma altura */
 .lista-novos-comentarios {
   display: grid !important;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important;
@@ -1410,7 +1439,7 @@ dialog::backdrop {
   flex: 1 !important;
 }
 
-/* Rodapé fixado abaixo da caixa de comentários, sem sobrepor nada */
+/* Rodapé do modal com botões de ação alinhados à direita */
 dialog .modal-footer {
   display: flex;
   flex-wrap: wrap;
@@ -1435,10 +1464,13 @@ dialog .modal-footer button {
   font-size: 20px;
 }
 
-dialog .btn-carrinho {
+dialog .btn-carrinho,
+dialog .btn-comprar-agora {
   background-color: #C62828;
   border: 1px solid #C62828;
   color: #ffffff;
+  border-radius: 20px;
+  transition: 0.3s;
 }
 
 dialog .btn-fechar {
@@ -1447,14 +1479,9 @@ dialog .btn-fechar {
   border: 1px solid #C62828;
 }
 
-.btn-carrinho:hover {
-  scale: 110%;
-  transition: 0.3s;
-  box-shadow: 0 10px 25px #C62828;
-  background-color: #000000;
-}
-
-.btn-fechar:hover {
+.btn-carrinho:hover,
+.btn-fechar:hover,
+dialog .btn-comprar-agora:hover {
   scale: 110%;
   transition: 0.3s;
   box-shadow: 0 10px 25px #C62828;
@@ -1462,56 +1489,9 @@ dialog .btn-fechar {
   color: #ffffff;
 }
 
-.coupon-field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.coupon-field button {
-  width: 125px;
-  height: 40px;
-  background-color: #C62828;
-  border-radius: 20px;
-  border: 1px solid #C62828;
-  color: #ffffff;
-  margin: px;
-}
-
-.coupon-field button:hover {
-  transition: 0.3s;
-  scale: 110%;
-  background-color: #000000;
-  box-shadow: 0 10px 25px #C62828;
-}
-
-/* Botão de Remover Produto */
-.btn-remove {
-  background: none;
-  border: 2px solid #5a0d0d;
-  color: #C62828;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  margin-left: 15px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-}
-
-.btn-remove:hover {
-  background-color: #C62828;
-  border-color: #C62828;
-  color: #ffffff;
-  transform: scale(1.08);
-}
-
-
-/* bagulho dos cartões salvos / cadastrados lá no cadastrocartao.html */
+/* ==========================================================================
+   GERENCIAMENTO DE CARTÕES SALVOS
+   ========================================================================== */
 
 .cartoes-salvos-container {
   width: 95%;
@@ -1558,6 +1538,7 @@ dialog .btn-fechar {
   align-self: center;
 }
 
+/* Número do cartão oculto parcialmente com espaçamento entre caracteres */
 .numero-mascarado {
   font-size: 22px;
   font-weight: bold;
@@ -1599,43 +1580,11 @@ dialog .btn-fechar {
   box-shadow: 0 10px 25px #C62828;
 }
 
-/* Ajusta o espaçamento dos links no modal do usuário para caberem 4 opções sem apertar */
-.nav-usuario {
-  height: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 15px;
-  margin-top: 20px;
-}
-
-.nav-usuario a {
-  float: none;
-  margin: 0;
-  height: 55px;
-  padding: 10px;
-  font-size: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.botaoFecharCliente {
-  margin-top: 25px;
-}
-
-/* Garante espaço à direita no campo de senha para o texto não bater no ícone do olho */
-.login input[type="password"],
-.login input[name="txtsenha"] {
-  padding-right: 45px;
-}
-
-
 /* ==========================================================================
-   ESTILO MARKETPLACE / SHOPEE VIBE (ADITIVO)
+   ELEMENTOS DE MARKETPLACE (BANNER PROMOCIONAL, CUPONS, SELOS E TOAST)
    ========================================================================== */
 
-/* 1. Faixa utilitária única, discreta e sem contador de urgência */
+/* Faixa informativa estreita posicionada no topo da página */
 .shopee-topbar {
   background: #1b0909;
   color: #ffffff;
@@ -1649,15 +1598,18 @@ dialog .btn-fechar {
   flex-wrap: nowrap;
   border-bottom: 1px solid rgba(198, 40, 40, .55);
 }
-.shopee-topbar > span { margin: 0; }
 
-/* 2. Banner Principal e Cupons na Home */
+.shopee-topbar > span {
+  margin: 0;
+}
+
 .shopee-vitrine-extras {
   width: 90%;
   max-width: 1500px;
   margin: 30px auto 0 auto;
 }
 
+/* Banner principal da vitrine com degradê diagonal e destaque em laranja/amarelo */
 .shopee-hero-banner {
   background: linear-gradient(135deg, #b71c1c 0%, #1a1a1a 65%, #000000 100%);
   border: 2px solid #ff3d00;
@@ -1723,7 +1675,7 @@ dialog .btn-fechar {
   color: #000000;
 }
 
-/* Tickets de Cupom */
+/* Lista vertical de cupons resgatáveis com borda tracejada */
 .hero-cupons {
   display: flex;
   flex-direction: column;
@@ -1781,7 +1733,7 @@ dialog .btn-fechar {
   transform: scale(1.05);
 }
 
-/* 3. Barra de Categorias Rápidas */
+/* Barra horizontal de atalhos para categorias */
 .shopee-categorias {
   display: flex;
   justify-content: center;
@@ -1811,7 +1763,7 @@ dialog .btn-fechar {
   box-shadow: 0 8px 20px rgba(198, 40, 40, 0.4);
 }
 
-/* 4. Selos nos Cards de Produto */
+/* Extensões visuais nos cards de produto (elevação, selo de desconto e frete) */
 .card-shopee-style {
   position: relative;
   height: auto !important;
@@ -1825,6 +1777,7 @@ dialog .btn-fechar {
   border-color: #ffca28 !important;
 }
 
+/* Bandeira de desconto fixada no canto superior direito do card */
 .shopee-badge-off {
   position: absolute;
   top: 0;
@@ -1863,7 +1816,7 @@ dialog .btn-fechar {
   color: #cccccc;
 }
 
-/* 5. Bolinha de Quantidade no Carrinho do Header */
+/* Contador numérico sobreposto ao ícone do carrinho */
 .shopee-cart-badge {
   position: absolute;
   top: 4px;
@@ -1884,7 +1837,7 @@ dialog .btn-fechar {
   z-index: 2;
 }
 
-/* 6. Notificação Toast */
+/* Notificação flutuante temporária no canto inferior direito */
 #shopee-toast {
   position: fixed;
   bottom: 25px;
@@ -1908,12 +1861,7 @@ dialog .btn-fechar {
   transform: translateY(0);
 }
 
-/* Define o card como referência de posição */
-.destaques>div {
-  position: relative;
-}
-
-/* Botão de compra rápida no mesmo padrão visual do site */
+/* Botão circular de compra rápida no canto superior esquerdo do card */
 .destaques>div>button.btn-compra-rapida {
   position: absolute;
   top: 10px;
@@ -1941,23 +1889,7 @@ dialog .btn-fechar {
   box-shadow: 0 10px 25px #C62828;
 }
 
-/* Botão "Comprar Agora" dentro do modal no mesmo padrão */
-dialog .btn-comprar-agora {
-  background-color: #C62828;
-  border: 1px solid #C62828;
-  color: #ffffff;
-  border-radius: 20px;
-  transition: 0.3s;
-}
-
-dialog .btn-comprar-agora:hover {
-  background-color: #000000;
-  border: 1px solid #C62828;
-  scale: 110%;
-  box-shadow: 0 10px 25px #C62828;
-}
-
-/* Tooltip customizado nos ícones do cabeçalho */
+/* Balão de dica (tooltip) gerado via pseudo-elemento usando o atributo data-tooltip */
 .nav .link::after,
 .nav .botaoUsuario::after {
   content: attr(data-tooltip);
@@ -1987,10 +1919,10 @@ dialog .btn-comprar-agora:hover {
 }
 
 /* ==========================================================================
-   PAINEL ADMINISTRATIVO EM DUAS COLUNAS (CLASSES EXCLUSIVAS)
-   Paleta e configurações base: #000000, #151515, #262626, #C62828, #ffffff
+   PAINEL ADMINISTRATIVO (CONTROLES E CRUD DE ADMINISTRADORES)
    ========================================================================== */
 
+/* Container principal dividido em duas colunas assimétricas */
 .PainelAdmin {
   width: 94%;
   max-width: 1500px;
@@ -2001,17 +1933,13 @@ dialog .btn-comprar-agora:hover {
   background-color: #000000;
   border: 2px solid #C62828;
   border-radius: 20px;
-
   display: grid;
   grid-template-columns: 1fr 1.15fr;
   gap: 30px;
   align-items: start;
 }
 
-/* ==========================================================================
-   COLUNA ESQUERDA: CONTROLES DO ADMINISTRADOR
-   ========================================================================== */
-
+/* Grade 2x2 para os cards de atalhos administrativos à esquerda */
 .PainelControles {
   width: 100%;
   display: grid;
@@ -2039,7 +1967,6 @@ dialog .btn-comprar-agora:hover {
   border-radius: 20px;
   padding: 22px 18px;
   font-size: 16px;
-
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2086,10 +2013,7 @@ dialog .btn-comprar-agora:hover {
   box-shadow: 0 10px 25px #C62828;
 }
 
-/* ==========================================================================
-   COLUNA DIREITA: GERENCIAMENTO CRUD DE ADMINISTRADORES
-   ========================================================================== */
-
+/* Coluna direita: listagem, busca e gerenciamento de administradores */
 .PainelAdminCadastrados {
   width: 100%;
   min-height: 550px;
@@ -2098,7 +2022,6 @@ dialog .btn-comprar-agora:hover {
   border-radius: 20px;
   padding: 25px;
   text-align: left;
-
   display: flex;
   flex-direction: column;
 }
@@ -2140,6 +2063,7 @@ dialog .btn-comprar-agora:hover {
   border: 1px solid #ffffff;
 }
 
+/* Área rolável contendo os registros cadastrados */
 .adminCrudLista {
   width: 100%;
   display: flex;
@@ -2241,8 +2165,40 @@ dialog .btn-comprar-agora:hover {
   margin-top: 30px;
 }
 
+/* Rodapé fixado na base da lista para cadastro de novo administrador */
+.adminCrudRodape {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid #C62828;
+  display: flex;
+  justify-content: center;
+}
+
+.btnAdminCadastrarNovo {
+  width: 100%;
+  max-width: 320px;
+  height: 48px;
+  margin: 0;
+  background-color: #C62828;
+  border: 1px solid #C62828;
+  border-radius: 20px;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.btnAdminCadastrarNovo:hover {
+  background-color: #151515;
+  border: 1px solid #C62828;
+  scale: 105%;
+  box-shadow: 0 10px 25px #C62828;
+}
+
 /* ==========================================================================
-   MODAL EXCLUSIVO DE EDIÇÃO DO ADMINISTRADOR
+   MODAL DE EDIÇÃO DE ADMINISTRADOR
    ========================================================================== */
 
 .modalAdminEdicao {
@@ -2351,47 +2307,18 @@ dialog .btn-comprar-agora:hover {
   box-shadow: 0 10px 25px #C62828;
 }
 
-.adminCrudRodape {
-  width: 100%;
-  margin-top: auto;
-  padding-top: 18px;
-  border-top: 1px solid #C62828;
-  display: flex;
-  justify-content: center;
-}
-
-.btnAdminCadastrarNovo {
-  width: 100%;
-  max-width: 320px;
-  height: 48px;
-  margin: 0;
-  background-color: #C62828;
-  border: 1px solid #C62828;
-  border-radius: 20px;
-  color: #ffffff;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.btnAdminCadastrarNovo:hover {
-  background-color: #151515;
-  border: 1px solid #C62828;
-  scale: 105%;
-  box-shadow: 0 10px 25px #C62828;
-}
-
 /* ==========================================================================
-   RESPONSIVIDADE
+   RESPONSIVIDADE DO PAINEL ADMINISTRATIVO
    ========================================================================== */
 
+/* Empilha as duas colunas principais do painel em telas médias */
 @media (max-width: 1100px) {
   .PainelAdmin {
     grid-template-columns: 1fr;
   }
 }
 
+/* Reorganiza os cards internos e campos de busca para dispositivos móveis */
 @media (max-width: 650px) {
   .PainelControles {
     grid-template-columns: 1fr;
@@ -2408,16 +2335,16 @@ dialog .btn-comprar-agora:hover {
 }
 
 /* ==========================================================================
-   SCROLLBAR GLOBAL ESTILIZADA (PADRÃO VERMELHO SHADOW REALM)
+   CUSTOMIZAÇÃO DA BARRA DE ROLAGEM (SCROLLBAR GLOBAL)
    ========================================================================== */
 
-/* Suporte para Firefox e navegadores modernos */
+/* Estilização padrão para Firefox */
 * {
   scrollbar-width: thin;
   scrollbar-color: #C62828 #0e0e0e;
 }
 
-/* Suporte para Chrome, Edge, Opera e Safari */
+/* Estilização para navegadores baseados em WebKit (Chrome, Edge, Safari) */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -2438,7 +2365,7 @@ dialog .btn-comprar-agora:hover {
   background-color: #ff2a2a;
 }
 
-/* Remove as setas superior e inferior (igual à segunda imagem) */
+/* Oculta os botões de seta nas extremidades da barra de rolagem */
 ::-webkit-scrollbar-button {
   display: none;
   width: 0;
